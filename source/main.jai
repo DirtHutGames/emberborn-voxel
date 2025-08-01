@@ -1,0 +1,6 @@
+
+main :: () {
+
+}
+
+#import "Math";
