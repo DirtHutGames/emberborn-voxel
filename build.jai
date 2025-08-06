@@ -1,19 +1,18 @@
-OUTPUT_EXECUTABLE_NAME := "embercore";
+OUTPUT_EXECUTABLE_NAME := "emberborn";
 
 #run {
     set_build_options_dc(.{do_output = false});
 
     args := get_build_options().compile_time_command_line;
 
-    target_x64 := array_find(args, "-x64");
-
     cpu_target := CPU;
     os_target  := OS;
-    if target_x64  cpu_target = .X64;
 
     log("Compiling for % %", os_target, cpu_target);
 
-    build_output_directory := "";
+    build_output_directory := "bin/";
+
+    make_directory_if_it_does_not_exist(build_output_directory);
 
     w := compiler_create_workspace("Target workspace");
     options := get_build_options(w);
@@ -29,10 +28,28 @@ OUTPUT_EXECUTABLE_NAME := "embercore";
     compiler_begin_intercept(w);
     add_build_file("source/main.jai", w);
 
+    message_loop();
+
+    compiler_end_intercept(w);
+};
+
+message_loop :: () {
     while true {
         message := compiler_wait_for_message();
         if message.kind == {
+            case .TYPECHECKED;
+                typechecked := cast(*Message_Typechecked) message;
+                for typechecked.structs {
+                    note_struct(it.expression);
+                }
             case .PHASE;
+                phase := cast(*Message_Phase) message;
+                if phase.phase == .TYPECHECKED_ALL_WE_CAN {
+                    if !generated_entities {
+                        generate_entities(message.workspace);
+                        generated_entities = true;
+                    }
+                }
 
             case .ERROR;
                 exit(1);
@@ -41,9 +58,46 @@ OUTPUT_EXECUTABLE_NAME := "embercore";
                 break;
         }
     }
-    compiler_end_intercept(w);
-};
+}
 
+note_struct :: (code_struct: *Code_Struct) {
+    if is_subclass_of(code_struct.defined_type, "Entity") {
+        name := code_struct.defined_type.name;
+        array_add_if_unique(*entity_type_names, name);
+    }
+}
+
+generated_entities: bool = false;
+entity_type_names: [..] string;
+
+generate_entities :: (w: Workspace) {
+    INSERT_STRING :: #string DONE
+    NUM_ENTITY_TYPES :: %1;
+    ENTITY_TYPES: [NUM_ENTITY_TYPES] Type : .[%2];
+    Entity_Storage :: struct {
+        %3
+    }
+    DONE
+
+    quick_sort(entity_type_names, compare_strings);
+
+    type_names := join(..entity_type_names, ", ");
+    storage_string: string;
+    {
+        sb: String_Builder;
+        for entity_type_names {
+            print_to_builder(*sb, "_%1: Bucket_Array(%1, ENTITIES_PER_BUCKET, true);\n", it);
+        }
+        storage_string = builder_to_string(*sb);
+    }
+
+    build_string := sprint(INSERT_STRING, entity_type_names.count, type_names, storage_string);
+
+    add_build_string(build_string, w);
+}
 
 #import "Basic";
 #import "Compiler";
+#import "String";
+#import "Sort";
+#import "File";
