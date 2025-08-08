@@ -1,42 +1,5 @@
-Player :: struct {
-    #as using entity: Entity;
-}
-
 // #todo: move the following structs out of this file:
 
-Position :: struct {
-    #as using pos: Vector2;
-}
-
-Camera :: struct {
-    projection: Matrix4;
-}
-
-Flip_Flags :: enum_flags u8 {
-    NONE   :: 0;
-    FLIP_X :: 1 << 0;
-    FLIP_Y :: 1 << 1;
-}
-
-Sprite :: struct {
-    sheet_path: string;
-
-    sheet: *SpriteSheet; @NoSerialize
-
-    scale: Vector2 = .{1, 1};
-    index: u32 = 0;
-    z_order: u16 = 0;
-
-    flip: Flip_Flags = 0;
-}
-
-Point_Light :: struct {
-    #as using entity: Entity;
-
-    color: Vector3;
-    radius: float;
-    intensity: float;
-}
 
 main :: () {
     // set the working directory to be the root of the project folder which is always 2 directories up from the binary itself.
@@ -106,6 +69,7 @@ g_should_exit: bool;
 
 #load "logging.jai";
 #load "time.jai";
+#load "entity_data.jai";
 #load "entity.jai";
 
 #load "assets.jai";

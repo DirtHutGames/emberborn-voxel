@@ -1,15 +1,6 @@
-Entity :: struct {
-    name:       string;
-    type:       Type;
-    locator:    Bucket_Locator;
-
-    position:   Vector2;
-    manager:    *Entity_Manager;
-}
-
 Entity_Manager :: struct {
-    all: [..] Entity;
-    by_type: Entity_Storage;
+    all:        [..] *Entity;
+    by_type:    Entity_Storage;
 }
 
 entity_manager: Entity_Manager;
@@ -29,12 +20,13 @@ spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type) -> *
     return ptr;
 }
 
-destroy_entity :: (using entity_manager: *Entity_Manager, entity: $Entity_Type/Entity) {
+destroy_entity :: (using entity_manager: *Entity_Manager, entity: *$Entity_Type/Entity) {
     assert(is_entity_type(Entity_Type));
 
     bucket := bucket_for_entity_type(entity_manager, Entity_Type);
 
     bucket_array_remove(bucket, entity.locator);
+    array_unordered_remove_by_value(*all, entity);
 }
 
 spawn_entity_dynamic :: (using entity_manager: *Entity_Manager, entity_type: Type) -> *Entity {
