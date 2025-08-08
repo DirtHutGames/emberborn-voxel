@@ -66,11 +66,14 @@ tick :: () {
 g_should_exit: bool;
 
 #load "utils.jai";
+#load "byte_buffer.jai";
 
 #load "logging.jai";
 #load "time.jai";
 #load "entity_data.jai";
 #load "entity.jai";
+
+#load "networking.jai";
 
 #load "assets.jai";
 
