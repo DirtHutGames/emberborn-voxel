@@ -10,6 +10,7 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
 
     log("Compiling for % %", os_target, cpu_target);
 
+
     build_output_directory := "bin/other";
     if os_target == {
         case .WINDOWS;
@@ -29,6 +30,8 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
     copy_commonly_propagated_fields(get_build_options(), *options);
     options.cpu_target = cpu_target;
     options.os_target  = os_target;
+    // default to compiling with the x64 backend as it is usually much faster than llvm
+    options.backend = .X64;
     options.output_executable_name = OUTPUT_EXECUTABLE_NAME;
 
     options.output_path = build_output_directory;
