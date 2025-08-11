@@ -1,5 +1,5 @@
 // Run "example.exe -server" to run as server, then run a second instance to connect as a client.
-enet :: #import,file "../enet.jai";
+enet :: #import,file "../module.jai";
 #import "Basic";
 
 SERVER_ADDRESS :: "127.0.0.1";

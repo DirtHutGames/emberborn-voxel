@@ -1,5 +1,7 @@
-// #todo: move the following structs out of this file:
 
+// #todo: change how client vs. server is defined.
+g_is_server: bool = true;
+g_is_client: bool = true;
 
 main :: () {
     // set the working directory to be the root of the project folder which is always 2 directories up from the binary itself.
@@ -8,11 +10,29 @@ main :: () {
 
     log_init();
 
+    if g_is_server {
+        net_init_server();
+    }
+    if g_is_client {
+        net_init_client();
+    }
+
     window_system_init();
     imgui_init();
     rendering_init();
 
     event_loop();
+
+    rendering_shutdown();
+    imgui_shutdown();
+    window_system_shutdown();
+
+    if g_is_client {
+        net_deinit_client();
+    }
+    if g_is_server {
+        net_deinit_server();
+    }
 }
 
 event_loop :: () {
@@ -28,10 +48,17 @@ event_loop :: () {
         hal_input_update();
         window_system_update();
 
-
         if g_should_exit {
             break;
         }
+
+        if g_is_server {
+            net_pump_server_events();
+        }
+        if g_is_client {
+            net_pump_client_events();
+        }
+
 
         rendering_begin_frame();
         ImGui.NewFrame();

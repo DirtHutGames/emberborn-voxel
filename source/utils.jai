@@ -92,6 +92,10 @@ TempNew :: ($T: Type, $initialized := true) -> *T {
     ensure :: inline (val: bool, msg: string = "", args: ..Any) -> bool { return val; }
 }
 
+unreachable :: inline () {
+    debug_break();
+}
+
 sbprint :: print_to_builder;
 
 #load "handle_manager.jai";
