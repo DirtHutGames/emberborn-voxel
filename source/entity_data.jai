@@ -11,6 +11,11 @@ Entity :: struct {
     manager:    *Entity_Manager;
 }
 
+Player :: struct {
+    #as using entity: Entity;
+    sprite: Sprite;
+}
+
 Camera :: struct {
     projection: Matrix4;
 }

@@ -10,6 +10,11 @@ main :: () {
 
     log_init();
 
+    p1 := spawn_entity(*entity_manager, Player);
+    p1.name = "Player1";
+    p2 := spawn_entity(*entity_manager, Player);
+    p2.name = "Player2";
+
     if g_is_server {
         net_init_server();
     }
@@ -87,6 +92,14 @@ tick :: () {
     cam: Camera;
     pos: Position;
     ImGui.ShowDemoWindow();
+
+    // #temp
+    for each_entity_with(*entity_manager, Position, Sprite) {
+        log("%", it);
+        log("%", _position);
+        log("%", _sprite);
+    }
+
     render_scene(cam.projection, pos);
 }
 
@@ -97,8 +110,10 @@ g_should_exit: bool;
 
 #load "logging.jai";
 #load "time.jai";
+
 #load "entity_data.jai";
 #load "entity.jai";
+#load "entity_iterators.jai";
 
 #load "networking.jai";
 
