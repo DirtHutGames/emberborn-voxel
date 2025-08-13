@@ -94,7 +94,7 @@ tick :: () {
     ImGui.ShowDemoWindow();
 
     // #temp
-    for each_entity_with(*entity_manager, Position, Sprite) {
+    for each_entity_with(*entity_manager, Position, Sprite, Name) {
         log("%", it);
         log("%", _position);
         log("%", _sprite);

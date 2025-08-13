@@ -2,8 +2,10 @@ Position :: struct {
     #as using pos: Vector2;
 }
 
+Name :: #type,isa string;
+
 Entity :: struct {
-    name:       string;
+    name:       Name;
     type:       Type;
     locator:    Bucket_Locator;
 
@@ -11,9 +13,12 @@ Entity :: struct {
     manager:    *Entity_Manager;
 }
 
-Player :: struct {
-    #as using entity: Entity;
-    sprite: Sprite;
+as_base_entity :: () -> Code #compile_time {
+    result := #code #if 1 { 
+        #as using entity: Entity;
+        entity.type = #this;
+    };
+    return result;
 }
 
 Camera :: struct {
@@ -39,10 +44,15 @@ Sprite :: struct {
 }
 
 Point_Light :: struct {
-    #as using entity: Entity;
+    #insert #run as_base_entity();
 
     color: Vector3;
     radius: float;
     intensity: float;
+}
+
+Player :: struct {
+    #insert #run as_base_entity();
+    sprite: Sprite;
 }
 
