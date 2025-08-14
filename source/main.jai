@@ -3,6 +3,11 @@
 g_is_server: bool = true;
 g_is_client: bool = true;
 
+PIXELS_PER_METER :: 64;
+
+// #todo: move camera somewhere else
+main_camera: *Camera = null;
+
 main :: () {
     // set the working directory to be the root of the project folder which is always 2 directories up from the binary itself.
     working_dir := (tprint("%/../..", path_strip_filename(get_path_of_running_executable())));
@@ -10,9 +15,12 @@ main :: () {
 
     log_init();
 
-    p1 := spawn_entity(*entity_manager, Player);
-    p1.name = "Player1";
-    p1.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
+    player := spawn_entity(*entity_manager, Player);
+    player.name = "Player1";
+    player.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
+
+    main_camera = spawn_entity(*entity_manager, Camera);
+    main_camera.entity_to_track = player;
 
     if g_is_server {
         net_init_server();
@@ -90,27 +98,21 @@ fixed_tick :: () {
 }
 
 tick :: () {
-    cam: Camera;
-    camera_pos: Position;
-
-    PIXELS_PER_METER :: 64;
-    compute_screen_projection :: () -> Matrix4 {
-        scaled_window_half_width := (cast(float) g_window_width / 2.) / (PIXELS_PER_METER);
-        scaled_window_half_height := (cast(float) g_window_height / 2.) / (PIXELS_PER_METER);
-        return orthographic_projection_matrix(-scaled_window_half_width, scaled_window_half_width, -scaled_window_half_height, scaled_window_half_height, -1, 1);
+    if g_window_resized_this_frame {
+        main_camera.projection = compute_screen_projection();
     }
-
-    cam.projection = compute_screen_projection();
+    update_camera_positions();
 
     ImGui.ShowDemoWindow();
 
-    render_scene(cam.projection, camera_pos);
+    render_scene(main_camera.projection, main_camera.position);
 }
 
 g_should_exit: bool;
 
 #load "utils.jai";
 #load "byte_buffer.jai";
+#load "math/math.jai";
 
 #load "logging.jai";
 #load "time.jai";
@@ -126,6 +128,7 @@ g_should_exit: bool;
 #load "hal/hal_input.jai";
 #load "hal/hal_window.jai";
 #load "rendering/rendering.jai";
+#load "rendering/camera.jai";
 #load "imgui.jai";
 
 #import "Basic";

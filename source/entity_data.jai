@@ -1,5 +1,5 @@
 Position :: struct {
-    #as using pos: Vector2;
+    #as using value: Vector2;
 }
 
 Name :: #type,isa string;
@@ -22,7 +22,11 @@ as_base_entity :: () -> Code #compile_time {
 }
 
 Camera :: struct {
-    projection: Matrix4;
+    #insert #run as_base_entity();
+
+    projection:         Matrix4;
+    // optionally, cameras can be configured to follow specific entities
+    entity_to_track:    *Entity;
 }
 
 Flip_Flags :: enum_flags u8 {
