@@ -12,8 +12,7 @@ main :: () {
 
     p1 := spawn_entity(*entity_manager, Player);
     p1.name = "Player1";
-    p2 := spawn_entity(*entity_manager, Player);
-    p2.name = "Player2";
+    p1.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
 
     if g_is_server {
         net_init_server();
@@ -25,6 +24,8 @@ main :: () {
     window_system_init();
     imgui_init();
     rendering_init();
+
+    load_all_assets();
 
     event_loop();
 
@@ -90,17 +91,20 @@ fixed_tick :: () {
 
 tick :: () {
     cam: Camera;
-    pos: Position;
-    ImGui.ShowDemoWindow();
+    camera_pos: Position;
 
-    // #temp
-    for each_entity_with(*entity_manager, Position, Sprite, Name) {
-        log("%", it);
-        log("%", _position);
-        log("%", _sprite);
+    PIXELS_PER_METER :: 64;
+    compute_screen_projection :: () -> Matrix4 {
+        scaled_window_half_width := (cast(float) g_window_width / 2.) / (PIXELS_PER_METER);
+        scaled_window_half_height := (cast(float) g_window_height / 2.) / (PIXELS_PER_METER);
+        return orthographic_projection_matrix(-scaled_window_half_width, scaled_window_half_width, -scaled_window_half_height, scaled_window_half_height, -1, 1);
     }
 
-    render_scene(cam.projection, pos);
+    cam.projection = compute_screen_projection();
+
+    ImGui.ShowDemoWindow();
+
+    render_scene(cam.projection, camera_pos);
 }
 
 g_should_exit: bool;
