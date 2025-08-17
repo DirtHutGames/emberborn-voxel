@@ -89,24 +89,12 @@ generate_entities :: (w: Workspace) {
     INSERT_STRING :: #string DONE
     NUM_ENTITY_TYPES :: %1;
     ENTITY_TYPES: [NUM_ENTITY_TYPES] Type : .[%2];
-    Entity_Storage :: struct {
-        %3
-    }
     DONE
 
     quick_sort(entity_type_names, compare_strings);
 
     type_names := join(..entity_type_names, ", ");
-    storage_string: string;
-    {
-        sb: String_Builder;
-        for entity_type_names {
-            print_to_builder(*sb, "_%1: Bucket_Array(%1, ENTITIES_PER_BUCKET, true);\n", it);
-        }
-        storage_string = builder_to_string(*sb);
-    }
-
-    build_string := sprint(INSERT_STRING, entity_type_names.count, type_names, storage_string);
+    build_string := sprint(INSERT_STRING, entity_type_names.count, type_names);
 
     add_build_string(build_string, w);
 }

@@ -9,8 +9,9 @@ update_camera_positions :: () {
     SMOOTH_SPEED :: 15.;
 
     for cam : entity_manager.by_type._Camera {
-        if cam.entity_to_track != null {
-            target_location := cam.entity_to_track.position;
+        found, entity := resolve(*cam.entity_to_track);
+        if found {
+            target_location := cam.entity_to_track.entity.position;
             //assert(target_location != null);
 
             //camera_dist_to_target := distance(target_location, camera_positions[it]);

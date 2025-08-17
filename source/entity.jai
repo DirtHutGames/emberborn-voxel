@@ -1,9 +1,52 @@
+Entity_ID :: #type,distinct u32;
+
+Entity :: struct {
+    name:       Name;
+    type:       Type;
+    locator:    Bucket_Locator;
+    id:         Entity_ID;
+
+    position:   Position;
+    manager:    *Entity_Manager;
+}
+
+as_base_entity :: () -> Code #compile_time {
+    result := #code #if 1 { 
+        #as using entity: Entity;
+        entity.type = #this;
+    };
+    return result;
+}
+
 Entity_Manager :: struct {
     all:        [..] *Entity;
     by_type:    Entity_Storage;
+    next_id:    Entity_ID;
+}
+
+Entity_Storage :: struct {
+    #insert -> string {
+        sb: String_Builder;
+        for ENTITY_TYPES {
+            print_to_builder(*sb, "_%1: Bucket_Array(%1, ENTITIES_PER_BUCKET, true);\n", it);
+        }
+        return builder_to_string(*sb);
+    }
+}
+
+Entity_Handle :: struct($Entity_Type: Type) {
+    manager:    *Entity_Manager;
+    // cached pointer to the entity. This needs to be resolved before the handle can be used.
+    entity:     *Entity_Type;
+    // where to find the entity in its type's storage.
+    locator:    Bucket_Locator;
+    // id of the entity when the handle was created:
+    id:         Entity_ID;
 }
 
 entity_manager: Entity_Manager;
+
+//------------------------------ Spawning Entities ------------------------------ 
 
 spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type) -> *entity_type {
     assert(entity_type.(*Type_Info).type == .STRUCT);
@@ -14,19 +57,13 @@ spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type) -> *
 
     ptr.manager = entity_manager;
     ptr.locator = locator;
+    ptr.id = next_id;
 
     array_add(*all, ptr);
 
+    next_id += 1;
+
     return ptr;
-}
-
-destroy_entity :: (using entity_manager: *Entity_Manager, entity: *$Entity_Type/Entity) {
-    assert(is_entity_type(Entity_Type));
-
-    bucket := bucket_for_entity_type(entity_manager, Entity_Type);
-
-    bucket_array_remove(bucket, entity.locator);
-    array_unordered_remove_by_value(*all, entity);
 }
 
 spawn_entity_dynamic :: (using entity_manager: *Entity_Manager, entity_type: Type) -> *Entity {
@@ -47,6 +84,15 @@ spawn_entity_dynamic :: (using entity_manager: *Entity_Manager, entity_type: Typ
     return null;
 }
 
+//------------------------------ Destroying Entities ------------------------------ 
+
+destroy_entity :: (using entity_manager: *Entity_Manager, entity: *$Entity_Type/Entity) {
+    bucket := bucket_for_entity_type(entity_manager, Entity_Type);
+
+    bucket_array_remove(bucket, entity.locator);
+    array_unordered_remove_by_value(*all, entity);
+}
+
 destroy_entity_dynamic :: (using entity_manager: *Entity_Manager, entity: *Entity) {
     #insert -> string {
         PER_ENTITY_TYPE_STRING :: #string DONE
@@ -64,9 +110,29 @@ destroy_entity_dynamic :: (using entity_manager: *Entity_Manager, entity: *Entit
     }
 }
 
+//------------------------------ Entity Handles ------------------------------ 
+
+make_handle :: (entity: *$Entity_Type/Entity) -> Entity_Handle(Entity_Type) {
+    return .{entity.manager, entity, entity.locator, entity.id};
+}
+
+resolve :: (handle: *Entity_Handle) -> bool, *handle.Entity_Type {
+    bucket := bucket_for_entity_type(handle.manager, handle.Entity_Type);
+    is_valid_entity := bucket_array_is_entry(bucket, handle.locator);
+
+    if is_valid_entity {
+        entity := bucket_array_find_pointer(bucket, handle.locator);
+        if entity.id == handle.id {
+            handle.entity = entity;
+            return true, entity;
+        }
+    }
+
+    return false, null;
+}
+
 #placeholder NUM_ENTITY_TYPES;
 #placeholder ENTITY_TYPES;
-#placeholder Entity_Storage;
 ENTITIES_PER_BUCKET :: 64;
 
 #scope_file
@@ -76,11 +142,6 @@ bucket_for_entity_type :: (using entity_manager: *Entity_Manager, $entity_type: 
     #insert -> string {
         return sprint("return *by_type._%1;\n", entity_type.(*Type_Info_Struct).name);
     }
-}
-
-is_entity_type :: (type: Type) -> bool {
-    #import "Compiler";
-    return is_subclass_of(cast(*Type_Info) type, "Entity");
 }
 
 #import "Basic";

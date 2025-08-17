@@ -59,6 +59,14 @@ array_find :: (arr: [] $T, val: T, pred: (a: T, b: T) -> bool) -> bool, s64 {
     return false, -1;
 }
 
+bucket_array_is_entry :: (using array: Bucket_Array, locator: Bucket_Locator) -> bool {
+    if locator.bucket_index >= all_buckets.count {
+        return false;
+    }
+    bucket := all_buckets[locator.bucket_index];
+    return bucket.occupied[locator.slot_index];
+}
+
 scoped_guard :: (flag: *bool, value: bool) #expand {
     old := << flag;
     flag.* = value;
