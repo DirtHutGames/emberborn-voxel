@@ -8,8 +8,8 @@ Camera :: struct {
     #insert #run as_base_entity();
 
     projection:         Matrix4;
-    // optionally, cameras can be configured to follow players
-    entity_to_track:    Entity_Handle(Player);
+    // optionally, cameras can be configured to follow any entity
+    entity_to_track:    Dynamic_Entity_Handle;
 }
 
 Flip_Flags :: enum_flags u8 {

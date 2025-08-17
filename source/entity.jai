@@ -44,6 +44,17 @@ Entity_Handle :: struct($Entity_Type: Type) {
     id:         Entity_ID;
 }
 
+Dynamic_Entity_Handle :: struct {
+    type:       Type;
+    manager:    *Entity_Manager;
+    // cached pointer to the entity. This needs to be resolved before the handle can be used.
+    entity:     *Entity;
+    // where to find the entity in its type's storage.
+    locator:    Bucket_Locator;
+    // id of the entity when the handle was created:
+    id:         Entity_ID;
+}
+
 entity_manager: Entity_Manager;
 
 //------------------------------ Spawning Entities ------------------------------ 
@@ -116,6 +127,10 @@ make_handle :: (entity: *$Entity_Type/Entity) -> Entity_Handle(Entity_Type) {
     return .{entity.manager, entity, entity.locator, entity.id};
 }
 
+make_dynamic_handle :: (entity: *$Entity_Type/Entity) -> Dynamic_Entity_Handle {
+    return .{Entity_Type, entity.manager, entity, entity.locator, entity.id};
+}
+
 resolve :: (handle: *Entity_Handle) -> bool, *handle.Entity_Type {
     bucket := bucket_for_entity_type(handle.manager, handle.Entity_Type);
     is_valid_entity := bucket_array_is_entry(bucket, handle.locator);
@@ -129,6 +144,35 @@ resolve :: (handle: *Entity_Handle) -> bool, *handle.Entity_Type {
     }
 
     return false, null;
+}
+
+resolve :: (handle: *Dynamic_Entity_Handle) -> bool, *Entity {
+    #insert -> string {
+        PER_ENTITY_TYPE_STRING :: #string DONE
+            case %1;
+            bucket := bucket_for_entity_type(handle.manager, %1);
+            is_valid_entity := bucket_array_is_entry(bucket, handle.locator);
+
+            if is_valid_entity {
+                entity := bucket_array_find_pointer(bucket, handle.locator);
+                if entity.id == handle.id {
+                    handle.entity = entity;
+                    return true, entity;
+                }
+            }
+
+            return false, null;
+        DONE
+
+        sb: String_Builder;
+        sbprint(*sb, "if handle.type == {\n");
+        for type : ENTITY_TYPES {
+            sbprint(*sb, PER_ENTITY_TYPE_STRING, type.(*Type_Info_Struct).name);
+        }
+        sbprint(*sb, "case;\nreturn false, null;\n");
+        sbprint(*sb, "}\n");
+        return builder_to_string(*sb);
+    }
 }
 
 #placeholder NUM_ENTITY_TYPES;

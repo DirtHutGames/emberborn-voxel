@@ -20,7 +20,7 @@ main :: () {
     player.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
 
     main_camera = spawn_entity(*entity_manager, Camera);
-    main_camera.entity_to_track = make_handle(player);
+    main_camera.entity_to_track = make_dynamic_handle(player);
 
     if g_is_server {
         net_init_server();
