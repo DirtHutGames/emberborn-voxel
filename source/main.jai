@@ -18,6 +18,7 @@ main :: () {
     player := spawn_entity(*entity_manager, Player);
     player.name = "Player1";
     player.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
+    player.point_light = .{ intensity = 1., color = .{ 255. / 255., 197. / 255., 143. / 255. }, radius = 20. };
 
     main_camera = spawn_entity(*entity_manager, Camera);
     main_camera.entity_to_track = make_dynamic_handle(player);
