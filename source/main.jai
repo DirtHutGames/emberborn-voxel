@@ -8,6 +8,8 @@ PIXELS_PER_METER :: 64;
 // #todo: move camera somewhere else
 main_camera: *Camera = null;
 
+g_world: World;
+
 main :: () {
     // set the working directory to be the root of the project folder which is always 2 directories up from the binary itself.
     working_dir := (tprint("%/../..", path_strip_filename(get_path_of_running_executable())));
@@ -15,12 +17,12 @@ main :: () {
 
     log_init();
 
-    player := spawn_entity(*entity_manager, Player);
+    player := spawn_entity(*g_world, Player);
     player.name = "Player1";
     player.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
     player.point_light = .{ intensity = 1., color = .{ 255. / 255., 197. / 255., 143. / 255. }, radius = 20. };
 
-    main_camera = spawn_entity(*entity_manager, Camera);
+    main_camera = spawn_entity(*g_world, Camera);
     main_camera.entity_to_track = make_dynamic_handle(player);
 
     if g_is_server {
@@ -121,6 +123,8 @@ g_should_exit: bool;
 #load "entity_data.jai";
 #load "entity.jai";
 #load "entity_iterators.jai";
+
+#load "world.jai";
 
 #load "networking.jai";
 

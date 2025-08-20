@@ -273,7 +273,7 @@ collect_sprite_draw_batches :: (out_draws: *[..] SpriteDrawData, out_buckets: *[
 
     // collect all the draws for this frame
     {
-        for each_entity_with(*entity_manager, Position, Sprite) {
+        for each_entity_with(*g_world, Position, Sprite) {
             if _sprite.z_order >= min_sprite_z_layer && _sprite.z_order < max_sprite_z_layer {
                 // lazy initialize sprites
                 if _sprite.sheet == null {

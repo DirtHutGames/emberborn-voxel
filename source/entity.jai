@@ -55,8 +55,6 @@ Dynamic_Entity_Handle :: struct {
     id:         Entity_ID;
 }
 
-entity_manager: Entity_Manager;
-
 //------------------------------ Spawning Entities ------------------------------ 
 
 spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type) -> *entity_type {

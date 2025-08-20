@@ -278,7 +278,7 @@ render_light_passes :: (rg: *RenderGraph, view_data: *RenderViewData, color_text
 
     add_clear_image_pass(rg, lightmap_texture_view, clear_color);
 
-    for each_entity_with(*entity_manager, Position, Point_Light) {
+    for each_entity_with(*g_world, Position, Point_Light) {
         RDG_SCOPED_GPU_LABEL("Point Light");
 
         // calculate light bounds in screenspace so we can optimize render regions to only render within those bounds
