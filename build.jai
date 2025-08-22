@@ -39,7 +39,7 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
     set_build_options(options, w);
 
     compiler_begin_intercept(w);
-    add_build_file("source/main.jai", w);
+    add_build_file("src/main.jai", w);
 
     message_loop();
 
