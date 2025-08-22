@@ -1,13 +1,14 @@
 Entity_ID :: #type,distinct u32;
 
 Entity :: struct {
-    name:       Name;
     type:       Type;
+    manager:    *Entity_Manager;
     locator:    Bucket_Locator;
     id:         Entity_ID;
 
+    // properties shared by all entities
     position:   Position;
-    manager:    *Entity_Manager;
+    name:       Name;
 }
 
 as_base_entity :: () -> Code #compile_time {
