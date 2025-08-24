@@ -120,8 +120,9 @@ g_should_exit: bool;
 #load "logging.jai";
 #load "time.jai";
 
-#load "entity.jai";
-#load "entity_iterators.jai";
+#load "core/entity.jai";
+#load "core/entity_iterators.jai";
+#load "core/world.jai";
 
 #load "fragments/name.jai";
 #load "fragments/position.jai";
@@ -131,7 +132,6 @@ g_should_exit: bool;
 #load "entities/player.jai";
 #load "entities/lights.jai";
 
-#load "world.jai";
 
 #load "networking.jai";
 
