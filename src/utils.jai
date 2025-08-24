@@ -106,4 +106,3 @@ unreachable :: inline () {
 
 sbprint :: print_to_builder;
 
-#load "handle_manager.jai";

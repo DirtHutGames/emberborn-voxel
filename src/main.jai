@@ -114,11 +114,13 @@ tick :: () {
 g_should_exit: bool;
 
 #load "utils.jai";
-#load "byte_buffer.jai";
 #load "math/math.jai";
+
 
 #load "logging.jai";
 #load "time.jai";
+
+#load "serialization/byte_buffer.jai";
 
 #load "core/entity.jai";
 #load "core/entity_iterators.jai";
@@ -135,7 +137,7 @@ g_should_exit: bool;
 
 #load "networking.jai";
 
-#load "assets.jai";
+#load "assets/assets.jai";
 
 #load "hal/hal_input.jai";
 #load "hal/hal_window.jai";
