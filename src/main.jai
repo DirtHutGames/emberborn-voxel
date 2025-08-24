@@ -113,12 +113,11 @@ tick :: () {
 
 g_should_exit: bool;
 
-#load "utils.jai";
-#load "math/math.jai";
-
-
 #load "logging.jai";
 #load "time.jai";
+
+#load "utils.jai";
+#load "math/math.jai";
 
 #load "serialization/byte_buffer.jai";
 
@@ -134,7 +133,6 @@ g_should_exit: bool;
 #load "entities/player.jai";
 #load "entities/lights.jai";
 
-
 #load "networking/networking.jai";
 
 #load "assets/assets.jai";
@@ -142,8 +140,8 @@ g_should_exit: bool;
 #load "hal/hal_input.jai";
 #load "hal/hal_window.jai";
 #load "rendering/rendering.jai";
-#load "rendering/camera.jai";
-#load "imgui.jai";
+
+#load "ui/imgui.jai";
 
 #import "Basic";
 #import "Hash_Table";
