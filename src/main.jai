@@ -1,8 +1,4 @@
 
-// #todo: change how client vs. server is defined.
-g_is_server: bool = true;
-g_is_client: bool = true;
-
 PIXELS_PER_METER :: 64;
 
 // #todo: move camera somewhere else
@@ -17,6 +13,8 @@ main :: () {
 
     log_init();
 
+    parse_cmd_line();
+
     player := spawn_entity(*g_world, Player);
     player.name = "Player1";
     player.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
@@ -25,12 +23,7 @@ main :: () {
     main_camera = spawn_entity(*g_world, Camera);
     main_camera.entity_to_track = make_dynamic_handle(player);
 
-    if g_is_server {
-        net_init_server();
-    }
-    if g_is_client {
-        net_init_client();
-    }
+    networking_init();
 
     window_system_init();
     imgui_init();
@@ -44,12 +37,7 @@ main :: () {
     imgui_shutdown();
     window_system_shutdown();
 
-    if g_is_client {
-        net_deinit_client();
-    }
-    if g_is_server {
-        net_deinit_server();
-    }
+    networking_deinit();
 }
 
 event_loop :: () {
@@ -115,6 +103,7 @@ g_should_exit: bool;
 
 #load "logging.jai";
 #load "time.jai";
+#load "args.jai";
 
 #load "utils.jai";
 #load "math/math.jai";
@@ -147,4 +136,5 @@ g_should_exit: bool;
 #import "Hash_Table";
 #import "String";
 #import "System";
+#import "Command_Line";
 #import "raddbg_markup";
