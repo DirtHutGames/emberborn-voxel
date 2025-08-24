@@ -84,10 +84,10 @@ event_loop :: () {
         while g_time.current_fixed_tick < expected_tick {
             defer g_time.current_fixed_tick += 1;
 
-            fixed_tick();
+            fixed_tick(*g_world);
         }
 
-        tick();
+        tick(*g_world);
 
 
         rendering_end_frame();
@@ -96,19 +96,19 @@ event_loop :: () {
     }
 }
 
-fixed_tick :: () {
+fixed_tick :: (world: *World) {
 
 }
 
-tick :: () {
+tick :: (world: *World) {
     if g_window_resized_this_frame {
         main_camera.projection = compute_screen_projection();
     }
-    update_camera_positions();
+    update_camera_positions(world);
 
     ImGui.ShowDemoWindow();
 
-    render_scene(main_camera.projection, main_camera.position);
+    render_scene(world, main_camera.projection, main_camera.position);
 }
 
 g_should_exit: bool;

@@ -108,7 +108,7 @@ RenderViewData :: struct {
 
 MAX_RECEIVE_SHADOW_LAYER :: 4;
 
-render_scene :: (view_proj: Matrix4, view_pos: Vector2) {
+render_scene :: (world: *World, view_proj: Matrix4, view_pos: Vector2) {
     rg := *g_render_graph;
     frame_number := rdg_next_frame(rg);
     resource_index := frame_number % RDG_NUM_FRAMES;
@@ -162,7 +162,7 @@ render_scene :: (view_proj: Matrix4, view_pos: Vector2) {
 
         add_clear_image_pass(rg, color_image_handle, clear_color);
 
-        render_sprite_pass(rg, *view_data, color_image_view, 0, MAX_RECEIVE_SHADOW_LAYER);
+        render_sprite_pass(world, rg, *view_data, color_image_view, 0, MAX_RECEIVE_SHADOW_LAYER);
 
         lightmap_image_desc := RDGImageDescription.{
             debug_name = "Lightmap Buffer",
@@ -175,7 +175,7 @@ render_scene :: (view_proj: Matrix4, view_pos: Vector2) {
 
         lightmap_image_handle := rdg_create_image(rg, lightmap_image_desc);
         lightmap_image_view = rdg_create_image_view(rg, lightmap_image_handle, "Lightmap Buffer View");
-        render_light_passes(rg, *view_data, color_image_view, lightmap_image_view, lit_image_view, true);
+        render_light_passes(world, rg, *view_data, color_image_view, lightmap_image_view, lit_image_view, true);
     }
 
     // render a second pass for sprites that should not receive shadows but should still receive lights:
@@ -198,9 +198,9 @@ render_scene :: (view_proj: Matrix4, view_pos: Vector2) {
 
         add_clear_image_pass(rg, color_image_handle, clear_color);
 
-        render_sprite_pass(rg, *view_data, color_image_view, MAX_RECEIVE_SHADOW_LAYER, U32_MAX);
+        render_sprite_pass(world, rg, *view_data, color_image_view, MAX_RECEIVE_SHADOW_LAYER, U32_MAX);
 
-        render_light_passes(rg, *view_data, color_image_view, lightmap_image_view, lit_image_view, false);
+        render_light_passes(world, rg, *view_data, color_image_view, lightmap_image_view, lit_image_view, false);
     }
 
     // render post process
@@ -270,7 +270,7 @@ render_scene :: (view_proj: Matrix4, view_pos: Vector2) {
 
 g_ambient_color: Vector4 = .{0.5, 0.5, 0.5, 1.};
 
-render_light_passes :: (rg: *RenderGraph, view_data: *RenderViewData, color_texture_view: RDGResourceViewHandle, lightmap_texture_view: RDGResourceViewHandle, lit_image_view: RDGResourceViewHandle, with_shadows: bool) {
+render_light_passes :: (world: *World, rg: *RenderGraph, view_data: *RenderViewData, color_texture_view: RDGResourceViewHandle, lightmap_texture_view: RDGResourceViewHandle, lit_image_view: RDGResourceViewHandle, with_shadows: bool) {
     RDG_SCOPED_GPU_LABEL("Lights");
 
     clear_color: RHIClearColorValue;
@@ -278,7 +278,7 @@ render_light_passes :: (rg: *RenderGraph, view_data: *RenderViewData, color_text
 
     add_clear_image_pass(rg, lightmap_texture_view, clear_color);
 
-    for each_entity_with(*g_world, Position, Point_Light) {
+    for each_entity_with(world, Position, Point_Light) {
         RDG_SCOPED_GPU_LABEL("Point Light");
 
         // calculate light bounds in screenspace so we can optimize render regions to only render within those bounds

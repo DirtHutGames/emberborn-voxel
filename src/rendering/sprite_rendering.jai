@@ -110,12 +110,12 @@ SpritePassData :: struct {
     buckets: [..] SpriteDrawBucket;
 };
 
-render_sprite_pass :: (rg: *RenderGraph, view_data: *RenderViewData, color_image_view: RDGResourceViewHandle, min_sprite_z_layer: u32, max_sprite_z_layer: u32) {
+render_sprite_pass :: (world: *World, rg: *RenderGraph, view_data: *RenderViewData, color_image_view: RDGResourceViewHandle, min_sprite_z_layer: u32, max_sprite_z_layer: u32) {
     draws: [..] SpriteDrawData;
     draws.allocator = temp;
     buckets: [..] SpriteDrawBucket;
     buckets.allocator = temp;
-    collect_sprite_draw_batches(*draws, *buckets, min_sprite_z_layer, max_sprite_z_layer);
+    collect_sprite_draw_batches(world, *draws, *buckets, min_sprite_z_layer, max_sprite_z_layer);
 
     depth_image_desc := RDGImageDescription.{
         debug_name = "Sprite Depth Buffer",
@@ -256,7 +256,7 @@ sprite_sort_predicate :: (a: SpriteDrawData, b: SpriteDrawData) -> s64 {
     return cast(s64) a.z_order - cast(s64) b.z_order;
 } @NoProfile
 
-collect_sprite_draw_batches :: (out_draws: *[..] SpriteDrawData, out_buckets: *[..] SpriteDrawBucket, min_sprite_z_layer: u32, max_sprite_z_layer: u32) {
+collect_sprite_draw_batches :: (world: *World, out_draws: *[..] SpriteDrawData, out_buckets: *[..] SpriteDrawBucket, min_sprite_z_layer: u32, max_sprite_z_layer: u32) {
     // #todo: automatically register all sprites instead of doing this by specific entity types:
     add_sprite_draw :: (out_draws: *[..] SpriteDrawData, sprite: Sprite, position: Vector2) {
         draw := SpriteDrawData.{
@@ -273,7 +273,7 @@ collect_sprite_draw_batches :: (out_draws: *[..] SpriteDrawData, out_buckets: *[
 
     // collect all the draws for this frame
     {
-        for each_entity_with(*g_world, Position, Sprite) {
+        for each_entity_with(world, Position, Sprite) {
             if _sprite.z_order >= min_sprite_z_layer && _sprite.z_order < max_sprite_z_layer {
                 // lazy initialize sprites
                 if _sprite.sheet == null {

@@ -12,10 +12,10 @@ compute_screen_projection :: () -> Matrix4 {
     return orthographic_projection_matrix(-scaled_window_half_width, scaled_window_half_width, -scaled_window_half_height, scaled_window_half_height, -1, 1);
 }
 
-update_camera_positions :: () {
+update_camera_positions :: (world: *World) {
     SMOOTH_SPEED :: 15.;
 
-    for cam : g_world.by_type._Camera {
+    for cam : world.by_type._Camera {
         found, entity := resolve(*cam.entity_to_track);
         if found {
             target_location := cam.entity_to_track.entity.position;
