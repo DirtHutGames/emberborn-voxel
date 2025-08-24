@@ -135,7 +135,7 @@ g_should_exit: bool;
 #load "entities/lights.jai";
 
 
-#load "networking.jai";
+#load "networking/networking.jai";
 
 #load "assets/assets.jai";
 
