@@ -623,7 +623,7 @@ destroy_rendering_resources :: () {
 
 #scope_file
 
-#load "../rhi/rhi.jai";
+#load "rhi/rhi.jai";
 #load "render_graph.jai";
 #load "texture_loader.jai";
 #load "texture_manager.jai";
