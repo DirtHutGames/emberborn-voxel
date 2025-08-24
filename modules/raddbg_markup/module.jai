@@ -234,6 +234,9 @@
     // #run raddbg_type_view([..] string, "array(data, count)"); //
 
 
+    #run raddbg_type_view("Bucket_Array(?)", "view:omit($, allocator, unfull_buckets)");
+    #run raddbg_type_view("Bucket(?)", "view:omit($, bucket_index, lowest_maybe_not_occupied)");
+
     #import "Math";
 
     #run raddbg_type_view(Vector2, "view:rows($, x, y)");

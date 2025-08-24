@@ -144,4 +144,6 @@ Net_Client :: struct {
 g_server: Net_Server;
 g_client: Net_Client;
 
+#load "snapshot.jai";
+
 enet :: #import "enet";

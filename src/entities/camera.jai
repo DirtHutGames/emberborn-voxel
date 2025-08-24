@@ -3,7 +3,7 @@ Camera :: struct {
 
     projection:         Matrix4;
     // optionally, cameras can be configured to follow any entity
-    entity_to_track:    Dynamic_Entity_Handle;
+    entity_to_track:    Weak_Entity_Handle;
 }
 
 compute_screen_projection :: () -> Matrix4 {

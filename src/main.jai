@@ -2,7 +2,7 @@
 PIXELS_PER_METER :: 64;
 
 // #todo: move camera somewhere else
-main_camera: *Camera = null;
+main_camera: Entity_Handle(Camera);
 
 g_world: World;
 
@@ -21,7 +21,7 @@ main :: () {
     player.point_light = .{ intensity = 1., color = .{ 255. / 255., 197. / 255., 143. / 255. }, radius = 20. };
 
     main_camera = spawn_entity(*g_world, Camera);
-    main_camera.entity_to_track = make_dynamic_handle(player);
+    main_camera.entity_to_track = make_dynamic(player);
 
     networking_init();
 
@@ -73,6 +73,7 @@ event_loop :: () {
             defer g_time.current_fixed_tick += 1;
 
             fixed_tick(*g_world);
+            create_snapshot(*g_world);
         }
 
         tick(*g_world);
