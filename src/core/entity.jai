@@ -16,11 +16,12 @@ Entity :: struct {
     position:   Position;
 }
 
-as_base_entity :: () -> Code #compile_time {
-    result := #code #if 1 { 
-        #as using _base_entity: Entity;
-    };
-    return result;
+// call `as_base_entity` at compile time inside the body of every entity struct type to setup
+// any relevant compile-time metadata on the struct
+as_base_entity :: (entities_per_bucket: s64 = 16) -> string #compile_time {
+    sb: String_Builder;
+    sbprint(*sb, "#as using _base_entity: Entity;\n ENTITIES_PER_BUCKET :: %;\n", entities_per_bucket);
+    return builder_to_string(*sb);
 }
 
 Entity_Manager :: struct {
@@ -33,7 +34,7 @@ Entity_Storage :: struct {
     #insert -> string {
         sb: String_Builder;
         for ENTITY_TYPES {
-            print_to_builder(*sb, "_%1: Bucket_Array(%1, ENTITIES_PER_BUCKET, true);\n", it);
+            print_to_builder(*sb, "_%1: Bucket_Array(%1, %1.ENTITIES_PER_BUCKET, true);\n", it);
         }
         return builder_to_string(*sb);
     }
@@ -122,6 +123,7 @@ destroy_entity_dynamic :: (using entity_manager: *Entity_Manager, entity: Dynami
 
 copy_entity :: (dest: *$T/Entity, source: *T) {
     should_copy_member :: (member: Type_Info_Struct_Member) -> bool {
+        if test_flag_bit(member.flags, .CONSTANT) return false;
         return true;
     }
 
@@ -190,11 +192,10 @@ resolve :: (handle: *Dynamic_Entity_Handle) -> bool, *Entity {
 
 #placeholder NUM_ENTITY_TYPES;
 #placeholder ENTITY_TYPES;
-ENTITIES_PER_BUCKET :: 64;
 
 #scope_file
 
-bucket_for_entity_type :: (using entity_manager: *Entity_Storage, $entity_type: Type) -> *Bucket_Array(entity_type, ENTITIES_PER_BUCKET, true) {
+bucket_for_entity_type :: (using entity_manager: *Entity_Storage, $entity_type: Type) -> *Bucket_Array(entity_type, entity_type.ENTITIES_PER_BUCKET, true) {
     #insert -> string {
         return sprint("return *_%1;\n", entity_type.(*Type_Info_Struct).name);
     }
