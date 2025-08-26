@@ -6,6 +6,38 @@ main_camera: Entity_Handle(Camera);
 
 g_world: World;
 
+//TODO[roey] this will not work with mutliplayer no concept of local player yet
+MovePlayerUp :: (key_state: Key_Current_State) {
+    for each_entity_with(*g_world, Move_Input) {
+        _move_input.y +=1;  
+    }
+} @RegisterInputAction
+
+MovePlayerDown :: (key_state: Key_Current_State) {
+   for each_entity_with(*g_world, Move_Input) {
+        _move_input.y -= 1;
+    }
+} @RegisterInputAction
+
+MovePlayerLeft :: (key_state: Key_Current_State) {
+    for each_entity_with(*g_world, Move_Input) {
+        _move_input.x -= 1;
+    }
+} @RegisterInputAction
+
+MovePlayerRight :: (key_state: Key_Current_State) {
+    for each_entity_with(*g_world, Move_Input) {
+        _move_input.x += 1;
+    }
+} @RegisterInputAction
+
+Attack :: (key_state: Key_Current_State) {
+} @RegisterInputAction
+
+ExitGame :: (key_state: Key_Current_State) {
+    g_should_exit = true;
+} @RegisterInputAction
+
 main :: () {
     // set the working directory to be the root of the project folder which is always 2 directories up from the binary itself.
     working_dir := (tprint("%/../..", path_strip_filename(get_path_of_running_executable())));
@@ -14,6 +46,11 @@ main :: () {
     log_init();
 
     parse_cmd_line();
+    register_all_input_actions(*global_key_map);
+    success := load_key_mappings_from_file("keymap");
+    assert(success);
+    log("Successfully loaded key mappings");
+
 
     player := spawn_entity(*g_world, Player);
     player.name = "Player1";
@@ -50,6 +87,7 @@ event_loop :: () {
         g_time.delta_time = cast(float) (now - last_time);
         last_time = now;
 
+        update_keymap_actions();
         hal_input_update();
         window_system_update();
 
@@ -94,6 +132,8 @@ tick :: (world: *World) {
         main_camera.projection = compute_screen_projection();
     }
     update_camera_positions(world);
+    update_player_movements(world);
+    update_positions_based_on_velocity(world);
 
     ImGui.ShowDemoWindow();
 
@@ -105,6 +145,7 @@ g_should_exit: bool;
 #load "logging.jai";
 #load "time.jai";
 #load "args.jai";
+#load "input.jai";
 
 #load "utils.jai";
 #load "math/math.jai";
@@ -118,6 +159,8 @@ g_should_exit: bool;
 #load "fragments/name.jai";
 #load "fragments/position.jai";
 #load "fragments/sprite.jai";
+#load "fragments/move_input.jai";
+#load "fragments/velocity.jai";
 
 #load "entities/camera.jai";
 #load "entities/player.jai";

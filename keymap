@@ -1,0 +1,15 @@
+[1] # version
+
+# Movement keys
+
+W   MovePlayerUp
+A   MovePlayerLeft
+S   MovePlayerDown
+D   MovePlayerRight
+
+#
+MB1	Attack
+
+# Other keys
+S-Esc ExitGame
+

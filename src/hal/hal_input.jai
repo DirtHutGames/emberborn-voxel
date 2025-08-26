@@ -8,6 +8,12 @@ Key_Code :: enum u32 #specified {
     // Except spacebar, which is the first ascii character
     SPACEBAR :: 32;
 
+    A         :: 97;
+    D         :: 100;
+    S         :: 115;
+    W         :: 119;
+
+
     ESCAPE    :: 127;
     ENTER     :: 128;
     TAB       :: 129;
@@ -141,6 +147,7 @@ handle_window_input_event :: (sdl_event: *SDL_Event) {
             if sdl_event.button.button == SDL_BUTTON_MIDDLE then event.key_code = .MOUSE_BUTTON_MIDDLE;
 
             hal_input_button_states[event.key_code] = ifx sdl_event.button.state == SDL_PRESSED then .START | .DOWN else .END | .DOWN;
+
         case SDL_MOUSEBUTTONUP;
             event.type = .KEYBOARD;
 
@@ -153,8 +160,24 @@ handle_window_input_event :: (sdl_event: *SDL_Event) {
         case SDL_TEXTINPUT;
             event.type = .TEXT_INPUT;
 
-            //assert(false, "we don't support text input yet");
-        case SDL_KEYDOWN; #through;
+        case SDL_KEYDOWN;
+            event.type = .KEYBOARD;
+
+            sdl_key := sdl_event.key.keysym.sym;
+            event.key_code = sdl_sym_to_key_code(sdl_key);
+            event.key_pressed = (sdl_event.type == SDL_KEYUP);
+
+            hal_input_button_states[event.key_code] = ifx event.key_pressed then .START | .DOWN else .END | .DOWN;
+
+            kmod := SDL_GetModState();
+            event.modifier_flags.shift_pressed = ((kmod & KMOD_SHIFT) != 0);
+            event.modifier_flags.ctrl_pressed  = ((kmod & KMOD_CTRL) != 0);
+            event.modifier_flags.alt_pressed   = ((kmod & KMOD_ALT) != 0);
+            event.modifier_flags.super_pressed = ((kmod & KMOD_GUI) != 0);
+
+            update_modifier_keys(event.modifier_flags);
+            
+
         case SDL_KEYUP;
             event.type = .KEYBOARD;
 
@@ -237,7 +260,7 @@ update_modifier_keys :: inline (mods: Modifier_Flags) {
     } else if !mods.shift_pressed && (hal_input_button_states[Key_Code.SHIFT] & .DOWN) {
         hal_input_button_states[Key_Code.SHIFT] |= .END;
     }
-    if mods.ctrl_pressed && !(hal_input_button_states[Key_Code.CTRL] & .DOWN) {
+    if mods.alt_pressed && !(hal_input_button_states[Key_Code.CTRL] & .DOWN) {
         hal_input_button_states[Key_Code.CTRL] = .START | .DOWN;
     } else if !mods.ctrl_pressed && (hal_input_button_states[Key_Code.CTRL] & .DOWN) {
         hal_input_button_states[Key_Code.CTRL] |= .END;
