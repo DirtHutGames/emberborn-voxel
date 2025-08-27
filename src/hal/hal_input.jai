@@ -8,12 +8,6 @@ Key_Code :: enum u32 #specified {
     // Except spacebar, which is the first ascii character
     SPACEBAR :: 32;
 
-    A         :: 97;
-    D         :: 100;
-    S         :: 115;
-    W         :: 119;
-
-
     ESCAPE    :: 127;
     ENTER     :: 128;
     TAB       :: 129;
@@ -160,24 +154,7 @@ handle_window_input_event :: (sdl_event: *SDL_Event) {
         case SDL_TEXTINPUT;
             event.type = .TEXT_INPUT;
 
-        case SDL_KEYDOWN;
-            event.type = .KEYBOARD;
-
-            sdl_key := sdl_event.key.keysym.sym;
-            event.key_code = sdl_sym_to_key_code(sdl_key);
-            event.key_pressed = (sdl_event.type == SDL_KEYUP);
-
-            hal_input_button_states[event.key_code] = ifx event.key_pressed then .START | .DOWN else .END | .DOWN;
-
-            kmod := SDL_GetModState();
-            event.modifier_flags.shift_pressed = ((kmod & KMOD_SHIFT) != 0);
-            event.modifier_flags.ctrl_pressed  = ((kmod & KMOD_CTRL) != 0);
-            event.modifier_flags.alt_pressed   = ((kmod & KMOD_ALT) != 0);
-            event.modifier_flags.super_pressed = ((kmod & KMOD_GUI) != 0);
-
-            update_modifier_keys(event.modifier_flags);
-            
-
+        case SDL_KEYDOWN; #through;
         case SDL_KEYUP;
             event.type = .KEYBOARD;
 

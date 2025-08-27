@@ -6,35 +6,7 @@ main_camera: Entity_Handle(Camera);
 
 g_world: World;
 
-//TODO[roey] this will not work with mutliplayer no concept of local player yet
-MovePlayerUp :: (key_state: Key_Current_State) {
-    for each_entity_with(*g_world, Move_Input) {
-        _move_input.y +=1;  
-    }
-} @RegisterInputAction
-
-MovePlayerDown :: (key_state: Key_Current_State) {
-   for each_entity_with(*g_world, Move_Input) {
-        _move_input.y -= 1;
-    }
-} @RegisterInputAction
-
-MovePlayerLeft :: (key_state: Key_Current_State) {
-    for each_entity_with(*g_world, Move_Input) {
-        _move_input.x -= 1;
-    }
-} @RegisterInputAction
-
-MovePlayerRight :: (key_state: Key_Current_State) {
-    for each_entity_with(*g_world, Move_Input) {
-        _move_input.x += 1;
-    }
-} @RegisterInputAction
-
-Attack :: (key_state: Key_Current_State) {
-} @RegisterInputAction
-
-ExitGame :: (key_state: Key_Current_State) {
+ExitGame :: (world: *World, key_state: Key_Current_State) {
     g_should_exit = true;
 } @RegisterInputAction
 
@@ -47,7 +19,7 @@ main :: () {
 
     parse_cmd_line();
     register_all_input_actions(*global_key_map);
-    success := load_key_mappings_from_file("keymap");
+    success := load_key_mappings_from_file("config/keymap.txt");
     assert(success);
     log("Successfully loaded key mappings");
 
@@ -58,7 +30,7 @@ main :: () {
     player.point_light = .{ intensity = 1., color = .{ 255. / 255., 197. / 255., 143. / 255. }, radius = 20. };
 
     main_camera = spawn_entity(*g_world, Camera);
-    main_camera.entity_to_track = make_dynamic(player);
+    //main_camera.entity_to_track = make_dynamic(player);
 
     networking_init();
 
@@ -87,9 +59,9 @@ event_loop :: () {
         g_time.delta_time = cast(float) (now - last_time);
         last_time = now;
 
-        update_keymap_actions();
         hal_input_update();
         window_system_update();
+        queue_keymap_actions(*g_world);
 
         if g_should_exit {
             break;
@@ -124,7 +96,9 @@ event_loop :: () {
 }
 
 fixed_tick :: (world: *World) {
-
+    process_keymap_actions(world);
+    update_player_movements(world);
+    update_positions_based_on_velocity(world);
 }
 
 tick :: (world: *World) {
@@ -132,8 +106,6 @@ tick :: (world: *World) {
         main_camera.projection = compute_screen_projection();
     }
     update_camera_positions(world);
-    update_player_movements(world);
-    update_positions_based_on_velocity(world);
 
     ImGui.ShowDemoWindow();
 

@@ -1,0 +1,23 @@
+[1] # version
+
+# Movement keys
+
+W   MovePlayerUp
+A   MovePlayerLeft
+S   MovePlayerDown
+D   MovePlayerRight
+
+# kind of a stupid thing but this is the simplest way for shift + movement to not block the player from moving
+S-W   MovePlayerUp
+S-A   MovePlayerLeft
+S-S   MovePlayerDown
+S-D   MovePlayerRight
+
+S-W   Attack
+
+#
+MB1	Attack
+
+# Other keys
+S-Esc ExitGame
+

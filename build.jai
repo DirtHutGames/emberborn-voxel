@@ -170,13 +170,16 @@ generate_keymap_actions :: (w: Workspace) {
 
     print_to_builder(*builder, "register_all_input_actions :: (key_map: *Keymap) {\n");
     for mapped_action : key_mapped_actions {
-        assert(mapped_action.arguments.count == 1, 
-            "Mapped input action '%' doesn't have any parameters! Expected signature: (key_state: Key_Current_State) -> ()", mapped_action.name);
+        assert(mapped_action.arguments.count == 2, 
+            "Mapped input action '%' doesn't have any parameters! Expected signature: (world: *World, key_state: Key_Current_State) -> ()", mapped_action.name);
 
-        assert(mapped_action.arguments[0].type_inst.result.type == .ENUM, 
-            "Mapped input action '%' has incorrect parameter types! Expected signature: (key_state: Key_Current_State) -> ()", mapped_action.name);
+        assert(mapped_action.arguments[0].type_inst.result.type == .POINTER, 
+            "Mapped input action '%' has incorrect parameter types! Expected signature: (world: *World, key_state: Key_Current_State) -> ()", mapped_action.name);
 
-        enum_type := cast(*Type_Info_Enum) mapped_action.arguments[0].type_inst.result;
+        assert(mapped_action.arguments[1].type_inst.result.type == .ENUM, 
+            "Mapped input action '%' has incorrect parameter types! Expected signature: (world: *World, key_state: Key_Current_State) -> ()", mapped_action.name);
+
+        enum_type := cast(*Type_Info_Enum) mapped_action.arguments[1].type_inst.result;
 
         assert(enum_type.name == "Key_Current_State", 
             "Mapped input action '%' has incorrect parameter types! Expected signature: (key_state: Key_Current_State) -> ()", mapped_action.name);

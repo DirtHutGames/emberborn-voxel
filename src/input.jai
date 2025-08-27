@@ -6,7 +6,7 @@
 
 Keymap_Action_Info :: struct {
     action_name:    string;
-    proc:           #type (key_state: Key_Current_State) -> ();
+    proc:           #type (world: *World, key_state: Key_Current_State) -> ();
 }
 Key_Mapping :: struct {
     key_code:       Key_Code;
@@ -19,11 +19,17 @@ Keymap :: struct {
     actions:    [..] Keymap_Action_Info;
 }
 
+Queued_Action :: struct {
+    key_state:   Key_Current_State;
+    proc:       #type (world: *World, key_state: Key_Current_State) -> ();
+}
+
 global_key_map: Keymap;
+// Queue up input actions that are processed on non-fixed ticks.
+// the engine will process all those events on the next fixed-tick.
+queued_actions: Table(*World, [..] Queued_Action);
 
 load_key_mappings_from_file :: (filename: string) -> bool{
-    filename := tprint("./keymap");
-
     handler: Text_File_Handler;
     defer deinit(*handler);
 
@@ -66,7 +72,13 @@ load_key_mappings_from_file :: (filename: string) -> bool{
     return true;
 }
 
-update_keymap_actions :: () {
+queue_keymap_actions :: (world: *World) {
+    world_queued_actions := table_find_pointer(*queued_actions, world);
+    if !world_queued_actions {
+        _temp : [..] Queued_Action;
+        world_queued_actions = table_add(*queued_actions, world, _temp);
+    }
+
     for global_key_map.mappings {
         // check that it's either down or start, sometimes key states reset between frames and end up restarting even though they were held...
         input_state := check_input_state(it.key_code, it.modifier_flags);
@@ -75,9 +87,21 @@ update_keymap_actions :: () {
                 log_error("Action '%' has no function bound!", it.action_info.action_name);
                 continue;
             }
-            it.action_info.proc(input_state);
+
+            array_add(world_queued_actions, .{ input_state, it.action_info.proc });
         }
     }
+}
+
+process_keymap_actions :: (world: *World) {
+    world_queued_actions := table_find_pointer(*queued_actions, world);
+    assert(world_queued_actions != null, "Did you forget to call queue keymap actions before process?");
+
+    for world_queued_actions.* {
+        it.proc(world, it.key_state);
+    }
+
+    array_reset_keeping_memory(world_queued_actions);
 }
 
 #scope_file
