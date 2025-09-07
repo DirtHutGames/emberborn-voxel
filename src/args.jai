@@ -1,5 +1,6 @@
 Program_Args :: struct {
-    host: bool = true;
+    server := true;
+    client := false;
 }
 g_program_args: Program_Args;
 g_program_args_set: Is_Set(Program_Args);

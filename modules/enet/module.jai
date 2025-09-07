@@ -617,10 +617,6 @@ peer_send :: (peer: *Peer, channel_id: int, packet: *Packet) -> Result_Status {
         command.header.command = .SEND_UNRELIABLE;
         command.send_unreliable.data_length = host_to_net_endian_16(cast(u16)packet.data_length);
     }
-    
-    if packet.flags & Packet_Flags.RELIABLE {
-        print("Sending reliable %\n", command.header.command);
-    }
 
     if peer_queue_outgoing_command(peer, *command, packet, 0, xx packet.data_length) == null then return .ERROR;
 

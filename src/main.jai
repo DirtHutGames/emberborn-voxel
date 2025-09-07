@@ -23,15 +23,6 @@ main :: () {
     assert(success);
     log("Successfully loaded key mappings");
 
-
-    player := spawn_entity(*g_world, Player);
-    player.name = "Player1";
-    player.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
-    player.point_light = .{ intensity = 1., color = .{ 255. / 255., 197. / 255., 143. / 255. }, radius = 20. };
-
-    main_camera = spawn_entity(*g_world, Camera);
-    //main_camera.entity_to_track = make_dynamic(player);
-
     networking_init();
 
     window_system_init();
@@ -39,6 +30,14 @@ main :: () {
     rendering_init();
 
     load_all_assets();
+
+    if g_is_server {
+        spawn_player(*g_world, 0);
+    }
+
+    main_camera = spawn_entity(*g_world, Camera);
+    // #todo: figure out a clean way to attach the camera to the local player
+    //main_camera.entity_to_track = make_dynamic(player);
 
     event_loop();
 
@@ -67,13 +66,7 @@ event_loop :: () {
             break;
         }
 
-        if g_is_server {
-            net_pump_server_events();
-        }
-        if g_is_client {
-            net_pump_client_events();
-        }
-
+        networking_pump_events();
 
         rendering_begin_frame();
         ImGui.NewFrame();
@@ -83,7 +76,11 @@ event_loop :: () {
             defer g_time.current_fixed_tick += 1;
 
             fixed_tick(*g_world);
-            create_snapshot(*g_world);
+            if g_is_server {
+                snapshot := create_snapshot(*g_world,, temp);
+                snap_packet := to_packet(*snapshot,, temp);
+                server_broadcast(*snap_packet);
+            }
         }
 
         tick(*g_world);
@@ -98,13 +95,29 @@ event_loop :: () {
 fixed_tick :: (world: *World) {
     process_keymap_actions(world);
     update_player_movements(world);
+
+    if !g_is_server {
+        send_player_input(world);
+    }
+
     update_positions_based_on_velocity(world);
+
+    reset_player_movements(world);
 }
 
 tick :: (world: *World) {
     if g_window_resized_this_frame {
         main_camera.projection = compute_screen_projection();
     }
+
+    for entity : world.entities.all {
+        if entity.replication.controlled_by == g_client.client_id {
+            if entity.type == Player {
+                g_local_player = make_handle(entity, Player);
+            }
+        }
+    }
+
     update_camera_positions(world);
 
     ImGui.ShowDemoWindow();
@@ -127,6 +140,7 @@ g_should_exit: bool;
 #load "core/entity.jai";
 #load "core/entity_iterators.jai";
 #load "core/world.jai";
+#load "core/replication.jai";
 
 #load "fragments/name.jai";
 #load "fragments/position.jai";

@@ -1,19 +1,22 @@
 Entity_ID :: #type,distinct s32;
+INVALID_ENTITY_ID: Entity_ID : 0;
 
 Entity_Flags :: enum_flags u32 {
     NONE                    :: 0;
-    REPLICATE_TO_CLIENT     :: 1 << 0;
 }
 
 Entity :: struct {
     // The name of the entity
-    name:       Name;
+    name:           Name;
     // Unique identifier for this entity
-    id:         Entity_ID;
+    id:             Entity_ID;          @SyncOnce
     // Entity flags
-    flags:      Entity_Flags;
+    flags:          Entity_Flags;
+
+    replication:    Replication_Info;
+
     // Position of this entity in worldspace
-    position:   Position;
+    position:       Position;
 }
 
 // call `as_base_entity` at compile time inside the body of every entity struct type to setup
@@ -25,9 +28,10 @@ as_base_entity :: (entities_per_bucket: s64 = 16) -> string #compile_time {
 }
 
 Entity_Manager :: struct {
-    all:        [..] Dynamic_Entity_Handle;
-    by_type:    Entity_Storage;
-    next_id:    Entity_ID;
+    all:            [..] Dynamic_Entity_Handle;
+    //new_this_tick:  [..] Dynamic_Entity_Handle;
+    by_type:        Entity_Storage;
+    next_id:        Entity_ID;
 }
 
 Entity_Storage :: struct {
@@ -66,8 +70,14 @@ Weak_Entity_Handle :: Dynamic_Entity_Handle;
 
 //------------------------------ Spawning Entities ------------------------------ 
 
-spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type) -> Entity_Handle(entity_type) {
-    ptr, locator := alloc_entity(*by_type, entity_type, next_id);
+spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type, id: Entity_ID = 0) -> Entity_Handle(entity_type) {
+    entity_id := ifx id == 0 then {
+        next_id += 1; next_id;
+    } else {
+        id;
+    }
+
+    ptr, locator := alloc_entity(*by_type, entity_type, ifx id == 0 then next_id else id);
 
     handle := make_handle(entity_manager, ptr, locator);
     handle.manager = entity_manager;
@@ -75,7 +85,6 @@ spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type) -> E
 
     array_add(*all, make_dynamic(handle));
 
-    next_id += 1;
 
     return handle;
 }
@@ -121,25 +130,49 @@ destroy_entity_dynamic :: (using entity_manager: *Entity_Manager, entity: Dynami
 
 //------------------------------ Copying Entities ------------------------------ 
 
-copy_entity :: (dest: *$T/Entity, source: *T) {
-    should_copy_member :: (member: Type_Info_Struct_Member) -> bool {
-        if test_flag_bit(member.flags, .CONSTANT) return false;
-        return true;
-    }
-
-    #insert -> string {
-        sb: String_Builder;
-        for member : T.(*Type_Info_Struct).members {
-            if should_copy_member(member) {
-                sbprint(*sb, "dest.%1 = source.%1;\n", member.name);
-            }
-        }
-        return builder_to_string(*sb);
-    }
+copy_entity :: (dest: *$T/Entity, source: *T, no_copy_notes: [] string = .[]) {
+    copy_entity(dest, source, T, no_copy_notes);
 }
 
-copy_entity_dynamic :: (entity_type: Type, dest: *Entity, source: *Entity) {
-   #insert #run generate_switch_on_entity_type("entity_type", "copy_entity(cast(*%1) dest, cast(*%1) source);\n");
+copy_entity :: (dest: *Entity, source: *Entity, entity_type: Type, no_copy_notes: [] string = .["NoSerialize"]) {
+    assert(entity_type.(*Type_Info).type == .STRUCT);
+
+    copy_member :: (dst: *void, src: *void, ti: *Type_Info, no_copy_notes: [] string) {
+        if ti.type == {
+            case .BOOL; #through ;
+            case .INTEGER; #through;
+            case .FLOAT; #through;
+            case .ENUM;
+                memcpy(dst, src, ti.runtime_size);
+            case .STRING;
+                dst_str: *string = cast(*string) dst;
+                // this will be terrible if the data is not properly zero-initialized:
+                if dst_str.data != null { free(dst_str); }
+                dst_str.* = copy_string(src.(*string).*);
+            case .ARRAY;
+                todo();
+            case .STRUCT;
+                struct_info := cast(*Type_Info_Struct) ti;
+                last_offset := 0;
+                for member : struct_info.members {
+                    if member.flags & .CONSTANT             then continue;
+                    if member.offset_in_bytes < last_offset then continue;
+                    if has_any_note(member, no_copy_notes)  then continue;
+                    last_offset = member.offset_in_bytes;
+
+                    copy_member(dst + member.offset_in_bytes, src + member.offset_in_bytes, member.type, no_copy_notes);
+                }
+            case .VARIANT;
+                v_info := ti.(*Type_Info_Variant).variant_of;
+                copy_member(dst, src, v_info, no_copy_notes);
+            case .POINTER;
+                // #TODO: handle deep vs shallow copy
+                todo();
+            case;
+                unreachable();
+        }
+    }
+    copy_member(dest, source, entity_type.(*Type_Info_Struct), no_copy_notes);
 }
 
 //------------------------------ Entity Handles ------------------------------ 
@@ -163,6 +196,8 @@ make_dynamic :: (handle: Entity_Handle) -> Dynamic_Entity_Handle {
 }
 
 resolve :: (handle: *Entity_Handle) -> bool, *handle.Entity_Type {
+    if handle.entity_id == INVALID_ENTITY_ID then return false, null;
+
     bucket := bucket_for_entity_type(*handle.manager.by_type, handle.Entity_Type);
     is_valid_entity := bucket_array_is_entry(bucket, handle.locator);
 

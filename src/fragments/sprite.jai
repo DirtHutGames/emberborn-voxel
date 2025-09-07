@@ -7,7 +7,7 @@ Flip_Flags :: enum_flags u8 {
 Sprite :: struct {
     sheet_path: string;
 
-    sheet: *SpriteSheet;
+    sheet: *SpriteSheet; @NoSync @NoSerialize
 
     scale: Vector2 = .{1, 1};
     index: u32 = 0;

@@ -35,8 +35,13 @@ member_has_note :: (ti: *Type_Info_Struct, note: string) -> bool {
     return false;
 }
 
-has_note :: (ti: *Type_Info_Struct_Member, note: string) -> bool {
+has_note :: (ti: Type_Info_Struct_Member, note: string) -> bool {
     for ti.notes  if it == note  return true;
+    return false;
+}
+
+has_any_note :: (ti: Type_Info_Struct_Member, notes: [] string) -> bool {
+    for note : notes for ti.notes  if it == note  return true;
     return false;
 }
 
@@ -101,6 +106,10 @@ TempNew :: ($T: Type, $initialized := true) -> *T {
 }
 
 unreachable :: inline () {
+    debug_break();
+}
+
+todo :: inline () {
     debug_break();
 }
 
