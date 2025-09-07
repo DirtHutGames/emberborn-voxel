@@ -94,13 +94,16 @@ event_loop :: () {
 
 fixed_tick :: (world: *World) {
     process_keymap_actions(world);
-    update_player_movements(world);
 
     if !g_is_server {
         send_player_input(world);
     }
 
-    update_positions_based_on_velocity(world);
+    // main gameplay code should only ever run on the server!
+    if g_is_server {
+        update_player_movements(world);
+        update_positions_based_on_velocity(world);
+    }
 
     reset_player_movements(world);
 }
