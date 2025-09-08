@@ -39,6 +39,8 @@ main :: () {
     // #todo: figure out a clean way to attach the camera to the local player
     //main_camera.entity_to_track = make_dynamic(player);
 
+    register_systems(*g_world);
+
     event_loop();
 
     rendering_shutdown();
@@ -75,7 +77,7 @@ event_loop :: () {
         while g_time.current_fixed_tick < expected_tick {
             defer g_time.current_fixed_tick += 1;
 
-            fixed_tick(*g_world);
+            execute(*g_world, .FIXED_TICK);
             if g_is_server {
                 snapshot := create_snapshot(*g_world,, temp);
                 snap_packet := to_packet(*snapshot,, temp);
@@ -92,23 +94,20 @@ event_loop :: () {
     }
 }
 
-fixed_tick :: (world: *World) {
-    process_keymap_actions(world);
+register_systems :: (world: *World) {
+    register(world, process_keymap_actions,             .FIXED_TICK);
+    register(world, send_player_input,                  .FIXED_TICK, .REMOTE_CLIENT_ONLY);
+    register(world, update_player_movements,            .FIXED_TICK, .SERVER_ONLY);
+    register(world, update_positions_based_on_velocity, .FIXED_TICK, .PREDICTED);
+    register(world, reset_player_movements,             .FIXED_TICK);
 
-    if !g_is_server {
-        send_player_input(world);
-    }
 
-    // main gameplay code should only ever run on the server!
-    if g_is_server {
-        update_player_movements(world);
-        update_positions_based_on_velocity(world);
-    }
-
-    reset_player_movements(world);
+    register(world, update_camera_positions,    .TICK, .CLIENT_ONLY);
+    register(world, render_scene,               .TICK, .CLIENT_ONLY);
 }
 
 tick :: (world: *World) {
+    // #todo: move this code into systems?
     if g_window_resized_this_frame {
         main_camera.projection = compute_screen_projection();
     }
@@ -121,11 +120,7 @@ tick :: (world: *World) {
         }
     }
 
-    update_camera_positions(world);
-
-    ImGui.ShowDemoWindow();
-
-    render_scene(world, main_camera.projection, main_camera.position);
+    execute(world, .TICK);
 }
 
 g_should_exit: bool;
@@ -144,6 +139,7 @@ g_should_exit: bool;
 #load "core/entity_iterators.jai";
 #load "core/world.jai";
 #load "core/replication.jai";
+#load "core/system.jai";
 
 #load "fragments/name.jai";
 #load "fragments/position.jai";

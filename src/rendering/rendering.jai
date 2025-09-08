@@ -108,7 +108,9 @@ RenderViewData :: struct {
 
 MAX_RECEIVE_SHADOW_LAYER :: 4;
 
-render_scene :: (world: *World, view_proj: Matrix4, view_pos: Vector2) {
+render_scene :: (world: *World) {
+    view_proj, view_pos := main_camera.projection, main_camera.position;
+
     rg := *g_render_graph;
     frame_number := rdg_next_frame(rg);
     resource_index := frame_number % RDG_NUM_FRAMES;
@@ -282,7 +284,7 @@ render_light_passes :: (world: *World, rg: *RenderGraph, view_data: *RenderViewD
         RDG_SCOPED_GPU_LABEL("Point Light");
 
         // calculate light bounds in screenspace so we can optimize render regions to only render within those bounds
-        light_bounds := make_aabb(_position, make_vector2(_point_light.radius));
+        light_bounds := make_aabb(it._Position, make_vector2(it._Point_Light.radius));
 
         min_ss := worldspace_to_viewspace(view_data.camera_proj, view_data.camera_position.xy, light_bounds.min);
         max_ss := worldspace_to_viewspace(view_data.camera_proj, view_data.camera_position.xy, light_bounds.max);
@@ -297,9 +299,9 @@ render_light_passes :: (world: *World, rg: *RenderGraph, view_data: *RenderViewD
         };
 
         if with_shadows {
-            render_shadowmap_pass(rg, view_data, lightmap_texture_view, _position, render_rect);
+            render_shadowmap_pass(rg, view_data, lightmap_texture_view, it._Position, render_rect);
         }
-        render_lightmap_pass(rg, view_data, lightmap_texture_view, _position, _point_light, render_rect);
+        render_lightmap_pass(rg, view_data, lightmap_texture_view, it._Position, it._Point_Light, render_rect);
     }
 
     render_lighting_pass(rg, view_data, color_texture_view, lightmap_texture_view, lit_image_view);

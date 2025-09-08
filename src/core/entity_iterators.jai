@@ -3,19 +3,12 @@ each_entity_with :: (entities: *Entity_Manager, $types: ..Type) -> Entity_Iter(t
 }
 
 for_expansion :: (iter: Entity_Iter, body: Code, flags: For_Flags) #expand {
-    // inject the local variables for each of the iterator types:
-    #insert -> string {
-        types := iter.types;
-        b: String_Builder;
-        for types {
-            sbprint(*b, "`_%1: *%2 = null;\n", to_lower_copy(tprint("%", it)), it);
-        }
-        return builder_to_string(*b);
-    }
-
-    index := 0;
-    `it: *Entity = null;
     `it_index := 0;
+    `it: Entity_View(iter.types) = ---;
+
+    // this is really dumb, but unfortunately this is currently the simplest way to ensure the debugger is usable
+    views: [..] Entity_View(iter.types);
+    views.allocator = temp;
 
     #insert -> string {
         sb: String_Builder;
@@ -23,21 +16,35 @@ for_expansion :: (iter: Entity_Iter, body: Code, flags: For_Flags) #expand {
             has_all, names := entity_type_has_all(it, iter.types);
             if has_all {
                 sbprint(*sb, "for entity, _index : iter.entities.by_type._% {\n", it);
-                sbprint(*sb, "it = cast(*Entity) entity;\n", it);
+                sbprint(*sb, "view := array_add(*views);");
                 for 0..iter.types.count-1 {
-                    sbprint(*sb, "_% = *entity.%;\n", to_lower_copy(tprint("%", iter.types[it])), names[it]);
+                    sbprint(*sb, "view._% = *entity.%;\n", iter.types[it], names[it]);
                 }
-                sbprint(*sb, "#insert body;\n", it);
-                sbprint(*sb, "it_index += 1; \n", it);
                 sbprint(*sb, "}\n", it);
             }
         }
         return builder_to_string(*sb);
     }
+
+    for view : views {
+        `it = view;
+        #insert body;
+        `it_index += 1;
+    }
 }
 
 Entity_Iter :: struct(types: [] Type) {
     entities: *Entity_Manager;
+}
+
+Entity_View :: struct(types: [] Type) {
+    #insert -> string {
+        sb: String_Builder;
+        for type : types {
+            sbprint(*sb, "_%1: *%1;\n", type);
+        }
+        return builder_to_string(*sb);
+    }
 }
 
 #scope_file

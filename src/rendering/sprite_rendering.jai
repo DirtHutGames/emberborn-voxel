@@ -274,15 +274,15 @@ collect_sprite_draw_batches :: (world: *World, out_draws: *[..] SpriteDrawData, 
     // collect all the draws for this frame
     {
         for each_entity_with(world, Position, Sprite) {
-            if _sprite.z_order >= min_sprite_z_layer && _sprite.z_order < max_sprite_z_layer {
+            if it._Sprite.z_order >= min_sprite_z_layer && it._Sprite.z_order < max_sprite_z_layer {
                 // lazy initialize sprites
-                if _sprite.sheet == null {
-                    _sprite.sheet = get_spritesheet(_sprite.sheet_path);
+                if it._Sprite.sheet == null {
+                    it._Sprite.sheet = get_spritesheet(it._Sprite.sheet_path);
                 }
 
                 // if still null, skip the draw
-                if _sprite.sheet != null {
-                    add_sprite_draw(out_draws, _sprite, _position);
+                if it._Sprite.sheet != null {
+                    add_sprite_draw(out_draws, it._Sprite, it._Position);
                 }
             }
         }
