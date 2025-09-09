@@ -16,7 +16,8 @@ for_expansion :: (iter: Entity_Iter, body: Code, flags: For_Flags) #expand {
             has_all, names := entity_type_has_all(it, iter.types);
             if has_all {
                 sbprint(*sb, "for entity, _index : iter.entities.by_type._% {\n", it);
-                sbprint(*sb, "view := array_add(*views);");
+                sbprint(*sb, "view := array_add(*views);\n");
+                sbprint(*sb, "view._entity = entity;\n");
                 for 0..iter.types.count-1 {
                     sbprint(*sb, "view._% = *entity.%;\n", iter.types[it], names[it]);
                 }
@@ -38,6 +39,9 @@ Entity_Iter :: struct(types: [] Type) {
 }
 
 Entity_View :: struct(types: [] Type) {
+    // Debug entity pointer. Useful to be able to inspect the full state of the current entity.
+    _entity: *Entity;
+
     #insert -> string {
         sb: String_Builder;
         for type : types {
