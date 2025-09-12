@@ -22,8 +22,8 @@ free_snapshot :: (snapshot: *State_Snapshot) {
     free_manager(*snapshot.entities);
 }
 
-apply_snapshot_for_type :: (world: *World, bucket: *Bucket_Array) {
-    for e : bucket {
+apply_snapshot_for_type :: (world: *World, array: *Entity_Array) {
+    for e : array {
         // transform the entity ids assigned to entities provided by the server have a different id space than the client.
         local_id := -e.id;
 
@@ -31,7 +31,7 @@ apply_snapshot_for_type :: (world: *World, bucket: *Bucket_Array) {
 
         // entity is not yet known, therefore must be spawned on the client
         if !found {
-            new_entity := spawn_entity(world, bucket.type, id = local_id);
+            new_entity := spawn_entity(world, array.type, id = local_id);
             new_entity.replication.flags |= .REPLICATED;
             handle = make_dynamic(new_entity);
         }
@@ -39,7 +39,7 @@ apply_snapshot_for_type :: (world: *World, bucket: *Bucket_Array) {
         assert(success);
 
         assert(test_flag_bit(entity.replication.flags, .REPLICATED));
-        copy_entity(cast(*bucket.type) entity, e, no_copy_notes = .["NoSync"]);
+        copy_entity(cast(*array.type) entity, e, no_copy_notes = .["NoSync"]);
         // hack: fixup the entity id which was copied in `copy_entity`:
         entity.id = local_id;
     }

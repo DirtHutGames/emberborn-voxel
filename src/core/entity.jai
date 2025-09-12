@@ -38,7 +38,7 @@ Entity_Storage :: struct {
     #insert -> string {
         sb: String_Builder;
         for ENTITY_TYPES {
-            print_to_builder(*sb, "_%1: Bucket_Array(%1, %1.ENTITIES_PER_BUCKET, true);\n", it);
+            print_to_builder(*sb, "_%1: Entity_Array(%1, %1.ENTITIES_PER_BUCKET);\n", it);
         }
         return builder_to_string(*sb);
     }
@@ -51,7 +51,7 @@ Entity_Handle_Base :: struct(Entity_Type: Type) {
     // cached pointer to the entity
     #as using entity:   *Entity_Type;
     // where to find the entity in its type's storage.
-    locator:            Bucket_Locator;
+    locator:            Entity_Locator;
     // id of the entity when the handle was created:
     entity_id:          Entity_ID;
 }
@@ -96,12 +96,12 @@ spawn_entity_dynamic :: (using entity_manager: *Entity_Manager, entity_type: Typ
     return .{};
 }
 
-alloc_entity :: (using entity_storage: *Entity_Storage, $entity_type: Type, id: Entity_ID) -> (*entity_type, Bucket_Locator) {
+alloc_entity :: (using entity_storage: *Entity_Storage, $entity_type: Type, id: Entity_ID) -> (*entity_type, Entity_Locator) {
     assert(entity_type.(*Type_Info).type == .STRUCT);
 
-    bucket := bucket_for_entity_type(entity_storage, entity_type);
+    array := array_for_entity_type(entity_storage, entity_type);
 
-    locator, ptr := bucket_array_add(bucket, .{});
+    locator, ptr := entity_array_add(array, .{});
 
     ptr.id = id;
     return ptr, locator;
@@ -118,11 +118,11 @@ alloc_entity_dynamic :: (entity_storage: *Entity_Storage, entity_type: Type, id:
 cleanup :: inline (entity: *Entity) {}
 
 destroy_entity :: (using entity_manager: *Entity_Manager, entity: Entity_Handle) {
-    bucket := bucket_for_entity_type(*entity_manager.by_type, entity.Entity_Type);
+    array := array_for_entity_type(*entity_manager.by_type, entity.Entity_Type);
 
     cleanup(entity.entity);
 
-    bucket_array_remove(bucket, entity.locator);
+    entity_array_remove(array, entity.locator);
     for all {
         if it.entity == entity.entity {
             remove it;
@@ -184,7 +184,7 @@ copy_entity :: (dest: *Entity, source: *Entity, entity_type: Type, no_copy_notes
 
 //------------------------------ Entity Handles ------------------------------ 
 
-make_handle :: (entity_manager: *Entity_Manager, entity: *$Entity_Type/Entity, locator: Bucket_Locator) -> Entity_Handle(Entity_Type) {
+make_handle :: (entity_manager: *Entity_Manager, entity: *$Entity_Type/Entity, locator: Entity_Locator) -> Entity_Handle(Entity_Type) {
     return .{.{entity_manager, entity, locator, entity.id}};
 }
 
@@ -194,7 +194,7 @@ make_handle :: (dynamic_handle: Dynamic_Entity_Handle, $Entity_Type: Type) -> En
     return .{ base = cast,force (Entity_Handle_Base(Entity_Type)) dynamic_handle.base };
 }
 
-make_dynamic_handle :: (entity_manager: *Entity_Manager, entity: *$Entity_Type/Entity, locator: Bucket_Locator) -> Dynamic_Entity_Handle {
+make_dynamic_handle :: (entity_manager: *Entity_Manager, entity: *$Entity_Type/Entity, locator: Entity_Locator) -> Dynamic_Entity_Handle {
     return .{.{entity_manager, entity, locator, entity.id}, Entity_Type};
 }
 
@@ -205,11 +205,11 @@ make_dynamic :: (handle: Entity_Handle) -> Dynamic_Entity_Handle {
 resolve :: (handle: *Entity_Handle) -> bool, *handle.Entity_Type {
     if handle.entity_id == INVALID_ENTITY_ID then return false, null;
 
-    bucket := bucket_for_entity_type(*handle.manager.by_type, handle.Entity_Type);
-    is_valid_entity := bucket_array_is_entry(bucket, handle.locator);
+    array := array_for_entity_type(*handle.manager.by_type, handle.Entity_Type);
+    is_valid_entity := entity_array_is_entry(array, handle.locator);
 
     if is_valid_entity {
-        entity := bucket_array_find_pointer(bucket, handle.locator);
+        entity := entity_array_find_pointer(array, handle.locator);
         if entity.id == handle.entity_id {
             handle.entity = entity;
             return true, entity;
@@ -251,7 +251,7 @@ free_storage :: (using storage: *Entity_Storage) {
         sb: String_Builder;
         for member : type_info(Entity_Storage).members {
             sbprint(*sb, "for % cleanup(it);\n", member.name);
-            sbprint(*sb, "bucket_array_reset(*%);\n", member.name);
+            sbprint(*sb, "entity_array_reset(*%);\n", member.name);
         }
         return builder_to_string(*sb);
     }
@@ -275,7 +275,7 @@ generate_switch_on_entity_type :: (entity_type_string: string, insert_string: st
 
 #scope_file
 
-bucket_for_entity_type :: (using entity_manager: *Entity_Storage, $entity_type: Type) -> *Bucket_Array(entity_type, entity_type.ENTITIES_PER_BUCKET, true) {
+array_for_entity_type :: (using entity_manager: *Entity_Storage, $entity_type: Type) -> *Entity_Array(entity_type, entity_type.ENTITIES_PER_BUCKET) {
     #insert -> string {
         return sprint("return *_%1;\n", entity_type.(*Type_Info_Struct).name);
     }
@@ -284,4 +284,3 @@ bucket_for_entity_type :: (using entity_manager: *Entity_Storage, $entity_type: 
 
 #import "Basic";
 #import "Math";
-#import "Bucket_Array";

@@ -141,6 +141,7 @@ g_should_exit: bool;
 
 #load "serialization/byte_buffer.jai";
 
+#load "core/entity_array.jai";
 #load "core/entity.jai";
 #load "core/entity_iterators.jai";
 #load "core/world.jai";
