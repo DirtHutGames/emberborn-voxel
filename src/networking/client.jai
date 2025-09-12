@@ -4,12 +4,19 @@ Net_Client :: struct {
     client_id: u32;
 
     connected: bool;
+
+    server_snapshots: [2] State_Snapshot;
 }
 
 g_client: Net_Client;
 
-// temporarily store the server's most recent state snapshot here for debugging.
-g_server_snapshot: State_Snapshot;
+current_snapshot_from_server :: () -> *State_Snapshot {
+    return *g_client.server_snapshots[g_time.current_fixed_tick % 2];
+}
+
+previous_snapshot_from_server :: () -> *State_Snapshot {
+    return *g_client.server_snapshots[(g_time.current_fixed_tick - 1) % 2];
+}
 
 net_client_handle_packet :: (raw_packet: *enet.Packet) {
     packet := deserialize_packet(raw_packet);
@@ -29,8 +36,12 @@ net_client_handle_packet :: (raw_packet: *enet.Packet) {
             // #todo: initialize the current server tick
         case .STATE;
             state := decode_packet(*packet, State_Packet,, temp);
-            g_server_snapshot = from_packet(*state,, temp);
-            apply_snapshot(*g_world, *g_server_snapshot);
+            current_snapshot := current_snapshot_from_server();
+
+            free_snapshot(current_snapshot);
+
+            current_snapshot.* = from_packet(*state);
+            apply_snapshot(*g_world, current_snapshot);
         case .INVALID;
             unreachable();
         case;

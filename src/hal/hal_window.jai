@@ -7,7 +7,7 @@ g_window_resized_this_frame := true;
 window_system_init :: () {
     SDL_Init(SDL_INIT_VIDEO);
 
-    window_title := temp_c_string(tprint("Overheat - %", ifx g_is_server then "Server" else "Client"));
+    window_title := temp_c_string(tprint("Emberborn - %", ifx g_is_server then "Server" else "Client"));
     g_window = SDL_CreateWindow(window_title, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED, g_window_width, g_window_height, SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_ALLOW_HIGHDPI);
     assert(g_window != null);
 }

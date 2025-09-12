@@ -79,14 +79,20 @@ event_loop :: () {
 
             execute(*g_world, .FIXED_TICK);
             if g_is_server {
-                snapshot := create_snapshot(*g_world,, temp);
-                snap_packet := to_packet(*snapshot,, temp);
+                current_snapshot := current_snapshot_on_server();
+                free_snapshot(current_snapshot);
+
+                current_snapshot.* = create_snapshot(*g_world);
+                snap_packet := to_packet(current_snapshot,, temp);
+
                 server_broadcast(*snap_packet);
             }
+            g_time.fixed_tick_alpha = 0.;
         }
 
         tick(*g_world);
 
+        g_time.fixed_tick_alpha += g_time.delta_time / g_time.FIXED_TIME_STEP;
 
         rendering_end_frame();
 

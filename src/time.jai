@@ -9,6 +9,7 @@ Time :: struct {
     current_fixed_tick: Tick;
 
     delta_time: float;
+    fixed_tick_alpha: float;
 }
 
 g_time: Time;

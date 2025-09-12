@@ -72,6 +72,8 @@ logger :: (message: string, data: *void, info: Log_Info) {
 
     write_builder(*log_sb, do_reset=false);
 
+    raddbg_log(builder_to_string(*log_sb, do_reset=false));
+
     // log to file, if there is a log file bound:
     logger_data := cast(*Logger_Data)data;
     if is_valid(logger_data.file) {

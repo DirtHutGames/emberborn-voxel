@@ -17,9 +17,9 @@ init_rhi :: () {
 
     app_info: VkApplicationInfo;
     app_info.sType = .APPLICATION_INFO;
-    app_info.pApplicationName = "Overheat";
+    app_info.pApplicationName = "Emberborn";
     app_info.applicationVersion = VK_MAKE_VERSION(0, 1, 0);
-    app_info.pEngineName = "Overheat Engine";
+    app_info.pEngineName = "Emberborn Engine";
     app_info.engineVersion = VK_MAKE_VERSION(0, 1, 0);
     app_info.apiVersion = vk_api_version();
 

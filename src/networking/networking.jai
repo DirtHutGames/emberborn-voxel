@@ -44,5 +44,6 @@ networking_pump_events :: () {
 #load "server.jai";
 #load "packets.jai";
 #load "snapshot.jai";
+#load "interpolation.jai";
 
 enet :: #import "enet";

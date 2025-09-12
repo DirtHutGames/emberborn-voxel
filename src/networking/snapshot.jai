@@ -1,9 +1,8 @@
 State_Snapshot :: struct {
-    storage: Entity_Storage;
+    entities: Entity_Manager;
+
     tick: Tick;
 }
-
-net_map: Table(Entity_ID, Dynamic_Entity_Handle);
 
 create_snapshot :: (world: *World) -> State_Snapshot {
     result: State_Snapshot;
@@ -11,12 +10,16 @@ create_snapshot :: (world: *World) -> State_Snapshot {
 
     for entity : world.all {
         if test_flag_bit(entity.replication.flags, .REPLICATE_TO_CLIENT) {
-            snapshot_entity := alloc_entity_dynamic(*result.storage, entity.type, entity.entity_id);
-            copy_entity(snapshot_entity, entity.entity, entity.type, .["NoSync"]);
+            snapshot_entity := spawn_entity_dynamic(*result.entities, entity.type, entity.entity_id);
+            copy_entity(snapshot_entity.entity, entity.entity, entity.type, .["NoSync"]);
         }
     }
 
     return result;
+}
+
+free_snapshot :: (snapshot: *State_Snapshot) {
+    free_manager(*snapshot.entities);
 }
 
 apply_snapshot_for_type :: (world: *World, bucket: *Bucket_Array) {
@@ -24,16 +27,15 @@ apply_snapshot_for_type :: (world: *World, bucket: *Bucket_Array) {
         // transform the entity ids assigned to entities provided by the server have a different id space than the client.
         local_id := -e.id;
 
-        handle := table_find_pointer(*net_map, local_id);
+        found, handle := get(world, local_id);
 
         // entity is not yet known, therefore must be spawned on the client
-        if !handle {
+        if !found {
             new_entity := spawn_entity(world, bucket.type, id = local_id);
             new_entity.replication.flags |= .REPLICATED;
-
-            handle = table_add(*net_map, local_id, make_dynamic(new_entity));
+            handle = make_dynamic(new_entity);
         }
-        success, entity := resolve(handle);
+        success, entity := resolve(*handle);
         assert(success);
 
         assert(test_flag_bit(entity.replication.flags, .REPLICATED));
@@ -45,7 +47,7 @@ apply_snapshot_for_type :: (world: *World, bucket: *Bucket_Array) {
 
 apply_snapshot :: (world: *World, snapshot: *State_Snapshot) {
     PER_ENTITY_TYPE_STRING :: #string DONE
-        apply_snapshot_for_type(world, *snapshot.storage._%1);
+        apply_snapshot_for_type(world, *snapshot.entities.by_type._%1);
     DONE
 
     #insert -> string {
@@ -63,7 +65,7 @@ to_packet :: (snapshot: *State_Snapshot) -> State_Packet {
     result.tick = snapshot.tick;
 
     PER_ENTITY_TYPE_STRING :: #string DONE
-        for e : snapshot.storage._%1 {
+        for e : snapshot.entities.by_type._%1 {
             array_add(*result._%1, e);
         }
     DONE
@@ -83,7 +85,8 @@ from_packet :: (packet: State_Packet) -> State_Snapshot {
     result.tick = packet.tick;
     PER_ENTITY_TYPE_STRING :: #string DONE
         for e : packet._%1 {
-            bucket_array_add(*result.storage._%1, e);
+            handle := spawn_entity(*result.entities, %1, id = e.id);
+            handle.entity.* = e;
         }
     DONE
 

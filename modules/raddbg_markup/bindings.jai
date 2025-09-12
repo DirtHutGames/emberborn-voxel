@@ -21,4 +21,4 @@ raddbg_annotate_vaddr_range__impl :: (ptr: *void, size: u64, fmt: *u8, __args: .
 
 #scope_file
 
-lib_raddbg_markup :: #library,no_dll "windows/lib_raddbg_markup";
+lib_raddbg_markup :: #library,no_dll "win/lib_raddbg_markup";

@@ -1,8 +1,18 @@
 Net_Server :: struct {
     host: *enet.Host;
+
+    state_snapshots: [2] State_Snapshot;
 }
 
 g_server: Net_Server;
+
+current_snapshot_on_server :: () -> *State_Snapshot {
+    return *g_server.state_snapshots[g_time.current_fixed_tick % 2];
+}
+
+previous_snapshot_on_server :: () -> *State_Snapshot {
+    return *g_server.state_snapshots[(g_time.current_fixed_tick - 1) % 2];
+}
 
 net_server_handle_packet :: (client: *enet.Peer, raw_packet: *enet.Packet) {
     packet := deserialize_packet(raw_packet);

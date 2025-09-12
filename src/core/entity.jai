@@ -16,7 +16,7 @@ Entity :: struct {
     replication:    Replication_Info;
 
     // Position of this entity in worldspace
-    position:       Position;
+    position:       Position;           @VisualInterp
 }
 
 // call `as_base_entity` at compile time inside the body of every entity struct type to setup
@@ -68,6 +68,8 @@ Dynamic_Entity_Handle :: struct {
 
 Weak_Entity_Handle :: Dynamic_Entity_Handle;
 
+INVALID_ENTITY_HANDLE :: Dynamic_Entity_Handle.{};
+
 //------------------------------ Spawning Entities ------------------------------ 
 
 spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type, id: Entity_ID = 0) -> Entity_Handle(entity_type) {
@@ -89,8 +91,8 @@ spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type, id: 
     return handle;
 }
 
-spawn_entity_dynamic :: (using entity_manager: *Entity_Manager, entity_type: Type) -> Dynamic_Entity_Handle {
-    #insert #run generate_switch_on_entity_type("entity_type", "return make_dynamic(spawn_entity(entity_manager, %1));\n");
+spawn_entity_dynamic :: (using entity_manager: *Entity_Manager, entity_type: Type, id: Entity_ID = 0) -> Dynamic_Entity_Handle {
+    #insert #run generate_switch_on_entity_type("entity_type", "return make_dynamic(spawn_entity(entity_manager, %1, id = id));\n");
     return .{};
 }
 
@@ -112,8 +114,13 @@ alloc_entity_dynamic :: (entity_storage: *Entity_Storage, entity_type: Type, id:
 
 //------------------------------ Destroying Entities ------------------------------ 
 
+// Default entity cleanup function. Will be called if no specific type override is implemented.
+cleanup :: inline (entity: *Entity) {}
+
 destroy_entity :: (using entity_manager: *Entity_Manager, entity: Entity_Handle) {
     bucket := bucket_for_entity_type(*entity_manager.by_type, entity.Entity_Type);
+
+    cleanup(entity.entity);
 
     bucket_array_remove(bucket, entity.locator);
     for all {
@@ -225,16 +232,33 @@ resolve :: (handle: *Dynamic_Entity_Handle) -> bool, *Entity {
     return false, null;
 }
 
-#placeholder NUM_ENTITY_TYPES;
-#placeholder ENTITY_TYPES;
+// Returns an entity handle pointing to the entity with the specified entity id.
+// #TODO: This should be possible to make much faster. Right now it just does a linear search.
+get :: (using entity_manager: *Entity_Manager, entity_id: Entity_ID) -> bool, Dynamic_Entity_Handle {
+    for all {
+        if it.entity_id == entity_id then return true, it;
+    }
+    return false, INVALID_ENTITY_HANDLE;
+}
 
-#scope_file
+free_manager :: (using entity_manager: *Entity_Manager) {
+    array_reset(*all);
+    free_storage(*by_type);
+}
 
-bucket_for_entity_type :: (using entity_manager: *Entity_Storage, $entity_type: Type) -> *Bucket_Array(entity_type, entity_type.ENTITIES_PER_BUCKET, true) {
+free_storage :: (using storage: *Entity_Storage) {
     #insert -> string {
-        return sprint("return *_%1;\n", entity_type.(*Type_Info_Struct).name);
+        sb: String_Builder;
+        for member : type_info(Entity_Storage).members {
+            sbprint(*sb, "for % cleanup(it);\n", member.name);
+            sbprint(*sb, "bucket_array_reset(*%);\n", member.name);
+        }
+        return builder_to_string(*sb);
     }
 }
+
+#placeholder NUM_ENTITY_TYPES;
+#placeholder ENTITY_TYPES;
 
 generate_switch_on_entity_type :: (entity_type_string: string, insert_string: string) -> string {
     sb: String_Builder;
@@ -247,6 +271,14 @@ generate_switch_on_entity_type :: (entity_type_string: string, insert_string: st
     }
     sbprint(*sb, "}\n");
     return builder_to_string(*sb);
+}
+
+#scope_file
+
+bucket_for_entity_type :: (using entity_manager: *Entity_Storage, $entity_type: Type) -> *Bucket_Array(entity_type, entity_type.ENTITIES_PER_BUCKET, true) {
+    #insert -> string {
+        return sprint("return *_%1;\n", entity_type.(*Type_Info_Struct).name);
+    }
 }
 
 
