@@ -273,13 +273,13 @@ generate_switch_on_entity_type :: (entity_type_string: string, insert_string: st
     return builder_to_string(*sb);
 }
 
-#scope_file
-
 array_for_entity_type :: (using entity_manager: *Entity_Storage, $entity_type: Type) -> *Entity_Array(entity_type, entity_type.ENTITIES_PER_BUCKET) {
     #insert -> string {
         return sprint("return *_%1;\n", entity_type.(*Type_Info_Struct).name);
     }
 }
+
+#scope_file
 
 
 #import "Basic";

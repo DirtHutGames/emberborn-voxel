@@ -52,7 +52,7 @@ send_player_input :: (world: *World) {
 update_player_movements :: (world: *World) {
     PLAYER_MOVEMENT_SPEED :: 10.;
 
-    for player : world.by_type._Player {
+    for player : each_entity(world, Player) {
         // normalize the dx vector so that moving diagonally isn't faster.
         if length(player.move_input) > 1 {
             player.move_input.value = unit_vector(player.move_input);
@@ -62,7 +62,7 @@ update_player_movements :: (world: *World) {
 }
 
 reset_player_movements :: (world: *World) {
-    for player : world.by_type._Player {
+    for player : each_entity(world, Player) {
         player.move_input.value = .{};
     }
 }

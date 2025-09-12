@@ -28,7 +28,7 @@ net_server_handle_packet :: (client: *enet.Peer, raw_packet: *enet.Packet) {
         case .PLAYER_INPUT;
             player_input := decode_packet(*packet, Player_Input_Packet);
             player_id := client.connect_id;
-            for player : g_world.by_type._Player {
+            for player : each_entity(*g_world, Player) {
                 if player.replication.controlled_by == player_id {
                     player.move_input = player_input.move_input;
                 }

@@ -15,7 +15,7 @@ compute_screen_projection :: () -> Matrix4 {
 update_camera_positions :: (world: *World) {
     SMOOTH_SPEED :: 15.;
 
-    for cam : world.by_type._Camera {
+    for cam : each_entity(world, Camera) {
         found, entity := resolve(*cam.entity_to_track);
         if found {
             target_location := cam.entity_to_track.entity.position;

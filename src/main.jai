@@ -144,6 +144,7 @@ g_should_exit: bool;
 #load "core/entity_array.jai";
 #load "core/entity.jai";
 #load "core/entity_iterators.jai";
+#load "core/fragment_iterators.jai";
 #load "core/world.jai";
 #load "core/replication.jai";
 #load "core/system.jai";

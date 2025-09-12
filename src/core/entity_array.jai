@@ -141,8 +141,7 @@ for_expansion :: (array: *$T/Entity_Array, body: Code, flags: For_Flags) #expand
             it_index.bucket_index = cast(u32) bi;
             it_index.slot_index = cast(s32) i;
 
-            // #todo: pass the world into the iterator somehow..
-            #insert (break=break bucket, remove={ handle := make_handle(*g_world, it, it_index); destroy_entity(*g_world, handle); }) body;
+            #insert (break=break bucket, remove={ assert(false); }) body;
         }
     }
 }
