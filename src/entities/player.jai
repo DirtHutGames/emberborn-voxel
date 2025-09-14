@@ -5,6 +5,7 @@ Player :: struct {
     point_light: Point_Light;
     velocity: Velocity;
     move_input: Move_Input;
+    health: Health; @NoSync
 }
 
 g_local_player: Entity_Handle(Player);
@@ -75,6 +76,7 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
     player.name = cast(Name) sprint("Player (%)", player_id);
     player.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
     player.point_light = .{ intensity = 1., color = .{ 255. / 255., 197. / 255., 143. / 255. }, radius = 20. };
+    set_base_value(*player.health, 10);
 
     player.replication.controlled_by = player_id;
     player.replication.flags |= .REPLICATE_TO_CLIENT;

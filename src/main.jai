@@ -159,6 +159,9 @@ g_should_exit: bool;
 #load "entities/player.jai";
 #load "entities/lights.jai";
 
+#load "attributes/attribute_types.jai";
+#load "attributes/attribute.jai";
+
 #load "networking/networking.jai";
 
 #load "assets/assets.jai";
