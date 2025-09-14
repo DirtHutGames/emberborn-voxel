@@ -25,7 +25,7 @@ set_base_value :: (attribute: *Attribute, value: float) {
 add_modifier :: (attribute: *Attribute, value: float, type: Modifier_Type){
     //it is important to not have 0 value, is 0 ends up in a multiplier it canot be removed for it has no inverse. nullification cannot live on attributes 
     //and must be applied through different buffs
-    if value == 0 then return;
+    if ensure(value != 0) then return;
     if type == {
         case Modifier_Type.Flat;
             attribute.flat_mod += value;
@@ -39,7 +39,7 @@ add_modifier :: (attribute: *Attribute, value: float, type: Modifier_Type){
 
 remove_modifier :: (attribute: *Attribute, value: float, type: Modifier_Type) {
     //see add modifier
-    if value == 0 then return;
+    if ensure(value != 0) then return;
     if type == {
         case Modifier_Type.Flat;
             attribute.flat_mod -= value;
