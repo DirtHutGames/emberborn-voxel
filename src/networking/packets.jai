@@ -3,6 +3,7 @@ Packet_Type :: enum {
     CLIENT_CONNECT  :: 1;
     STATE           :: 2;
     PLAYER_INPUT    :: 3;
+    TIME_SYNC       :: 4;
 }
 
 
@@ -11,6 +12,12 @@ Client_Connect_Packet :: struct {
 
     tick: Tick;
     id: u32;
+}
+
+Time_Sync_Packet :: struct {
+    PACKET_TYPE :: Packet_Type.TIME_SYNC;
+
+    timestamp: float64;
 }
 
 Player_Input_Packet :: struct {
@@ -35,6 +42,7 @@ State_Packet :: struct {
     }
 
     tick: Tick;
+    timestamp: float64;
     is_delta: bool;
 }
 

@@ -33,6 +33,9 @@ net_server_handle_packet :: (client: *enet.Peer, raw_packet: *enet.Packet) {
                     player.move_input = player_input.move_input;
                 }
             }
+        case .TIME_SYNC;
+            player_time := decode_packet(*packet, Time_Sync_Packet);
+            time_sync_respond(client, *player_time);
         case .INVALID;
             unreachable();
         case;
@@ -98,11 +101,18 @@ server_broadcast :: (data: *$Packet_Type, packet_flags: enet.Packet_Flags = .REL
 
 #scope_file
 
+time_sync_respond :: (client: *enet.Peer, time_sync: *Time_Sync_Packet) {
+    server_to_client(time_sync, client);
+}
+
 handle_new_client :: (client: *enet.Peer) {
     log("Client connected on connection id %", client.connect_id);
 
     // Tell the client what the current server tick is:
-    packet := Client_Connect_Packet.{tick = g_time.current_tick, id = client.connect_id };
+    packet := Client_Connect_Packet.{
+        tick = g_time.current_fixed_tick,
+        id = client.connect_id,
+    };
     server_to_client(*packet, client, .RELIABLE);
 
     spawn_player(*g_world, client.connect_id);
@@ -110,7 +120,7 @@ handle_new_client :: (client: *enet.Peer) {
     snapshot := create_snapshot(*g_world);
     snapshot_packet := to_packet(*snapshot,, temp);
     snapshot_packet.is_delta = false;
-    snapshot_packet.tick = g_time.current_tick;
+    snapshot_packet.tick = g_time.current_fixed_tick;
 
     server_to_client(*snapshot_packet, client, .RELIABLE);
 }

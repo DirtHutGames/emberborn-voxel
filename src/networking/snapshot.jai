@@ -2,11 +2,13 @@ State_Snapshot :: struct {
     entities: Entity_Manager;
 
     tick: Tick;
+    timestamp: float64;
 }
 
 create_snapshot :: (world: *World) -> State_Snapshot {
     result: State_Snapshot;
-    result.tick = g_time.current_tick;
+    result.tick = g_time.current_fixed_tick;
+    result.timestamp = seconds_since_init();
 
     for entity : world.all {
         if test_flag_bit(entity.replication.flags, .REPLICATE_TO_CLIENT) {
@@ -63,6 +65,7 @@ apply_snapshot :: (world: *World, snapshot: *State_Snapshot) {
 to_packet :: (snapshot: *State_Snapshot) -> State_Packet {
     result: State_Packet;
     result.tick = snapshot.tick;
+    result.timestamp = snapshot.timestamp;
 
     PER_ENTITY_TYPE_STRING :: #string DONE
         for e : snapshot.entities.by_type._%1 {
@@ -83,10 +86,11 @@ to_packet :: (snapshot: *State_Snapshot) -> State_Packet {
 from_packet :: (packet: State_Packet) -> State_Snapshot {
     result: State_Snapshot;
     result.tick = packet.tick;
+    result.timestamp = packet.timestamp;
     PER_ENTITY_TYPE_STRING :: #string DONE
-        for e : packet._%1 {
+        for * e : packet._%1 {
             handle := spawn_entity(*result.entities, %1, id = e.id);
-            handle.entity.* = e;
+            copy_entity(handle.entity, e, no_copy_notes = .["NoSync"]);
         }
     DONE
 

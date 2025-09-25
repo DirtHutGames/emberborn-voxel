@@ -1,10 +1,30 @@
-apply_visual_interpolation :: (world: *World, previous_state: *State_Snapshot, next_state: *State_Snapshot, alpha: float) {
-    for entity : next_state.entities.all {
+apply_visual_interpolation :: (world: *World, states: [] *State_Snapshot, alpha: float) {
+
+    assert(states.count >= 2);
+
+    // depending on what alpha value, pick the two states to interp between:
+    // eg: given 4 snapshots:
+    // 0 --- 0.25 --- 0.5 --- 1
+    // [ 0-1 ]  [ 1-2 ] [ 2-3 ]
+
+    range := 1. / cast(float) (states.count - 1);
+
+    segment_index := alpha * (states.count - 1);
+    a_index: s64 = clamp(cast(s64) floor(segment_index), 0, states.count - 2);
+    b_index: s64 = a_index + 1;
+    new_alpha: float = frac(segment_index - a_index);
+
+    state_a := states[a_index];
+    state_b := states[b_index];
+
+    log_verbose("applying visual interpolation  % -> % (alpha: % - initial %)", state_a.tick, state_b.tick, new_alpha, alpha);
+
+    for entity : state_b.entities.all {
         found_active, active := get(world, -entity.entity_id);
-        found_previous, previous := get(*previous_state.entities, entity.entity_id);
-        found_next, next := get(*next_state.entities, entity.entity_id);
+        found_previous, previous := get(*state_a.entities, entity.entity_id);
+        found_next, next := get(*state_b.entities, entity.entity_id);
         if found_active && found_previous && found_next {
-            interpolate_entity(active, previous, next, alpha);
+            interpolate_entity(active, previous, next, new_alpha);
         }
     }
 }

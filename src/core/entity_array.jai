@@ -118,10 +118,12 @@ find_and_occupy_empty_slot :: (using array: *Entity_Array, $initialize := true) 
 }
 
 entity_array_is_entry :: (using array: Entity_Array, locator: Entity_Locator) -> bool {
-    if locator.bucket_index >= all_buckets.count {
-        return false;
-    }
+    if locator.bucket_index >= all_buckets.count return false;
+
     bucket := all_buckets[locator.bucket_index];
+
+    if locator.slot_index >= bucket.count then return false;
+
     return bucket.occupied[locator.slot_index];
 }
 
