@@ -13,6 +13,7 @@ log_init :: (log_file_name: string = "log") {
         //assert(is_valid(logger_data.file));
     }
 
+    logger_data.arena = make_arena();
     init_context_logger(*context);
 }
 
@@ -40,8 +41,11 @@ logger :: (message: string, data: *void, info: Log_Info) {
         return;
     }
 
+    logger_data := cast(*Logger_Data)data;
+
+    push_scoped_temp_alloc(logger_data.arena);
+
     log_sb: String_Builder;
-    log_sb.allocator = temp;
 
     now := current_time_consensus();
 
@@ -75,7 +79,6 @@ logger :: (message: string, data: *void, info: Log_Info) {
     raddbg_log(builder_to_string(*log_sb, do_reset=false));
 
     // log to file, if there is a log file bound:
-    logger_data := cast(*Logger_Data)data;
     if is_valid(logger_data.file) {
         file_write(*logger_data.file, *log_sb, do_reset=false);
     }
@@ -83,6 +86,8 @@ logger :: (message: string, data: *void, info: Log_Info) {
 
 Logger_Data :: struct {
     file: File;
+
+    arena: *Arena;
 }
 
 #import "File";

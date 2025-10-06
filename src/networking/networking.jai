@@ -14,6 +14,7 @@ networking_init :: () {
         g_is_client = true;
     }
 
+    push_allocator(global_allocator);
     if g_is_server {
         net_init_server();
     }
@@ -23,6 +24,7 @@ networking_init :: () {
 }
 
 networking_deinit :: () {
+    push_allocator(global_allocator);
     if g_is_client {
         net_deinit_client();
     }

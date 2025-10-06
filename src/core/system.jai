@@ -28,10 +28,15 @@ System_Schedule :: struct {
 
 Systems :: struct {
     phases: [#run enum_highest_value(System_Phase) + 1] System_Schedule;
+    arena: *Arena;
 }
 
 register :: (world: *World, proc: System_Proc, phase: System_Phase, flags: System_Flags = .NONE) {
     assert(proc != null);
+    if !world.systems.arena then world.systems.arena = make_arena();
+
+    push_arena(world.systems.arena);
+
     array_add(*world.systems.phases[phase].all, System.{
         proc = proc,
         flags = flags,

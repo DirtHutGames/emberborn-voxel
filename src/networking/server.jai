@@ -15,7 +15,8 @@ previous_snapshot_on_server :: () -> *State_Snapshot {
 }
 
 net_server_handle_packet :: (client: *enet.Peer, raw_packet: *enet.Packet) {
-    packet := deserialize_packet(raw_packet);
+    scoped_temp_alloc(scratch_arena);
+    packet := deserialize_packet(raw_packet,, arena_allocator(scratch_arena));
     packet_type: Packet_Type;
     {
         // #todo: implement a way to peek into a byte buffer
@@ -70,13 +71,13 @@ net_deinit_server :: () {
 
 net_pump_server_events :: () {
     event: enet.Event;
-    while enet.host_service(g_server.host, *event, 0) == .SUCCESS {
+    while enet.host_service(g_server.host, *event, 0,, global_allocator) == .SUCCESS {
         if event.type == {
             case .CONNECT;
                 handle_new_client(event.peer);
             case .RECEIVE;
                 net_server_handle_packet(event.peer, event.packet);
-                enet.packet_destroy(event.packet);
+                enet.packet_destroy(event.packet,, global_allocator);
             case .DISCONNECT;
                 log("Client % disconnected", event.peer.connect_id);
             case .DISCONNECT_TIMEOUT;
@@ -88,15 +89,17 @@ net_pump_server_events :: () {
 }
 
 server_to_client :: (data: *$Packet_Type, client: *enet.Peer, packet_flags: enet.Packet_Flags = .RELIABLE) {
-    raw_data := serialize_packet(data,, temp);
-    packet := enet.packet_create(raw_data.buff.data, raw_data.buff.count, packet_flags);
-    enet.peer_send(client, 0, packet);
+    scoped_temp_alloc(scratch_arena);
+    raw_data := serialize_packet(data,, arena_allocator(scratch_arena));
+    packet := enet.packet_create(raw_data.buff.data, raw_data.buff.count, packet_flags,, global_allocator);
+    enet.peer_send(client, 0, packet,, global_allocator);
 }
 
 server_broadcast :: (data: *$Packet_Type, packet_flags: enet.Packet_Flags = .RELIABLE) {
-    raw_data := serialize_packet(data,, temp);
-    packet := enet.packet_create(raw_data.buff.data, raw_data.buff.count, packet_flags);
-    enet.host_broadcast(g_server.host, 0, packet);
+    scoped_temp_alloc(scratch_arena);
+    raw_data := serialize_packet(data,, arena_allocator(scratch_arena));
+    packet := enet.packet_create(raw_data.buff.data, raw_data.buff.count, packet_flags,, global_allocator);
+    enet.host_broadcast(g_server.host, 0, packet,, global_allocator);
 }
 
 #scope_file

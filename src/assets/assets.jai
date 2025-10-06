@@ -40,10 +40,10 @@ load_spritesheet :: (filename: string, extent: u32, x_offset: u32, y_offset: u32
     result := table_find_pointer(*sprite_sheets, filename);
     if result != null then return result;
 
-    key := copy_string(filename);
+    key := copy_string(filename,, global_allocator);
     texture := load_texture(filename);
 
-    result = table_add(*sprite_sheets, key, .{texture, extent, x_offset, y_offset,width_in_sprites, heigth_in_sprites});
+    result = table_add(*sprite_sheets, key, .{texture, extent, x_offset, y_offset,width_in_sprites, heigth_in_sprites},, global_allocator);
     assert(result != null);
 
     return result;
@@ -57,8 +57,8 @@ get_texture :: (filename: string) -> TextureHandle {
 }
 
 load_texture :: (filename: string) -> TextureHandle {
-    key := copy_string(filename);
-    result := table_add(*textures, key, 0);
+    key := copy_string(filename,, global_allocator);
+    result := table_add(*textures, key, 0,, global_allocator);
     texture := texture_load(filename);
     << result = texture;
 

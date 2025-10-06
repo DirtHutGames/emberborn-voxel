@@ -30,10 +30,12 @@ global_key_map: Keymap;
 queued_actions: Table(*World, [..] Queued_Action);
 
 load_key_mappings_from_file :: (filename: string) -> bool{
-    handler: Text_File_Handler;
-    defer deinit(*handler);
 
-    start_file(*handler, "keymap", filename, false);
+    handler: Text_File_Handler;
+
+    scoped_temp_alloc(scratch_arena);
+
+    start_file(*handler, "keymap", filename, false,, arena_allocator(scratch_arena));
     if handler.failed {
         return false;
     }
@@ -66,7 +68,7 @@ load_key_mappings_from_file :: (filename: string) -> bool{
 
         mapping.key_code = xx key_code;
         mapping.modifier_flags = modifier_flags;
-        array_add(*global_key_map.mappings, mapping);
+        array_add(*global_key_map.mappings, mapping,, arena_allocator(persistent_arena));
     }
 
     return true;
@@ -76,7 +78,7 @@ queue_keymap_actions :: (world: *World) {
     world_queued_actions := table_find_pointer(*queued_actions, world);
     if !world_queued_actions {
         _temp : [..] Queued_Action;
-        world_queued_actions = table_add(*queued_actions, world, _temp);
+        world_queued_actions = table_add(*queued_actions, world, _temp,, arena_allocator(world.arena));
     }
 
     for global_key_map.mappings {
@@ -88,7 +90,7 @@ queue_keymap_actions :: (world: *World) {
                 continue;
             }
 
-            array_add(world_queued_actions, .{ input_state, it.action_info.proc });
+            array_add(world_queued_actions, .{ input_state, it.action_info.proc },, arena_allocator(world.arena));
         }
     }
 }

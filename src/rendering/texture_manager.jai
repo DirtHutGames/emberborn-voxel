@@ -9,6 +9,7 @@ Texture :: struct {
 TextureManager :: struct {
     texture_handle_manager: HandleManager;
     textures: [..] Texture;
+    arena: *Arena;
 
     textures_to_free: [RDG_NUM_FRAMES][..] Texture;
     textures_to_free_index: u32 = 0;
@@ -17,6 +18,9 @@ TextureManager :: struct {
 g_texture_manager: TextureManager;
 
 init_texture_manager :: () {
+    g_texture_manager.arena = make_arena();
+    g_texture_manager.textures.allocator = arena_allocator(g_texture_manager.arena);
+
     array_resize(*g_texture_manager.textures, 32);
 }
 

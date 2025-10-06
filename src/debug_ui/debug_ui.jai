@@ -24,6 +24,12 @@ render_stats_overlay :: () {
         ImGui.Separator();
         ImGui.Text("Server tick rate: % TPS",  g_time.FIXED_TICK_RATE);
         ImGui.Text("Ping: % ms", formatFloat(g_client.average_rtt * 500., trailing_width = 2));
+
+        ImGui.NewLine();
+        ImGui.Text("Memory Arenas:");
+        for arena : (*Arena).[global_arena, persistent_arena, frame_arena(), rdg_frame_arena(*g_render_graph)] {
+            ImGui.Text("%: % kb", arena.debug_name, formatFloat(arena.pos / 1024., trailing_width = 3));
+        }
     }
     ImGui.End();
 }

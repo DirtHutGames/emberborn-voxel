@@ -111,10 +111,11 @@ SpritePassData :: struct {
 };
 
 render_sprite_pass :: (world: *World, rg: *RenderGraph, view_data: *RenderViewData, color_image_view: RDGResourceViewHandle, min_sprite_z_layer: u32, max_sprite_z_layer: u32) {
+    scoped_temp_alloc(frame_arena());
     draws: [..] SpriteDrawData;
-    draws.allocator = temp;
+    array_arena(*draws, frame_arena());
     buckets: [..] SpriteDrawBucket;
-    buckets.allocator = temp;
+    array_arena(*buckets, frame_arena());
     collect_sprite_draw_batches(world, *draws, *buckets, min_sprite_z_layer, max_sprite_z_layer);
 
     depth_image_desc := RDGImageDescription.{
@@ -138,8 +139,8 @@ render_sprite_pass :: (world: *World, rg: *RenderGraph, view_data: *RenderViewDa
     pass_data.depth_image_view = depth_image_view;
     pass_data.color_image_view = color_image_view;
     pass_data.view_data = view_data;
-    array_copy(*pass_data.sprite_datas, draws);
-    array_copy(*pass_data.buckets, buckets);
+    array_copy(*pass_data.sprite_datas, draws,, rdg_frame_allocator(rg));
+    array_copy(*pass_data.buckets, buckets,, rdg_frame_allocator(rg));
 
     rdg_add_pass(rg, "Sprite pass", .GRAPHICS, sprite_pass_usage_descs, pass_data, (cmd_list: *RHICmdList, pass_data_ptr: *void) -> () {
         pass_data := cast(*SpritePassData) pass_data_ptr;
@@ -223,9 +224,6 @@ render_sprite_pass :: (world: *World, rg: *RenderGraph, view_data: *RenderViewDa
             }
         }
         rhi_cmd_end_renderpass(cmd_list);
-
-        free(pass_data.buckets.data);
-        free(pass_data.sprite_datas.data);
     });
 }
 

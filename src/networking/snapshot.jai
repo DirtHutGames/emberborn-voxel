@@ -13,7 +13,7 @@ create_snapshot :: (world: *World) -> State_Snapshot {
     for entity : world.all {
         if test_flag_bit(entity.replication.flags, .REPLICATE_TO_CLIENT) {
             snapshot_entity := spawn_entity_dynamic(*result.entities, entity.type, entity.entity_id);
-            copy_entity(snapshot_entity.entity, entity.entity, entity.type, .["NoSync"]);
+            copy_entity(snapshot_entity.entity, entity.entity, entity.type, .["NoSync"],, arena_allocator(result.entities.arena));
         }
     }
 
@@ -41,7 +41,7 @@ apply_snapshot_for_type :: (world: *World, array: *Entity_Array) {
         assert(success);
 
         assert(test_flag_bit(entity.replication.flags, .REPLICATED));
-        copy_entity(cast(*array.type) entity, e, no_copy_notes = .["NoSync"]);
+        copy_entity(cast(*array.type) entity, e, no_copy_notes = .["NoSync"],, arena_allocator(world.arena));
         // hack: fixup the entity id which was copied in `copy_entity`:
         entity.id = local_id;
     }
@@ -90,7 +90,7 @@ from_packet :: (packet: State_Packet) -> State_Snapshot {
     PER_ENTITY_TYPE_STRING :: #string DONE
         for * e : packet._%1 {
             handle := spawn_entity(*result.entities, %1, id = e.id);
-            copy_entity(handle.entity, e, no_copy_notes = .["NoSync"]);
+            copy_entity(handle.entity, e, no_copy_notes = .["NoSync"],, arena_allocator(result.entities.arena));
         }
     DONE
 

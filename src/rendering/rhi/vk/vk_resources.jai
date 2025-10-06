@@ -39,7 +39,7 @@ rhi_image_create :: (vk: VkImage, desc: RHIImageCreateInfo) -> RHIImage {
     return .{ handle = vk, desc = desc };
 }
 
-rhi_image_create :: (image_create_info: RHIImageCreateInfo, required_memory_prop_flags: RHIMemoryPropertyFlags, preferred_memory_prop_flags: RHIMemoryPropertyFlags, dedicated: bool) -> *RHIImage {
+rhi_image_create :: (image_create_info: RHIImageCreateInfo, required_memory_prop_flags: RHIMemoryPropertyFlags, preferred_memory_prop_flags: RHIMemoryPropertyFlags, dedicated: bool, arena: *Arena) -> *RHIImage {
     create_info := VkImageCreateInfo.{
         flags = rhi_translate(image_create_info.create_flags),
         imageType = rhi_translate(image_create_info.image_type),
@@ -64,14 +64,13 @@ rhi_image_create :: (image_create_info: RHIImageCreateInfo, required_memory_prop
 
     handle, vma_alloc := rhi_allocate_image(alloc_info, create_info);
 
-    // #todo: use pool allocation instead of this garbage
-    result: *RHIImage = alloc(size_of(RHIImage));
-    << result = RHIImage.{ handle = handle, desc = image_create_info, alloc = vma_alloc };
+    result := push(arena, RHIImage);
+    result.* = RHIImage.{ handle = handle, desc = image_create_info, alloc = vma_alloc };
 
     return result;
 }
 
-rhi_buffer_create :: (buffer_create_info: RHIBufferCreateInfo, required_flags: RHIMemoryPropertyFlags, preferred_flags: RHIMemoryPropertyFlags, dedicated: bool) -> *RHIBuffer {
+rhi_buffer_create :: (buffer_create_info: RHIBufferCreateInfo, required_flags: RHIMemoryPropertyFlags, preferred_flags: RHIMemoryPropertyFlags, dedicated: bool, arena: *Arena) -> *RHIBuffer {
     alloc_info := RHIAllocationCreateInfo.{
         dedicated_allocation = dedicated,
         preferred_flags = rhi_translate(preferred_flags),
@@ -106,9 +105,8 @@ rhi_buffer_create :: (buffer_create_info: RHIBufferCreateInfo, required_flags: R
 
     handle, vma_alloc := rhi_allocate_buffer(alloc_info, vk_buffer_create_info);
 
-    // #todo: allocate from a pool
-    result: *RHIBuffer = alloc(size_of(RHIBuffer));
-    << result = .{ handle = handle, alloc = vma_alloc, desc = buffer_create_info};
+    result := push(arena, RHIBuffer);
+    result.* = .{ handle = handle, alloc = vma_alloc, desc = buffer_create_info};
     return result;
 }
 
@@ -122,7 +120,7 @@ rhi_buffer_unmap :: (buffer: *RHIBuffer) {
     vmaUnmapMemory(vma, buffer.alloc);
 }
 
-rhi_image_view_create :: (create_info: RHIImageViewCreateInfo) -> *RHIImageView {
+rhi_image_view_create :: (create_info: RHIImageViewCreateInfo, arena: *Arena) -> *RHIImageView {
     vk_create_info := VkImageViewCreateInfo.{
         image = create_info.image.handle,
         viewType = rhi_translate(create_info.view_type),
@@ -143,13 +141,12 @@ rhi_image_view_create :: (create_info: RHIImageViewCreateInfo) -> *RHIImageView 
     image_view: VkImageView = VK_NULL_HANDLE;
     vk_check_result(vkCreateImageView(device, *vk_create_info, null, *image_view));
 
-    // #todo: allocate from a pool
-    result: *RHIImageView = alloc(size_of(RHIImageView));
-    << result = .{handle = image_view, desc = create_info};
+    result := push(arena, RHIImageView);
+    result.* = .{handle = image_view, desc = create_info};
     return result;
 }
 
-rhi_image_view_create :: (image: *RHIImage) -> *RHIImageView {
+rhi_image_view_create :: (image: *RHIImage, arena: *Arena) -> *RHIImageView {
     create_info := RHIImageViewCreateInfo.{
         image = image,
         view_type = cast, force(RHIImageViewType) image.desc.image_type,
@@ -168,28 +165,22 @@ rhi_image_view_create :: (image: *RHIImage) -> *RHIImageView {
         }
     }
 
-    return rhi_image_view_create(create_info);
+    return rhi_image_view_create(create_info, arena);
 }
 
 rhi_image_view_destroy :: (image_view: *RHIImageView) {
     vkDestroyImageView(device, image_view.handle, null);
-
-    free(image_view);
 }
 
 rhi_buffer_destroy :: (buffer: *RHIBuffer) {
     rhi_free_buffer(buffer);
-
-    free(buffer);
 }
 
 rhi_image_destroy :: (image: *RHIImage) {
     rhi_free_image(image);
-
-    free(image);
 }
 
-rhi_buffer_view_create :: (create_info: RHIBufferViewCreateInfo) -> *RHIBufferView {
+rhi_buffer_view_create :: (create_info: RHIBufferViewCreateInfo, arena: *Arena) -> *RHIBufferView {
     assert(create_info.buffer != null);
 
     vk_create_info := VkBufferViewCreateInfo.{
@@ -203,8 +194,8 @@ rhi_buffer_view_create :: (create_info: RHIBufferViewCreateInfo) -> *RHIBufferVi
     vk_check_result(vkCreateBufferView(device, *vk_create_info, null, *view));
 
     // #todo: allocate from a pool
-    result: *RHIBufferView = alloc(size_of(RHIBufferView));
-    (<< result) = .{handle = view, desc = create_info};
+    result := push(arena, RHIBufferView);
+    result.* = .{handle = view, desc = create_info};
     return result;
 }
 

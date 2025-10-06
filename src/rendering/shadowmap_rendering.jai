@@ -70,7 +70,7 @@ destroy_shadowmap_pipeline :: () {
 
 render_shadowmap_pass :: (rg: *RenderGraph, view_data: *RenderViewData, lightmap_image_view: RDGResourceViewHandle, light_position: Vector2, render_rect: RHIRect) {
     shadow_vertex_data: [..] Shadow_Vertex;
-    shadow_vertex_data.allocator = temp;
+    array_arena(*shadow_vertex_data, rdg_frame_arena(rg));
 
     add_segment :: (shadow_vertex_data: *[..] Shadow_Vertex, light_position: Vector2, a: Vector2, b: Vector2) {
         array_add(shadow_vertex_data, .{ make_vector4(a, 0., 1.) });

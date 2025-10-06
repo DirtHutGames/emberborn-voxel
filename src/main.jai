@@ -11,9 +11,14 @@ ExitGame :: (world: *World, key_state: Key_Current_State) {
 } @RegisterInputAction
 
 main :: () {
+    init_allocators();
+
     // set the working directory to be the root of the project folder which is always 2 directories up from the binary itself.
-    working_dir := (tprint("%/../..", path_strip_filename(get_path_of_running_executable())));
-    set_working_directory(working_dir);
+    {
+        push_scoped_temp_alloc(scratch_arena);
+        working_dir := (sprint("%/../..", path_strip_filename(get_path_of_running_executable())));
+        set_working_directory(working_dir);
+    }
 
     log_init();
 
@@ -86,6 +91,8 @@ tick :: (world: *World) {
 
 g_should_exit: bool;
 
+#load "allocators/arena.jai";
+#load "allocators/allocators.jai";
 #load "logging.jai";
 #load "time.jai";
 #load "args.jai";

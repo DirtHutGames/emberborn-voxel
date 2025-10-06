@@ -8,6 +8,8 @@ client_event_loop :: () {
         g_time.delta_time = cast(float) (now - last_time);
         last_time = now;
 
+        reset_frame_arena();
+
         hal_input_update();
         window_system_update();
         queue_keymap_actions(*g_world);
@@ -72,8 +74,9 @@ client_event_loop :: () {
 
         // interpolation:
         {
+            scoped_temp_alloc(frame_arena());
             states: [..] *State_Snapshot;
-            states.allocator = temp;
+            array_arena(*states, frame_arena());
 
             for 0..INTERP_BUFFER {
                 tick: s32 = cast(s32) g_time.current_rendered_tick + xx it;

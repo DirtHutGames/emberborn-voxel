@@ -169,6 +169,8 @@ generate_keymap_actions :: (w: Workspace) {
     defer free_buffers(*builder);
 
     print_to_builder(*builder, "register_all_input_actions :: (key_map: *Keymap) {\n");
+    print_to_builder(*builder, "    key_map.actions.allocator = arena_allocator(persistent_arena);\n");
+    print_to_builder(*builder, "    array_reserve(*key_map.actions, %);\n", key_mapped_actions.count);
     for mapped_action : key_mapped_actions {
         assert(mapped_action.arguments.count == 2, 
             "Mapped input action '%' doesn't have any parameters! Expected signature: (world: *World, key_state: Key_Current_State) -> ()", mapped_action.name);

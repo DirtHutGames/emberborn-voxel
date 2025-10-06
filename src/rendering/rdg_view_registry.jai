@@ -28,6 +28,10 @@ RDGViewRegistry :: struct {
 g_view_registry: RDGViewRegistry;
 
 rdg_init_view_registry :: (using view_registry: *RDGViewRegistry) {
+    for 0..RDG_NUM_FRAMES-1 {
+        view_registry.pending_updates[it].allocator = global_allocator;
+    }
+
     texture_handles.max_handle = 65536;
     rw_texture_handles.max_handle = 65536;
     typed_buffer_handles.max_handle = 65536;

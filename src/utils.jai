@@ -19,6 +19,16 @@ array_zero :: inline (arr: [] $T) {
     memset(arr.data, 0, arr.count * size_of(T));
 }
 
+/**
+ * Forget an array's allocation and data without deallocating anything.
+ * This is useful when the array is backed by an arena which will reset memory independently.
+ */
+array_forget :: (arr: *[..] $T) {
+    arr.data = null;
+    arr.count = 0;
+    arr.allocated = 0;
+}
+
 array_append :: (arr: *[..] $T, to_append: [] T) {
     for val : to_append {
         array_add(arr, val);

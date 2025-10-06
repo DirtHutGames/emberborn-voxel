@@ -107,7 +107,7 @@ net_client_handle_packet :: (packet: *ByteBuffer) {
                 log("    Previous last snapshot Tick(%)", most_recent_tick);
             }
 
-            current_snapshot := table_add(*g_client.server_snapshots, state.tick, .{});
+            current_snapshot := table_add(*g_client.server_snapshots, state.tick, .{},, global_allocator);
             current_snapshot.* = from_packet(*state);
             g_client.last_known_server_time = current_snapshot.timestamp;
             g_client.last_received_server_time_at = seconds_since_init();
@@ -167,15 +167,17 @@ net_deinit_client :: () {
 
 net_pump_client_events :: () {
     event: enet.Event;
-    while enet.host_service(g_client.client, *event, 0) == .SUCCESS {
+    while enet.host_service(g_client.client, *event, 0,, global_allocator) == .SUCCESS {
         if event.type == {
             case .CONNECT;
                 log("Connected to server");
                 g_client.connected = true;
             case .RECEIVE;
-                packet := deserialize_packet(event.packet,, temp);
+                scoped_temp_alloc(scratch_arena);
+                packet := deserialize_packet(event.packet,, arena_allocator(scratch_arena));
+
                 net_client_handle_packet(*packet);
-                enet.packet_destroy(event.packet);
+                enet.packet_destroy(event.packet,, global_allocator);
             case .DISCONNECT;
                 log("Disconnected from server");
                 g_client.connected = false;
@@ -199,7 +201,8 @@ time_sync_request :: () {
 }
 
 client_to_server :: (data: *$Packet_Type, packet_flags: enet.Packet_Flags = .RELIABLE) {
-    raw_data := serialize_packet(data,, temp);
-    packet := enet.packet_create(raw_data.buff.data, raw_data.buff.count, packet_flags);
-    enet.peer_send(g_client.server, 0, packet);
+    scoped_temp_alloc(scratch_arena);
+    raw_data := serialize_packet(data,, arena_allocator(scratch_arena));
+    packet := enet.packet_create(raw_data.buff.data, raw_data.buff.count, packet_flags,, global_allocator);
+    enet.peer_send(g_client.server, 0, packet,, global_allocator);
 }

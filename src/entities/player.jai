@@ -73,7 +73,7 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
     assert(g_is_server, "Only the server is allowed to spawn players");
 
     player := spawn_entity(*g_world, Player);
-    player.name = cast(Name) sprint("Player (%)", player_id);
+    player.name = cast(Name) sprint("Player (%)", player_id,, arena_allocator(world.arena));
     player.sprite = .{ "assets/player_character1.png", null, .{2.3, 2.3}, 0, 4, 0 };
     player.point_light = .{ intensity = 1., color = .{ 255. / 255., 197. / 255., 143. / 255. }, radius = 20. };
     set_base_value(*player.health, 10);

@@ -324,6 +324,7 @@ init_view_data_for_frame :: (rg: *RenderGraph, view_proj: Matrix4, view_pos: Vec
 }
 
 init_rendering_resources :: () {
+    push_scoped_temp_alloc(scratch_arena);
     // single time command buffers:
     {
         g_single_use_cmd_pool = rhi_cmd_pool_create(rhi_queues[RHIQueueType.GRAPHICS]);
@@ -352,7 +353,7 @@ init_rendering_resources :: () {
             usage_flags = .TRANSFER_SRC_BIT,
         };
 
-        staging_buffer := rhi_buffer_create(staging_create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, 0, false);
+        staging_buffer := rhi_buffer_create(staging_create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, 0, false, scratch_arena);
 
         mapped_ptr := rhi_buffer_map(staging_buffer);
         {
@@ -366,7 +367,7 @@ init_rendering_resources :: () {
             usage_flags = .TRANSFER_DST_BIT | .VERTEX_BUFFER_BIT
         };
     
-        quad_vertex_buffer = rhi_buffer_create(quad_vertex_buffer_info, .DEVICE_LOCAL_BIT, 0, false);
+        quad_vertex_buffer = rhi_buffer_create(quad_vertex_buffer_info, .DEVICE_LOCAL_BIT, 0, false, persistent_arena);
         rhi_debug_set_object_name(quad_vertex_buffer, "Quad Vertex Buffer");
 
         quad_index_buffer_info := RHIBufferCreateInfo.{
@@ -374,7 +375,7 @@ init_rendering_resources :: () {
             usage_flags = .TRANSFER_DST_BIT | .INDEX_BUFFER_BIT,
         };
 
-        quad_index_buffer = rhi_buffer_create(quad_index_buffer_info, .DEVICE_LOCAL_BIT, 0, false);
+        quad_index_buffer = rhi_buffer_create(quad_index_buffer_info, .DEVICE_LOCAL_BIT, 0, false, persistent_arena);
         rhi_debug_set_object_name(quad_index_buffer, "Quad Index Buffer");
 
         rhi_cmd_pool_reset(g_single_use_cmd_pool);
@@ -426,8 +427,8 @@ init_rendering_resources :: () {
             create_flags = 0,
         };
 
-        constant_buffers[0] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false);
-        constant_buffers[1] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false);
+        constant_buffers[0] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false, persistent_arena);
+        constant_buffers[1] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false, persistent_arena);
         rhi_debug_set_object_name(constant_buffers[0], "Constant Buffer 0");
         rhi_debug_set_object_name(constant_buffers[0], "Constant Buffer 1");
 
@@ -468,8 +469,8 @@ init_rendering_resources :: () {
             usage_flags = .VERTEX_BUFFER_BIT,
         };
 
-        vertex_buffers[0] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false);
-        vertex_buffers[1] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false);
+        vertex_buffers[0] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false, persistent_arena);
+        vertex_buffers[1] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false, persistent_arena);
         rhi_debug_set_object_name(vertex_buffers[0], "Vertex Buffer 0");
         rhi_debug_set_object_name(vertex_buffers[1], "Vertex Buffer 1");
         
@@ -484,8 +485,8 @@ init_rendering_resources :: () {
             usage_flags = .INDEX_BUFFER_BIT,
         };
 
-        index_buffers[0] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false);
-        index_buffers[1] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false);
+        index_buffers[0] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false, persistent_arena);
+        index_buffers[1] = rhi_buffer_create(create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, .DEVICE_LOCAL_BIT, false, persistent_arena);
         rhi_debug_set_object_name(index_buffers[0], "Index Buffer 0");
         rhi_debug_set_object_name(index_buffers[1], "Index Buffer 1");
 
@@ -508,7 +509,7 @@ init_rendering_resources :: () {
             size = upload_size,
             usage_flags = .TRANSFER_SRC_BIT,
         };
-        staging_buffer := rhi_buffer_create(staging_create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, 0, false);
+        staging_buffer := rhi_buffer_create(staging_create_info, .HOST_VISIBLE_BIT | .HOST_COHERENT_BIT, 0, false, scratch_arena);
 
         image_create_info := RHIImageCreateInfo.{
             extent = .{ xx width, xx height },
@@ -520,10 +521,10 @@ init_rendering_resources :: () {
             format = .R8G8B8A8_UNORM,
             usage_flags = .TRANSFER_DST_BIT | .TEXTURE_BIT,
         };
-        imgui_font_texture = rhi_image_create(image_create_info, .DEVICE_LOCAL_BIT, 0, false);
+        imgui_font_texture = rhi_image_create(image_create_info, .DEVICE_LOCAL_BIT, 0, false, persistent_arena);
         rhi_debug_set_object_name(imgui_font_texture, "ImGui Font Texture");
 
-        imgui_font_texture_view = rhi_image_view_create(imgui_font_texture);
+        imgui_font_texture_view = rhi_image_view_create(imgui_font_texture, persistent_arena);
 
         imgui_font_texture_view_handle = rdg_create_texture_view_handle(*g_view_registry, imgui_font_texture_view);
 

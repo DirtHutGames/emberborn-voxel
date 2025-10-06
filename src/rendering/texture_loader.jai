@@ -42,10 +42,10 @@ texture_load :: (filename: string) -> TextureHandle {
         usage_flags = .TEXTURE_BIT | .TRANSFER_DST_BIT,
     };
 
-    image := rhi_image_create(image_create_info, .DEVICE_LOCAL_BIT, 0, false);
+    image := rhi_image_create(image_create_info, .DEVICE_LOCAL_BIT, 0, false, global_arena);
     assert(image != null);
     rhi_debug_set_object_name(image, texture_name);
-    image_view := rhi_image_view_create(image);
+    image_view := rhi_image_view_create(image, global_arena);
     assert(image_view != null);
     rhi_debug_set_object_name(image, tprint("% View", texture_name));
 
@@ -59,7 +59,7 @@ texture_load :: (filename: string) -> TextureHandle {
             size = xx staging_buffer_size,
         };
 
-        staging_buffer = rhi_buffer_create(buffer_create_info, .HOST_COHERENT_BIT | .HOST_VISIBLE_BIT, 0, false);
+        staging_buffer = rhi_buffer_create(buffer_create_info, .HOST_COHERENT_BIT | .HOST_VISIBLE_BIT, 0, false, global_arena);
         rhi_debug_set_object_name(staging_buffer, "Staging Buffer");
     }
 
@@ -93,7 +93,7 @@ texture_load :: (filename: string) -> TextureHandle {
     };
 
     
-    array_add(*g_texture_loader.upload_queue, upload);
+    array_add(*g_texture_loader.upload_queue, upload,, global_allocator);
     return texture_manager_add(image, image_view);
 }
 
@@ -137,7 +137,7 @@ texture_loader_flush_uploads :: (cmd_list: *RHICmdList) {
         for upload : g_texture_loader.upload_queue {
             rhi_cmd_copy_buffer_to_image(cmd_list, upload.staging_buffer, upload.texture, .[upload.copy_region]);
 
-            array_add(staging_buffers_to_delete, upload.staging_buffer);
+            array_add(staging_buffers_to_delete, upload.staging_buffer,, global_allocator);
         }
     }
 

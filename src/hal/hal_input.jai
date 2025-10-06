@@ -76,7 +76,7 @@ Input_Event :: struct {
 
     wheel_delta: s32;          // Used only for mouse events.
 
-    files: [] string;  // Used only for drag and drop events. Both the array and its contents are heap-allocated, lives until events are reset for the next frame.
+    files: [] string;  // Used only for drag and drop events. not yet implemented
 }
 
 mouse_delta_x: int;
@@ -90,13 +90,9 @@ NUM_BUTTON_STATES :: #run enum_highest_value(Key_Code) + 1;
 
 hal_input_update :: () {
     // clear any input events that were created this frame and reset delta states
-    for events_this_frame {
-        for file: it.files {
-            free(file);
-        }
-        array_free(it.files);
-    }
-    array_reset(*events_this_frame);
+
+    array_forget(*events_this_frame);
+    events_this_frame.allocator = arena_allocator(frame_arena());
 
     // Remove all the .START flags that were added this frame
     mask     := ~Key_Current_State.START;

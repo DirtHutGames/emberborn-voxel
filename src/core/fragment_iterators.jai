@@ -8,7 +8,7 @@ for_expansion :: (iter: Fragment_Iter, body: Code, flags: For_Flags) #expand {
 
     // this is really dumb, but unfortunately this is currently the simplest way to ensure the debugger is usable
     views: [..] Entity_View(iter.types);
-    views.allocator = temp;
+    array_arena(*views, frame_arena());
 
     #insert -> string {
         sb: String_Builder;
@@ -58,7 +58,11 @@ entity_type_has_all :: (entity_type: Type, types: [] Type) -> bool, [] string {
     assert(entity_ti.type == .STRUCT);
 
     results: [..] string;
-    results.allocator = temp;
+    if #compile_time {
+        results.allocator = temp;
+    } else {
+        array_arena(*results, frame_arena());
+    }
 
     for type : types {
         has_type := false;

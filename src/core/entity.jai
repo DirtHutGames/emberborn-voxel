@@ -32,6 +32,7 @@ Entity_Manager :: struct {
     //new_this_tick:  [..] Dynamic_Entity_Handle;
     by_type:        Entity_Storage;
     next_id:        Entity_ID;
+    arena:          *Arena;
 }
 
 Entity_Storage :: struct {
@@ -79,13 +80,18 @@ spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type, id: 
         id;
     }
 
-    ptr, locator := alloc_entity(*by_type, entity_type, ifx id == 0 then next_id else id);
+    // #todo: move to init function?
+    if !arena {
+        arena = make_arena();
+    }
+
+    ptr, locator := alloc_entity(*by_type, entity_type, ifx id == 0 then next_id else id,, arena_allocator(arena));
 
     handle := make_handle(entity_manager, ptr, locator);
     handle.manager = entity_manager;
     handle.locator = locator;
 
-    array_add(*all, make_dynamic(handle));
+    array_add(*all, make_dynamic(handle),, arena_allocator(arena));
 
 
     return handle;
@@ -242,8 +248,7 @@ get :: (using entity_manager: *Entity_Manager, entity_id: Entity_ID) -> bool, Dy
 }
 
 free_manager :: (using entity_manager: *Entity_Manager) {
-    array_reset(*all);
-    free_storage(*by_type);
+    if arena then free_arena(arena);
 }
 
 free_storage :: (using storage: *Entity_Storage) {

@@ -7,6 +7,7 @@ HandleManager :: struct {
     transient_handles: [..] u32;
     next_free_handle: u32 = 1; // start at 1, 0 indicates null
     max_handle: u32 = U32_MAX;
+    arena: *Arena;
 }
 
 is_valid_handle :: (using manager: *HandleManager, handle: u32) -> bool {
@@ -25,6 +26,11 @@ is_valid_handle :: (using manager: *HandleManager, handle: u32) -> bool {
 }
 
 alloc_handle :: (using manager: *HandleManager, transient: bool = false) -> u32 {
+    if !arena {
+        arena = make_arena();
+        free_handles.allocator = arena_allocator(arena);
+        transient_handles.allocator = arena_allocator(arena);
+    }
     result: u32 = 0;
     if free_handles.count > 0 {
         result = pop(*free_handles);

@@ -8,6 +8,7 @@ RHIPipeline :: struct {
     static_sampler_descriptor_pool: VkDescriptorPool;
     static_sampler_descriptor_set: VkDescriptorSet;
     static_samplers: [..] VkSampler;
+    arena: *Arena;
 }
 
 RHIGraphicsPipeline :: struct {
@@ -74,7 +75,8 @@ rhi_graphics_pipeline_build :: (create_info: RHIGraphicsPipelineCreateInfo) -> R
     }
 
     result: RHIGraphicsPipeline;
-    array_reserve(*result.static_samplers, 16);
+    result.arena = make_arena();
+    array_reserve(*result.static_samplers, 16,, arena_allocator(result.arena));
 
     stage_count := 0;
     shader_modules: [5] VkShaderModule;
@@ -289,7 +291,7 @@ rhi_graphics_pipeline_destroy :: (pipeline: RHIGraphicsPipeline) {
     for sampler : pipeline.static_samplers {
         vkDestroySampler(device, sampler, null);
     }
-    array_free(pipeline.static_samplers);
+    free_arena(pipeline.arena);
 
     vkDestroyPipeline(device, pipeline.pipeline, null);
     vkDestroyPipelineLayout(device, pipeline.pipeline_layout, null);
@@ -302,7 +304,8 @@ rhi_compute_pipeline_build :: (create_info: RHIComputePipelineCreateInfo) -> RHI
     defer vkDestroyShaderModule(device, compute_module, null);
 
     result: RHIComputePipeline;
-    array_reserve(*result.static_samplers, 16);
+    result.arena = make_arena();
+    array_reserve(*result.static_samplers, 16,, arena_allocator(result.arena));
 
     create_pipeline_layout(create_info.layout_create_info, *result.pipeline_layout, *result.static_sampler_descriptor_set_layout, *result.static_sampler_descriptor_pool, *result.static_sampler_descriptor_set, *result.static_samplers);
 
@@ -320,7 +323,7 @@ rhi_compute_pipeline_destroy :: (pipeline: RHIComputePipeline) {
     for sampler : pipeline.static_samplers {
         vkDestroySampler(device, sampler, null);
     }
-    array_free(pipeline.static_samplers);
+    free_arena(pipeline.arena);
 
     vkDestroyPipeline(device, pipeline.pipeline, null);
     vkDestroyPipelineLayout(device, pipeline.pipeline_layout, null);
@@ -331,10 +334,10 @@ rhi_compute_pipeline_destroy :: (pipeline: RHIComputePipeline) {
 #scope_file
 
 create_shader_stage :: (shader: RHIShaderStageCreateInfo, stage: VkShaderStageFlagBits) -> VkShaderModule, VkPipelineShaderStageCreateInfo {
-    
-    path := tprint("assets/shaders/compiled/%.spv", shader.path);
+    push_scoped_temp_alloc(scratch_arena);
+
+    path := sprint("assets/shaders/compiled/%.spv", shader.path);
     shader_code := read_entire_file(path);
-    defer free(shader_code);
 
     create_info := VkShaderModuleCreateInfo.{
         codeSize = xx shader_code.count,

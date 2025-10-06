@@ -8,6 +8,8 @@ server_event_loop :: () {
         g_time.delta_time = cast(float) (now - last_time);
         last_time = now;
 
+        reset_frame_arena();
+
         hal_input_update();
         window_system_update();
         queue_keymap_actions(*g_world);
