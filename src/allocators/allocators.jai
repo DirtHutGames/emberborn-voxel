@@ -47,7 +47,7 @@ arena_allocator :: inline (arena: *Arena) -> Allocator {
 }
 
 assert_allocator_proc :: (mode: Allocator_Mode, requested_size: s64, old_size: s64, old_memory: *void, allocator_data: *void) -> *void {
-    assert(false);
+    assert(false, "Default allocation detected! Ensure that an allocator is explicitly passed to any function which might allocator memory.");
     return null;
 }
 
