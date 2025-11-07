@@ -307,6 +307,8 @@ rhi_compute_pipeline_build :: (create_info: RHIComputePipelineCreateInfo) -> RHI
     result.arena = make_arena();
     array_reserve(*result.static_samplers, 16,, arena_allocator(result.arena));
 
+    result.static_sampler_descriptor_set_index = create_info.layout_create_info.static_sampler_set;
+
     create_pipeline_layout(create_info.layout_create_info, *result.pipeline_layout, *result.static_sampler_descriptor_set_layout, *result.static_sampler_descriptor_pool, *result.static_sampler_descriptor_set, *result.static_samplers);
 
     vk_create_info := VkComputePipelineCreateInfo.{

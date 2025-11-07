@@ -9,7 +9,7 @@ surface: VkSurfaceKHR;
 }
 
 vk_api_version :: inline () -> u32{
-    return VK_API_VERSION_1_2;
+    return VK_API_VERSION_1_3;
 }
 
 init_rhi :: () {
@@ -956,4 +956,4 @@ rhi_translate :: (type: RHIIndexType) -> VkIndexType {
 #load "vk_cmd_list.jai";
 #load "vk_pipeline.jai";
 
-#import "Vulkan";
+#import "Vulkan_With_VMA";

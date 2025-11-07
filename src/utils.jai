@@ -15,6 +15,26 @@ test_flag_bit :: inline (flags: $T, bit: T) -> bool {
     return (flags & bit) == bit;
 }
 
+set_bitfield :: (bitfield: *$T, val: T, $$offset: T, $$bits: T) {
+    mask: T = (1 << bits) - 1;
+    temp := bitfield.*;
+    temp &= ~(mask << offset);
+    temp |= (val << offset);
+    bitfield.* = temp;
+}
+
+ctz :: inline (x: u64) -> s32 {
+    result := bit_scan_forward(x);
+    if result == 0  return 64;
+    return result-1;
+}
+
+
+get_bitfield :: inline (bitfield: $T, $$offset: T, $$bits: T) -> T {
+    mask: T = (1 << bits) - 1;
+    return (bitfield & mask) >> offset;
+}
+
 array_zero :: inline (arr: [] $T) {
     memset(arr.data, 0, arr.count * size_of(T));
 }
@@ -113,6 +133,26 @@ unreachable :: inline () {
 
 todo :: inline () {
     debug_break();
+}
+
+Bit_Iter :: struct {
+    val: u64;
+}
+
+for_expansion :: (iter: Bit_Iter, body: Code, flags: For_Flags) #expand {
+    mask := iter.val;
+    `it: u32 = 0;
+    `it_index := 0;
+
+    while (mask != 0) {
+        bit := ctz(mask);
+        it = xx bit;
+
+        #insert body;
+
+        mask &= mask - 1;
+        it_index += 1;
+    }
 }
 
 sbprint :: print_to_builder;

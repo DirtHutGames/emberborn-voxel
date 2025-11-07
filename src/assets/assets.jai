@@ -19,8 +19,13 @@ SpriteSheet :: struct {
 
 g_default_grid: TextureHandle;
 g_point_light_texture: TextureHandle;
+g_blue_noise: TextureHandle;
+g_skybox: TextureHandle;
 
 load_all_assets :: () {
+
+    g_blue_noise = load_texture("assets/textures/blue_noise.png", .R8G8_UINT);
+
     stbi_set_flip_vertically_on_load(1);
 
     g_point_light_texture = load_texture("assets/point_light.png");
@@ -56,13 +61,23 @@ get_texture :: (filename: string) -> TextureHandle {
     return << result;
 }
 
-load_texture :: (filename: string) -> TextureHandle {
+load_texture :: (filename: string, format: RHIFormat = .R8G8B8A8_SRGB) -> TextureHandle {
     key := copy_string(filename,, global_allocator);
     result := table_add(*textures, key, 0,, global_allocator);
-    texture := texture_load(filename);
+    texture := texture_load(filename, format);
     << result = texture;
 
     log("Loaded new texture asset: %", filename);
+    return << result;
+}
+
+load_cubemap :: (filename: string) -> TextureHandle {
+    key := copy_string(filename,, global_allocator);
+    result := table_add(*textures, key, 0,, global_allocator);
+    texture := cubemap_texture_load(filename);
+    << result = texture;
+
+    log("Loaded new cubemap asset: %", filename);
     return << result;
 }
 

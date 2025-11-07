@@ -36,13 +36,17 @@ main :: () {
 
     load_all_assets();
 
+    main_camera = spawn_entity(*g_world, Camera);
+    main_camera.tracking_offset = -Iso_Forward * 40 + Iso_Up * 130;
+
+    generate_test_level(*g_world);
+
     if g_is_server {
-        spawn_player(*g_world, 0);
+        player := spawn_player(*g_world, 0);
+        // #todo: figure out a clean way to attach the camera to the local player
+        main_camera.entity_to_track = make_dynamic(player);
     }
 
-    main_camera = spawn_entity(*g_world, Camera);
-    // #todo: figure out a clean way to attach the camera to the local player
-    //main_camera.entity_to_track = make_dynamic(player);
 
     register_systems(*g_world);
 
@@ -52,12 +56,18 @@ main :: () {
         client_event_loop();
     }
 
+
+    for each_entity_with(*g_world, Voxel_Volume) {
+        destroy_resources(it._Voxel_Volume);
+    }
+
     rendering_shutdown();
     imgui_shutdown();
     window_system_shutdown();
 
     networking_deinit();
-}
+} @NoProfile
+
 
 register_systems :: (world: *World) {
     register(world, process_keymap_actions,             .FIXED_TICK);
@@ -66,22 +76,26 @@ register_systems :: (world: *World) {
     register(world, update_positions_based_on_velocity, .FIXED_TICK, .PREDICTED);
     register(world, reset_player_movements,             .FIXED_TICK);
 
-
-    register(world, update_camera_positions,    .TICK, .CLIENT_ONLY);
+    register(world, update_camera_follows,      .TICK, .CLIENT_ONLY);
     register(world, render_debug_ui,            .TICK, .CLIENT_ONLY);
     register(world, render_scene,               .TICK, .CLIENT_ONLY);
+
+    // For now only the server is capable of spawning voxels. I think this is likely always going to be the case
+    // but any operations clients do can be executed on the server and results replicate back to them.
+    register(world, build_stuff,               .TICK, .SERVER_ONLY);
 }
 
 tick :: (world: *World) {
     // #todo: move this code into systems?
     if g_window_resized_this_frame {
-        main_camera.projection = compute_screen_projection();
+        recompute_camera_projection(main_camera.entity);
     }
 
     for entity : world.entities.all {
         if entity.replication.controlled_by == g_client.client_id {
             if entity.type == Player {
                 g_local_player = make_handle(entity, Player);
+                main_camera.entity_to_track = make_dynamic(g_local_player);
             }
         }
     }
@@ -106,16 +120,17 @@ g_should_exit: bool;
 
 #load "serialization/byte_buffer.jai";
 
-#load "core/entity_array.jai";
-#load "core/entity.jai";
-#load "core/entity_iterators.jai";
-#load "core/fragment_iterators.jai";
-#load "core/world.jai";
-#load "core/replication.jai";
-#load "core/system.jai";
+#load "framework/entity_array.jai";
+#load "framework/entity.jai";
+#load "framework/entity_iterators.jai";
+#load "framework/fragment_iterators.jai";
+#load "framework/world.jai";
+#load "framework/replication.jai";
+#load "framework/system.jai";
 
 #load "fragments/name.jai";
 #load "fragments/position.jai";
+#load "fragments/rotation.jai";
 #load "fragments/sprite.jai";
 #load "fragments/move_input.jai";
 #load "fragments/velocity.jai";
@@ -123,6 +138,12 @@ g_should_exit: bool;
 #load "entities/camera.jai";
 #load "entities/player.jai";
 #load "entities/lights.jai";
+#load "entities/voxel_entity.jai";
+
+#load "voxel/voxel_volume.jai";
+#load "voxel/voxel_edit.jai";
+
+#load "levels/world_gen.jai";
 
 #load "attributes/attribute_types.jai";
 #load "attributes/attribute.jai";
@@ -138,6 +159,7 @@ g_should_exit: bool;
 #load "ui/imgui.jai";
 
 #load "debug_ui/debug_ui.jai";
+#load "debug_views.jai";
 
 #import "Basic";
 #import "Hash_Table";
@@ -145,3 +167,5 @@ g_should_exit: bool;
 #import "System";
 #import "Command_Line";
 #import "raddbg_markup";
+#import "Random";
+#import "tracy";

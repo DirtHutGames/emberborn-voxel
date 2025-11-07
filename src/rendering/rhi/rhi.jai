@@ -978,6 +978,34 @@ rhi_usage_flags :: (state: RHIResourceState, is_image: bool) -> u32 {
     return flags;
 }
 
+rhi_bytes_per_pixel :: (format: RHIFormat) -> s32 {
+    if format == {
+        case .R8G8B8A8_SRGB;
+            return 4;
+        case .R8G8_UINT;
+            return 2;
+        case;
+            todo();
+    }
+    
+    unreachable();
+    return 0;
+}
+
+rhi_num_channels :: (format: RHIFormat) -> s32 {
+    if format == {
+        case .R8G8B8A8_SRGB;
+            return 4;
+        case .R8G8_UINT;
+            return 2;
+        case;
+            todo();
+    }
+    
+    unreachable();
+    return 0;
+}
+
 #load "pipeline_builder.jai";
 #load "rhi_defaults.jai";
 #load "rhi_debug.jai";

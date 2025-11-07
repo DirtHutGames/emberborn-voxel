@@ -12,4 +12,4 @@ SDL_Vulkan_CreateSurface :: (window: *SDL_Window, instance: VkInstance, surface:
 
 SDL_Vulkan_GetDrawableSize :: (window: *SDL_Window, w: *u32, h: *u32) #foreign SDL2;
 
-#import "Vulkan";
+#import "Vulkan_With_VMA";

@@ -160,9 +160,13 @@ rhi_swapchain_resize :: (width: u32, height: u32, $acquire_image: bool = false) 
     rhi_swapchain_destroy();
     rhi_swapchain_init(width, height);
 
+    reset(*g_gbuffer);
+
     #if acquire_image {
         swapchain.current_image_index = rhi_swapchain_acquire_image_index(null);
     }
+
+    init(*g_gbuffer, .{width, height});
 }
 
 rhi_swapchain_acquire_image_index :: (semaphore: *VkSemaphore) -> u32 {

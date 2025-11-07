@@ -27,7 +27,7 @@ set_allocator :: (buff: *ByteBuffer, allocator: Allocator) {
 
 byte_buffer_write :: (out_buffer: *ByteBuffer, data: *$Type, ignore_notes := false) {
     byte_buffer_write(out_buffer, data, type_info(Type), ignore_notes);
-}
+} @NoProfile
 
 byte_buffer_write :: (out_buffer: *ByteBuffer, data: *void, info: *Type_Info, ignore_notes := false) {
     if info.type == {
@@ -80,7 +80,7 @@ byte_buffer_write :: (out_buffer: *ByteBuffer, data: *void, info: *Type_Info, ig
 
 byte_buffer_read :: (buffer: *ByteBuffer, data: *$Type, ignore_notes := false) {
     byte_buffer_read(buffer, data, type_info(Type), ignore_notes);
-}
+} @NoProfile
 
 byte_buffer_read :: (buffer: *ByteBuffer, data_out: *void, info: *Type_Info, ignore_notes := false) {
     if info.type == {
@@ -181,7 +181,7 @@ write_struct_members :: (out_buffer: *ByteBuffer, data: *void, members: [] Type_
         for note : member.notes {
             if note == "NoSerialize" then continue member;
         }
-        
+
         byte_buffer_write(out_buffer, data + member.offset_in_bytes, member.type, ignore_notes = true);
     }
 } @NoProfile

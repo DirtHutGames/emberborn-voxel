@@ -6,12 +6,12 @@ compile_shaders :: (base_directory: string, debug_symbols := false) -> bool {
     output_dir := tprint("%/compiled", base_directory);
 
     #if OS == .WINDOWS {
-        shader_compiler := "utils/win/dxc.exe";
+        shader_compiler := "utils/win/slang/slangc.exe";
     } else #if OS == .LINUX {
-        shader_compiler := "dxc";
+        shader_compiler := "slangc";
         return false;
     } else #if OS == .MACOS {
-        shader_compiler := "dxc";
+        shader_compiler := "slangc";
     } else {
         #assert false, "Vulkan shader compilation is not supported in this platform";
     }
@@ -22,7 +22,7 @@ compile_shaders :: (base_directory: string, debug_symbols := false) -> bool {
 
     success := true;
     for file_list(source_dir) {
-        if ends_with(it, "_vs.hlsl") || ends_with(it, "_ps.hlsl") || ends_with(it, "_cs.hlsl") {
+        if ends_with(it, "_vs.slang") || ends_with(it, "_ps.slang") || ends_with(it, "_cs.slang") {
             success &= compile_shader(shader_compiler, it, output_dir, debug_symbols);
         }
     }
@@ -40,12 +40,12 @@ compile_shader :: (shader_compiler: string, shader_path: string, output_director
     filename := path_filename(shader_path);
 
     shader_type: string;
-    if ends_with(shader_path, "_vs.hlsl") {
-        shader_type = "-T vs_6_0";
-    } else if ends_with(shader_path, "_ps.hlsl") {
-        shader_type = "-T ps_6_0";
-    } else if ends_with(shader_path, "_cs.hlsl") {
-        shader_type = "-T cs_6_0";
+    if ends_with(shader_path, "_vs.slang") {
+        shader_type = "-stage vertex";
+    } else if ends_with(shader_path, "_ps.slang") {
+        shader_type = "-stage pixel";
+    } else if ends_with(shader_path, "_cs.slang") {
+        shader_type = "-stage compute";
     }
 
     if shader_type.count == 0 {
@@ -56,19 +56,23 @@ compile_shader :: (shader_compiler: string, shader_path: string, output_director
     output_path := tprint("%/%.spv", output_directory, path_strip_extension(filename));
     compiler_command := string.[
         shader_compiler,
-        "-D VULKAN=1",
-        "-spirv",
-        "-fspv-target-env=vulkan1.2",
-        ifx shader_type[3] == #char "v" then "-fvk-invert-y" else "",
+        "-DVULKAN=1",
+        "-profile sm_6_0",
+        "-capability spirv_1_6",
+        "-target spirv",
+        "-lang slang",
+        "-fvk-invert-y",
+        "-force-glsl-scalar-layout",
+        "-matrix-layout-row-major",
         shader_type,
-        "-E main",
+        "-entry main",
         shader_path,
-        "-Fo",
+        "-o",
         output_path,
     ];
 
-    log("Compiling % to % (%)", filename, output_path, get_quoted_command_string(compiler_command));
-    result := run_command(..compiler_command);
+    log("Compiling % to % (%)", filename, output_path, join(..compiler_command, separator=" "));
+    result := run_command(..compiler_command, arg_quoting=Process_Argument_Quoting.NEVER_QUOTE);
     if result.exit_code != 0 {
         return false;
     }

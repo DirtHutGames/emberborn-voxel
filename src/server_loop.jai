@@ -2,6 +2,7 @@ server_event_loop :: () {
     last_time := seconds_since_init();
 
     while true {
+        FrameMark();
         defer g_time.current_tick += 1;
 
         now := seconds_since_init();
@@ -25,6 +26,8 @@ server_event_loop :: () {
 
         expected_tick := get_fixed_ticks_from_time(now);
         while g_time.current_fixed_tick < expected_tick {
+            FrameMarkStart("Server::Simulate");
+            defer FrameMarkEnd("Server::Simulate");
             defer g_time.current_fixed_tick += 1;
 
             execute(*g_world, .FIXED_TICK);
@@ -45,5 +48,5 @@ server_event_loop :: () {
 
         reset_temporary_storage();
     }
-}
+} @NoProfile
 

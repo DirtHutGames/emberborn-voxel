@@ -140,7 +140,7 @@ push_size :: (arena: *Arena, size: s64, $alignment : s64 = DEFAULT_ALIGNMENT, $i
     }
 
     return aligned;
-}
+} @NoProfile
 
 push :: (arena: *Arena, $T: Type, $alignment: s64 = DEFAULT_ALIGNMENT, $initialized := true) -> *T {
     mem := push_size(arena, size_of(T), alignment = alignment, initialized = false);
@@ -152,7 +152,7 @@ push :: (arena: *Arena, $T: Type, $alignment: s64 = DEFAULT_ALIGNMENT, $initiali
     }
 
     return mem.(*T);
-}
+} @NoProfile
 
 push_array :: (arena: *Arena, count: s64, $T: Type, $alignment : s64 = DEFAULT_ALIGNMENT, $initialized := true) -> []T {
     if !count return .[];
@@ -176,7 +176,7 @@ push_array :: (arena: *Arena, count: s64, $T: Type, $alignment : s64 = DEFAULT_A
     result.data  = mem;
 
     return result;
-}
+} @NoProfile
 
 owns :: (arena: *Arena, mem: *void) -> bool {
     curr := arena.curr;
@@ -192,16 +192,16 @@ owns :: (arena: *Arena, mem: *void) -> bool {
 begin_temp_alloc :: (arena: *Arena) -> ArenaTemp {
     pos := top(arena);
     return .{ arena, pos };
-}
+} @NoProfile
 
 end_temp_alloc :: (temp: ArenaTemp) {
     pop_to(temp.arena, temp.pos);
-}
+} @NoProfile
 
 scoped_temp_alloc :: (arena: *Arena) #expand {
     __mark := begin_temp_alloc(arena);
     `defer end_temp_alloc(__mark);
-}
+} @NoProfile
 
 push_scoped_temp_alloc :: (arena: *Arena) #expand {
     __mark        := begin_temp_alloc(arena);
@@ -308,7 +308,7 @@ arena_allocator_proc :: (mode: Allocator_Mode, requested_size: s64, old_size: s6
             if old_memory { (cast(*string)old_memory).* = CAPS_VERSION_STRING; }
             return cast(*void) (Allocator_Caps.HINT_I_AM_A_FAST_BUMP_ALLOCATOR | .IS_THIS_YOURS);
     }
-}
+} @NoProfile
 
 #scope_file;
 

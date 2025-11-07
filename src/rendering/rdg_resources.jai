@@ -108,6 +108,67 @@ rdg_create_image_view :: (rg: *RenderGraph, image_handle: RDGResourceHandle, nam
     return cast (RDGResourceViewHandle) rg.view_descs.count;
 }
 
+rdg_create_buffer :: (rg: *RenderGraph, desc: RDGBufferDescription) -> RDGResourceHandle {
+    resource_desc := RDGResourceDescription.{
+        debug_name = desc.debug_name,
+        usage_flags = cast(u32) desc.usage,
+        offset = 0,
+        size = desc.size,
+        subresource_count = 1,
+        subresource_usage_offset = xx rg.subresource_usages.count,
+        is_concurrent = true,
+        host_visible = desc.host_visible,
+    };
+
+    assert(resource_desc.size != 0);
+
+    array_add(*rg.resource_descs, resource_desc);
+    array_add(*rg.subresource_usages);
+
+    return cast(RDGResourceHandle) rg.resource_descs.count;
+}
+
+rdg_create_buffer_view :: (rg: *RenderGraph, view_desc: RDGBufferViewDescription) -> RDGResourceViewHandle {
+    assert(!rg.resource_descs[view_desc.buffer_handle - 1].is_image);
+
+    desc := RDGResourceViewDescription.{
+        debug_name = view_desc.debug_name,
+        resource_handle = view_desc.buffer_handle,
+        format = view_desc.format,
+        offset = view_desc.offset,
+        range = view_desc.range,
+        structure_byte_stride = view_desc.byte_stride,
+    };
+
+    array_add(*rg.view_descs, desc);
+    return cast(RDGResourceViewHandle) rg.view_descs.count;
+}
+
+rdg_create_buffer_view :: (rg: *RenderGraph, handle: RDGResourceHandle, name: string) -> RDGResourceViewHandle {
+    view_desc := rg.resource_descs[handle - 1];
+    assert(!view_desc.is_image);
+
+    desc := RDGResourceViewDescription.{
+        debug_name = name,
+        resource_handle = handle,
+        format = view_desc.format,
+        offset = 0,
+        range = view_desc.size,
+        structure_byte_stride = 0,
+    };
+
+    array_add(*rg.view_descs, desc);
+    return cast(RDGResourceViewHandle) rg.view_descs.count;
+}
+
+rdg_get_buffer :: (view_handle: RDGResourceViewHandle) -> *RHIBuffer {
+    assert(view_handle != RDG_NULL_HANDLE, "Attempted to retrieve resource for a null resource handle!");
+    rg := g_render_graph;
+    frame_resources := *rg.per_frame_resources[rg.frame_number % RDG_NUM_FRAMES];
+
+    return frame_resources.resources[rg.view_descs[view_handle - 1].resource_handle - 1].buffer;
+}
+
 rdg_get_image :: (view_handle: RDGResourceViewHandle) -> *RHIImage {
     assert(view_handle != RDG_NULL_HANDLE, "Attempted to retrieve resource for a null resource handle!");
     rg := g_render_graph;

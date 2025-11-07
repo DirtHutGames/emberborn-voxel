@@ -1,0 +1,74 @@
+// Axis aligned bounding box
+AABB :: struct  {
+    min: Vector3;
+    max: Vector3;
+}
+
+operator== :: (a: AABB, b: AABB) -> bool {
+    return a.min == b.min && a.max == b.max;
+}
+
+Line_Segment :: struct {
+    start: Vector2;
+    end: Vector2;
+}
+
+Ray :: struct {
+    start: Vector2;
+    dir: Vector2;
+}
+
+make_aabb :: inline (center: Vector3, extent: Vector3) -> AABB {
+    half_extent := extent / 2.;
+    return .{min = center - half_extent, max = center + half_extent};
+}
+
+// returns true if the bounding box contains the vector
+is_inside :: inline (using box: AABB, vec: Vector3) -> bool {
+    return  (vec.x >= min.x && vec.x <= max.x) &&
+            (vec.y >= min.y && vec.y <= max.y) &&
+            (vec.z >= min.z && vec.z <= max.z);
+}
+
+intersects :: (a: AABB, b: AABB) -> bool {
+    if a.max.x < b.min.x || a.min.x > b.max.x then return false;
+    if a.max.y < b.min.y || a.min.y > b.max.y then return false;
+    if a.max.z < b.min.z || a.min.z > b.max.z then return false;
+    return true;
+} @NoProfile
+
+operator+ :: inline (a: AABB, b: AABB) -> AABB {
+    return .{min(a.min, b.min), max(a.max, b.max)};
+} @NoProfile
+
+area :: inline (aabb: AABB) -> float {
+    return (aabb.max.x - aabb.min.x) * (aabb.max.y - aabb.min.y);
+} @NoProfile
+
+surface_area :: inline (aabb: AABB) -> float {
+    return (aabb.max.x - aabb.min.x) * (aabb.max.y - aabb.min.y);
+} @NoProfile
+
+merge :: inline (a: AABB, b: AABB) -> AABB {
+    return a + b;
+}
+
+translate:: inline (using box: AABB, translation: Vector3) -> AABB {
+    return .{min = min + translation, max = max + translation };
+}
+
+box_center :: inline (using box: AABB) -> Vector3 {
+    return .{ (min.x + max.x) / 2., (min.y + max.y) / 2., (min.z + max.z) / 2. };
+}
+
+box_extent :: inline (using box: AABB) -> Vector3 {
+    return max - min;
+}
+
+
+minkowsky_difference :: (a: AABB, b: AABB) -> AABB {
+    top_left := a.min - b.max;
+    extent := box_extent(a) + box_extent(b);
+    return make_aabb(top_left + (extent / 2.), extent);
+}
+

@@ -48,6 +48,7 @@ State_Packet :: struct {
 
 serialize_packet :: (data: *$Packet_Type) -> ByteBuffer {
     raw_data: ByteBuffer;
+    raw_data.skip_note = "NoSync";
     set_allocator(*raw_data, context.allocator);
 
     packet_type := data.PACKET_TYPE;
@@ -71,6 +72,7 @@ decode_packet :: (packet: ByteBuffer, $type: Type) -> type {
 
 deserialize_packet :: (packet: *enet.Packet) -> ByteBuffer {
     raw_data: ByteBuffer;
+    raw_data.skip_note = "NoSync";
     set_allocator(*raw_data, context.allocator);
 
     packet_data: [] u8;

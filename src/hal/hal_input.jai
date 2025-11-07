@@ -49,7 +49,8 @@ Event_Type :: enum u32 {
     TEXT_INPUT          :: 2;
     WINDOW              :: 3;
     MOUSE_WHEEL         :: 4;
-    DRAG_AND_DROP_FILES :: 5;
+    MOUSE_MOTION        :: 5;
+    DRAG_AND_DROP_FILES :: 6;
 }
 
 Modifier_Flags :: union {
@@ -79,9 +80,8 @@ Input_Event :: struct {
     files: [] string;  // Used only for drag and drop events. not yet implemented
 }
 
-mouse_delta_x: int;
-mouse_delta_y: int;
-mouse_delta_z: int;
+mouse_delta_x: float;
+mouse_delta_y: float;
 
 events_this_frame:   [..] Input_Event;
 hal_input_button_states: [NUM_BUTTON_STATES] Key_Current_State;
@@ -111,7 +111,6 @@ hal_input_update :: () {
 
     mouse_delta_x = 0;
     mouse_delta_y = 0;
-    mouse_delta_z = 0;
 }
 
 handle_window_input_event :: (sdl_event: *SDL_Event) {
@@ -124,6 +123,11 @@ handle_window_input_event :: (sdl_event: *SDL_Event) {
                 release_all_keys();
             }
             return;
+        case SDL_MOUSEMOTION;
+            event.type = .MOUSE_MOTION;
+            mouse_delta_x = sdl_event.motion.xrel.(float) / g_window_width.(float);
+            mouse_delta_y = sdl_event.motion.yrel.(float) / g_window_height.(float);
+
         case SDL_MOUSEWHEEL;
             event.type = .MOUSE_WHEEL;
 
@@ -184,7 +188,7 @@ release_all_keys :: () {
 #scope_file
 
 sdl_sym_to_key_code :: (sdl_sym: SDL_Keycode) -> Key_Code {
-    if sdl_sym > 32 && sdl_sym < 127 {
+    if sdl_sym >= 32 && sdl_sym < 127 {
         return cast(Key_Code)sdl_sym;
     }
 

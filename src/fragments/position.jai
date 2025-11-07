@@ -1,5 +1,5 @@
 Position :: struct {
-    #as using value: Vector2;
+    #as using value: Vector3;
 }
 
 lerp :: inline (a: Position, b: Position, alpha: float) -> Position {

@@ -191,10 +191,20 @@ parse_key_binding :: (handler: Text_File_Handler, key_binding: string) -> Modifi
         case "Enter";   key_code = .ENTER;
         case "Tab";     key_code = .TAB;
         case "MB1";     key_code = .MOUSE_BUTTON_LEFT;
-        
         case "MB2";     key_code = .MOUSE_BUTTON_RIGHT;
+        case "F1";      key_code = .F1;
+        case "F2";      key_code = .F2;
+        case "F3";      key_code = .F3;
+        case "F4";      key_code = .F4;
+        case "F5";      key_code = .F5;
+        case "F6";      key_code = .F6;
+        case "F7";      key_code = .F7;
+        case "F8";      key_code = .F8;
+        case "F9";      key_code = .F9;
+        case "F10";      key_code = .F10;
+        case "F11";      key_code = .F11;
+        case "F12";      key_code = .F12;
         case;           key_code = .UNKNOWN;
-        // @todo: Function keys
     }
 
 

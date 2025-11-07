@@ -1,5 +1,5 @@
 Velocity :: struct {
-    #as using value: Vector2;
+    #as using value: Vector3;
 }
 
 update_positions_based_on_velocity :: (world: *World) {

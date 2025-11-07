@@ -2,6 +2,7 @@ client_event_loop :: () {
     last_time := seconds_since_init();
 
     while true {
+        FrameMark();
         defer g_time.current_tick += 1;
 
         now := seconds_since_init();
@@ -38,6 +39,8 @@ client_event_loop :: () {
             // Rendered game state is always INTERP_BUFFER behind the most recent received snapshot from the server.
             // this allows us to interpolate between the rendered frame and the INTERP_BUFFER next snapshots.
             while g_time.current_rendered_tick < (most_recent_tick - INTERP_BUFFER) {
+                FrameMarkStart("Client::Simulate");
+                defer FrameMarkEnd("Client::Simulate");
                 defer g_time.current_rendered_tick += 1;
 
                 current_snapshot := table_find_pointer(*g_client.server_snapshots, g_time.current_rendered_tick);
@@ -108,5 +111,5 @@ client_event_loop :: () {
 
         reset_temporary_storage();
     }
-}
+} @NoProfile
 

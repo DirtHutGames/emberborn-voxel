@@ -26,7 +26,7 @@ SpriteInstanceData :: struct {
 
 init_sprite_pipeline :: (offset_buffer_set_layout: *RHIDescriptorSetLayout, bindless_set_layout: *RHIDescriptorSetLayout) {
     render_target_formats := RHIFormat.[
-        .R8G8B8A8_SRGB,
+        .R16G16B16A16_SFLOAT,
     ];
 
     blend_states := RHIPipelineColorBlendAttachmentState.[
@@ -201,7 +201,7 @@ render_sprite_pass :: (world: *World, rg: *RenderGraph, view_data: *RenderViewDa
             }
             pass_consts: PassConstants = ---;
             pass_consts.view_projection_matrix = pass_data.view_data.camera_proj;
-            pass_consts.camera_position = pass_data.view_data.camera_position;
+            pass_consts.camera_position = pass_data.view_data.camera_pos;
 
             pass_const_addr := rhi_upload_struct(pass_data.view_data.constant_buffer_allocator, .OFFSET_CONSTANT_BUFFER, pass_consts);
 
@@ -280,7 +280,7 @@ collect_sprite_draw_batches :: (world: *World, out_draws: *[..] SpriteDrawData, 
 
                 // if still null, skip the draw
                 if it._Sprite.sheet != null {
-                    add_sprite_draw(out_draws, it._Sprite, it._Position);
+                    add_sprite_draw(out_draws, it._Sprite, it._Position.xy);
                 }
             }
         }

@@ -1,0 +1,79 @@
+fill_space :: (volume: *Voxel_Volume, min: Vector3, max: Vector3, material: u8) {
+    for f: min.forward.(u32)..max.forward.(u32)-1 {
+        for l: min.left.(u32)..max.left.(u32)-1 {
+            for u: min.up.(u32)..max.up.(u32)-1 {
+                set_voxel(volume, .{forward = xx f, left = xx l, up = xx u}, .{xx random_get_within_range(1, 4)});
+            }
+        }
+    }
+}
+
+replace_space :: (volume: *Voxel_Volume, min: Vector3, max: Vector3, material_to_replace: u8, material: u8) {
+    for f: min.forward.(u32)..max.forward.(u32)-1 {
+        for l: min.left.(u32)..max.left.(u32)-1 {
+            for u: min.up.(u32)..max.up.(u32)-1 {
+                if get_voxel(volume, .{forward = xx f, left = xx l, up = xx u}).material == material_to_replace {
+                    set_voxel(volume, .{forward = xx f, left = xx l, up = xx u}, .{material});
+                }
+            }
+        }
+    }
+}
+
+fill_sphere :: (volume: *Voxel_Volume, location: Vector3, radius: float, material_to_set: u8) {
+    min := location - .{radius, radius, radius};
+    max := location + .{radius, radius, radius};
+    for f: min.forward.(s32)..max.forward.(s32)-1 {
+        for l: min.left.(s32)..max.left.(s32)-1 {
+            for u: min.up.(s32)..max.up.(s32)-1 {
+                vox_pos := Vector3.{forward = xx f, left = xx l, up = xx u};
+                if distance(location, vox_pos) <= radius {
+                    set_voxel(volume, .{forward = xx f, left = xx l, up = xx u}, .{material_to_set});
+                }
+            }
+        }
+    }
+}
+
+replace_sphere :: (volume: *Voxel_Volume, location: Vector3, radius: float, material_to_replace: u8, material_to_set: u8) {
+    min := location - .{radius, radius, radius};
+    max := location + .{radius, radius, radius};
+    for f: min.forward.(s32)..max.forward.(s32)-1 {
+        for l: min.left.(s32)..max.left.(s32)-1 {
+            for u: min.up.(s32)..max.up.(s32)-1 {
+                vox_pos := Vector3.{forward = xx f, left = xx l, up = xx u};
+                if distance(location, vox_pos) <= radius {
+                    if get_voxel(volume, .{forward = xx f, left = xx l, up = xx u}).material == material_to_replace {
+                        set_voxel(volume, .{forward = xx f, left = xx l, up = xx u}, .{material_to_set});
+                    }
+                }
+            }
+        }
+    }
+}
+
+brush_delay :: 0.01; // ms
+brush_cooldown := 0.;
+
+build_stuff :: (world: *World) {
+    if brush_cooldown <= 0. && test_flag_bit(hal_input_button_states[#char "f"], .DOWN) {
+        mouse_x, mouse_y := get_mouse_cursor_pos();
+        mouse_uv := Vector2.{ mouse_x.(float) / g_window_width.(float), mouse_y.(float) / g_window_height.(float)} * 2. - make_vector2(1.);
+
+        success, inv_proj := inverse(main_camera.view_proj);
+        ensure(success);
+
+        near_pos := inv_proj * make_vector4(mouse_uv, 0, 1.);
+        far_pos := near_pos + column(inv_proj, 2);
+
+        dir := normalize(far_pos.xyz * (1. / far_pos.w));
+
+        //hit := ray_cast(*g_volume.volume, main_camera.position, dir);
+
+        //if hit.distance > 0 {
+        //    fill_sphere(*g_volume.volume, make_vector3(hit.voxel_pos), cast(float) brush_size, current_material);
+        //    brush_cooldown = brush_delay;
+        //}
+    }
+    brush_cooldown -= g_time.delta_time;
+}

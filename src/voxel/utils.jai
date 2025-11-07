@@ -1,0 +1,64 @@
+Linear_Indexer :: struct($ShiftH: int, $ShiftV: int, Signed: bool) {
+    SIZE_H : s32 : 1 << ShiftH;
+    SIZE_V : s32 : 1 << ShiftV;
+    MASK_H : s32 : SIZE_H - 1;
+    MASK_V : s32 : SIZE_V - 1;
+    MAX_AREA :: (1 << (ShiftH * 2 + ShiftV));
+
+    SIZE :: Vector3i.{forward = SIZE_H, left = SIZE_H, up = SIZE_V};
+    SHIFT :: Vector3i.{forward = ShiftH, left = ShiftH, up = ShiftV};
+
+    MIN_POS : Vector3i : #run ifx Signed then (-SIZE / 2) else Vector3i.{0, 0, 0};
+    MAX_POS : Vector3i : #run ifx Signed then (SIZE / 2 - 1) else SIZE;
+
+    in_bounds :: (in_pos: Vector3i) -> bool {
+        pos := in_pos;
+        #if Signed then pos += SIZE / 2;
+        return (pos.forward | pos.left).(s32) < SIZE_H && (pos.up).(s32) < SIZE_V;
+    }
+
+    get_index :: (forward: $T, left: T, up: T) -> T {
+        return ((forward & MASK_H) | ((left & MASK_H) << ShiftH)) | ((up & MASK_V) << (ShiftH * 2));
+    }
+
+    get_index :: (pos: Vector3i) -> u32 {
+        return cast,trunc(u32) get_index(pos.forward, pos.left, pos.up);
+    }
+
+    get_pos :: (index: $T, $Ret: Type = Vector3i) -> Ret {
+        forward: T = index & xx MASK_H;
+        right: T = (index >> ShiftH) & xx MASK_H;
+        up: T = (index >> (ShiftH * 2)) & xx MASK_V;
+        #if Signed {
+            forward = sign_ext(ShiftH, forward);
+        }
+        return .{xx,trunc forward, xx,trunc right, xx,trunc up};
+    }
+}
+
+get_linear_index :: (pos: Vector3u, size_h: u32, size_v: u32) -> u32 {
+    return (pos.forward & (size_h - 1)) +
+           (pos.left & (size_h - 1)) * size_h +
+           (pos.up & (size_v - 1)) * (size_h * size_h);
+}
+
+sign_ext :: ($bits: u32, val: $T) -> T {
+    SIGN_MASK :: (cast(T) 1) << (bits - 1);
+    return (val ^ SIGN_MASK) - SIGN_MASK;
+}
+
+pack_bits_64 :: (data: *u8) -> u64 {
+    // #TODO: SIMD
+    mask: u64 = 0;
+    for 0..64-1 {
+        bit: u64 = cast(u64)(data[it] != 0);
+        mask |= bit << it;
+    }
+    return mask;
+}
+
+floor :: (v: Vector3) -> Vector3i {
+    return .{xx floor(v.x), xx floor(v.y), xx floor(v.z)};
+}
+
+#import "Bit_Operations";

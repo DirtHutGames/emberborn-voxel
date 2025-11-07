@@ -83,3 +83,7 @@ get_texture_view_handle :: (handle: TextureHandle) -> RDGTextureViewHandle {
 
     return g_texture_manager.textures[handle].view_handle;
 }
+
+get_texture_view_index :: (handle: TextureHandle) -> u32 {
+    return get_texture_view_handle(handle).(u32);
+}

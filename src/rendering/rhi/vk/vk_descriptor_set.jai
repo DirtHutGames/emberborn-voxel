@@ -89,7 +89,7 @@ rhi_descriptor_set_layout_create :: (bindings: [] RHIDescriptorSetLayoutBinding)
 
     for 0..bindings.count-1 {
         assert(bindings[it].descriptor_type < result.type_counts.count);
-        result.type_counts[bindings[it].descriptor_type] += bindings[it].descriptor_count;
+        result.type_counts[rhi_translate(bindings[it].descriptor_type)] += bindings[it].descriptor_count;
     }
 
 

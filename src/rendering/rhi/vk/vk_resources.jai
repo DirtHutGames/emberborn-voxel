@@ -14,6 +14,7 @@ RHIImageView :: struct {
 RHIBuffer :: struct {
     handle: VkBuffer;
     alloc: VmaAllocation;
+    device_address: VkDeviceAddress;
     desc: RHIBufferCreateInfo;
 }
 
@@ -107,6 +108,11 @@ rhi_buffer_create :: (buffer_create_info: RHIBufferCreateInfo, required_flags: R
 
     result := push(arena, RHIBuffer);
     result.* = .{ handle = handle, alloc = vma_alloc, desc = buffer_create_info};
+
+    addr_info := VkBufferDeviceAddressInfo.{ buffer = handle };
+    if test_flag_bit(buffer_create_info.usage_flags, .SHADER_DEVICE_ADDRESS_BIT) {
+        result.device_address = vkGetBufferDeviceAddress(device, *addr_info);
+    }
     return result;
 }
 
@@ -118,6 +124,9 @@ rhi_buffer_map :: (buffer: *RHIBuffer) -> *void {
 }
 rhi_buffer_unmap :: (buffer: *RHIBuffer) {
     vmaUnmapMemory(vma, buffer.alloc);
+}
+rhi_buffer_flush :: (buffer: *RHIBuffer, offset: u64 = 0, size : u64 = ~0) {
+    vmaFlushAllocation(vma, buffer.alloc, offset, size);
 }
 
 rhi_image_view_create :: (create_info: RHIImageViewCreateInfo, arena: *Arena) -> *RHIImageView {

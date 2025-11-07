@@ -154,6 +154,10 @@ init_device :: () {
     device_features := VkPhysicalDeviceFeatures.{
         samplerAnisotropy = VK_TRUE,
         multiDrawIndirect = VK_TRUE,
+        shaderInt64 = VK_TRUE,
+        shaderInt16 = VK_TRUE,
+        fragmentStoresAndAtomics = VK_TRUE,
+        vertexPipelineStoresAndAtomics = VK_TRUE,
     };
 
     dynamic_rendering_features := VkPhysicalDeviceDynamicRenderingFeatures.{
@@ -184,6 +188,24 @@ init_device :: () {
         descriptorBindingPartiallyBound = VK_TRUE,
         descriptorBindingVariableDescriptorCount = VK_TRUE,
         runtimeDescriptorArray = VK_TRUE,
+        bufferDeviceAddress = VK_TRUE,
+        storageBuffer8BitAccess = VK_TRUE,
+        uniformAndStorageBuffer8BitAccess = VK_TRUE,
+        storagePushConstant8 = VK_TRUE,
+        shaderInt8 = VK_TRUE,
+        shaderFloat16 = VK_TRUE,
+        shaderBufferInt64Atomics = VK_TRUE,
+        scalarBlockLayout = VK_TRUE,
+        vulkanMemoryModel = VK_TRUE,
+        vulkanMemoryModelDeviceScope = VK_TRUE,
+    };
+
+    vk11_features := VkPhysicalDeviceVulkan11Features.{
+        pNext = *vk12_features,
+
+        variablePointersStorageBuffer = VK_TRUE,
+        variablePointers = VK_TRUE,
+        storagePushConstant16 = VK_TRUE,
     };
 
     device_create_info: VkDeviceCreateInfo;
@@ -196,7 +218,7 @@ init_device :: () {
     device_create_info.ppEnabledExtensionNames = device_extensions.data;
 
     device_create_info.pEnabledFeatures = *device_features;
-    device_create_info.pNext = *vk12_features;
+    device_create_info.pNext = *vk11_features;
 
     result := vkCreateDevice(physical_device, *device_create_info, null, *device);
     assert(result == .SUCCESS);

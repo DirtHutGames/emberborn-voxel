@@ -17,7 +17,7 @@ rhi_allocator_init :: () {
         device = device,
         instance = instance,
         vulkanApiVersion = vk_api_version(),
-        flags = 0,
+        flags = .BUFFER_DEVICE_ADDRESS_BIT,
     };
 
     vk_check_result(vmaCreateAllocator(*allocator_info, *vma));
@@ -73,5 +73,3 @@ rhi_free_image :: (image: RHIImage) {
 rhi_free_buffer :: (buffer: RHIBuffer) {
     vmaDestroyBuffer(vma, buffer.handle, buffer.alloc);
 }
-
-#import "Vulkan_Memory_Allocator";

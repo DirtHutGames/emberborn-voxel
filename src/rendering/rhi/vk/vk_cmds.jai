@@ -253,13 +253,13 @@ rhi_cmd_set_scissor :: (cmd_list: *RHICmdList, first: u32, scissors: [] RHIRect)
 rhi_cmd_bind_pipeline :: (cmd_list: *RHICmdList, pipeline: RHIGraphicsPipeline) {
     vkCmdBindPipeline(cmd_list.handle, .GRAPHICS, pipeline.pipeline);
 
-    rhi_bind_static_sampler_set(cmd_list, pipeline);
+    rhi_bind_static_sampler_set(cmd_list, pipeline, .GRAPHICS);
 }
 
 rhi_cmd_bind_pipeline :: (cmd_list: *RHICmdList, pipeline: RHIComputePipeline) {
     vkCmdBindPipeline(cmd_list.handle, .COMPUTE, pipeline.pipeline);
 
-    rhi_bind_static_sampler_set(cmd_list, pipeline);
+    rhi_bind_static_sampler_set(cmd_list, pipeline, .COMPUTE);
 }
 
 rhi_cmd_bind_descriptor_sets :: (cmd_list: *RHICmdList, pipeline: RHIGraphicsPipeline, first: u32, sets: [] RHIDescriptorSet, offsets: [] u32) {
@@ -284,9 +284,9 @@ rhi_cmd_bind_descriptor_sets :: (cmd_list: *RHICmdList, pipeline: RHIComputePipe
     vkCmdBindDescriptorSets(cmd_list.handle, .COMPUTE, pipeline.pipeline_layout, first, xx vk_sets.count, vk_sets.data, xx offsets.count, offsets.data);
 }
 
-rhi_bind_static_sampler_set :: (cmd_list: *RHICmdList, pipeline: RHIPipeline) {
+rhi_bind_static_sampler_set :: (cmd_list: *RHICmdList, pipeline: RHIPipeline, bind_point: VkPipelineBindPoint) {
     if pipeline.static_sampler_descriptor_set != VK_NULL_HANDLE {
-        vkCmdBindDescriptorSets(cmd_list.handle, .GRAPHICS, pipeline.pipeline_layout, xx pipeline.static_sampler_descriptor_set_index, 1, *pipeline.static_sampler_descriptor_set, 0, null);
+        vkCmdBindDescriptorSets(cmd_list.handle, bind_point, pipeline.pipeline_layout, xx pipeline.static_sampler_descriptor_set_index, 1, *pipeline.static_sampler_descriptor_set, 0, null);
     }
 }
 

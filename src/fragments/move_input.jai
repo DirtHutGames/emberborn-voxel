@@ -1,3 +1,4 @@
 Move_Input :: struct {
-    #as using value: Vector2;
+    right: float;
+    forward: float;
 }

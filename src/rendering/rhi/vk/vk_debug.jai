@@ -68,8 +68,7 @@ rhi_debug_set_object_name :: (buffer_view: *RHIBufferView, name: string) {
 
 #if VULKAN_DEBUG {
     validation_callback :: (flags: VkDebugReportFlagsEXT, objType: VkDebugReportObjectTypeEXT, obj: u64, location: u64, code: s32, layerPrefix: *u8, msg: *u8, userData: *void) -> VkBool32 #c_call {
-        new_context: Context;
-        new_context.logger = logger;
+        new_context: #Context;
         push_context new_context {
             log("VULKAN VALIDATION: %\n", to_string(msg));
         }
@@ -79,16 +78,16 @@ rhi_debug_set_object_name :: (buffer_view: *RHIBufferView, name: string) {
     }
 
     debug_callback :: (messageSeverity: VkDebugUtilsMessageSeverityFlagBitsEXT, messageTypes: VkDebugUtilsMessageTypeFlagsEXT, pCallbackData: *VkDebugUtilsMessengerCallbackDataEXT, pUserData: *void) -> VkBool32 #c_call {
-        new_context: Context;
-        new_context.logger = logger;
+        new_context: #Context;
         push_context new_context {
             if messageSeverity == {
                 //case .INFO_BIT_EXT;
                 //    log("Vulkan debug: %", to_string(pCallbackData.pMessage));
                 case .WARNING_BIT_EXT;
-                    log_warning("Vulkan debug: %", to_string(pCallbackData.pMessage));
+                    log("Vulkan debug: %", to_string(pCallbackData.pMessage));
                 case .ERROR_BIT_EXT;
-                    log_error("Vulkan debug: %", to_string(pCallbackData.pMessage));
+                    log("Vulkan debug: %", to_string(pCallbackData.pMessage));
+                    DebugBreak();
             }
         }
 

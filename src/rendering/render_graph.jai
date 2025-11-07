@@ -286,6 +286,7 @@ rdg_next_frame :: (rg: *RenderGraph) -> u64 {
 }
 
 rdg_allocate_pass_data :: (rg: *RenderGraph, $type: Type) -> *type {
+    // #TODO: arena push function instead of New
     ptr := New(type,, rdg_frame_allocator(rg));
     return ptr;
 }
@@ -334,7 +335,7 @@ rdg_add_pass :: (rg: *RenderGraph, name: string, queue_type: RHIQueueType, usage
                 }
             }
         } else {
-            array_add(*rg.subresource_usages[resource_desc.subresource_usage_offset], resource_usage);
+            array_add(*rg.subresource_usages[resource_desc.subresource_usage_offset], resource_usage,, rdg_frame_allocator(rg));
         }
     }
 }
@@ -533,7 +534,7 @@ rdg_create_synchronization :: (rg: *RenderGraph) {
             if res_desc.is_external {
                 ext_info := res_desc.external_state_data;
                 if ext_info {
-                    prev_usage_info.queue = ext_info[subresource_idx].queue;
+                    prev_usage_info.queue = ifx ext_info[subresource_idx].queue then ext_info[subresource_idx].queue else prev_usage_info.queue;
                     prev_usage_info.state_and_stage = ext_info[subresource_idx].state_and_stage;
                 } else {
                     prev_usage_info.queue = prev_usage_info.queue;

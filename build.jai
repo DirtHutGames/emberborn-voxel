@@ -10,6 +10,13 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
 
     log("Compiling for % %", os_target, cpu_target);
 
+    enable_profiler: bool = true;
+
+    plugins_to_create: [..] Plugin_To_Create;
+    if enable_profiler {
+        array_add(*plugins_to_create, .{name = "tracy"});
+    }
+
 
     build_output_directory := "bin/other";
     if os_target == {
@@ -27,6 +34,9 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
 
     w := compiler_create_workspace("Target workspace");
     options := get_build_options(w);
+
+    #if #exists(JAILS_DIAGNOSTICS_BUILD) options.output_type = .NO_OUTPUT;
+
     copy_commonly_propagated_fields(get_build_options(), *options);
     options.cpu_target = cpu_target;
     options.os_target  = os_target;
@@ -36,14 +46,39 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
 
     options.output_path = build_output_directory;
 
+    linker_args: [..]string;
+    for options.additional_linker_arguments {
+        array_add(*linker_args, it);
+    }
+    // vulkan memory allocator depends on this
+    // if tracy is enabled, we should not double link this.
+    if !enable_profiler then array_add(*linker_args, "libcpmt.lib");
+    options.additional_linker_arguments = linker_args;
+
     set_build_options(options, w);
 
-    compiler_begin_intercept(w);
+    intercept_flags: Intercept_Flags;
+
+    init_plugins(plugins_to_create, *plugins, w);
+
+    for plugins if it.before_intercept it.before_intercept(it, *intercept_flags);
+
+    compiler_begin_intercept(w, intercept_flags);
+
+    for plugins if it.add_source it.add_source(it);
+
     add_build_file("src/main.jai", w);
 
     message_loop();
 
     compiler_end_intercept(w);
+
+    for plugins if it.finish   it.finish  (it);
+    for plugins if it.shutdown it.shutdown(it);
+
+    if options.output_type != .NO_OUTPUT {
+        //compile_shaders("assets/shaders");
+    }
 
     copy_module_libraries_to_target(options);
 };
@@ -51,6 +86,9 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
 message_loop :: () {
     while true {
         message := compiler_wait_for_message();
+
+        for plugins if it.message it.message(it, message);
+
         if message.kind == {
             case .TYPECHECKED;
                  typechecked := cast(*Message_Typechecked) message;
@@ -95,19 +133,20 @@ note_struct :: (code_struct: *Code_Struct) {
     }
 }
 
+plugins: [..] *Metaprogram_Plugin;
+
 generated_entities: bool = false;
 entity_type_names: [..] string;
 
 generate_entities :: (w: Workspace) {
     INSERT_STRING :: #string DONE
-    NUM_ENTITY_TYPES :: %1;
-    ENTITY_TYPES: [NUM_ENTITY_TYPES] Type : .[%2];
+    ENTITY_TYPES :: Type.[%1];
     DONE
 
     quick_sort(entity_type_names, compare_strings);
 
     type_names := join(..entity_type_names, ", ");
-    build_string := sprint(INSERT_STRING, entity_type_names.count, type_names);
+    build_string := sprint(INSERT_STRING, type_names);
 
     add_build_string(build_string, w);
 }
@@ -203,3 +242,6 @@ generate_keymap_actions :: (w: Workspace) {
 #import "Sort";
 #import "File";
 #import "File_Utilities";
+#import "Metaprogram_Plugins";
+
+#load "src/rendering/shader_compilation.jai";

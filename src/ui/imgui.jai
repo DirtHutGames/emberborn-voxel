@@ -134,6 +134,10 @@ imgui_new_frame :: (window: *SDL_Window) {
     }
 }
 
+default_font: *ImGui.ImFont;
+medium_font: *ImGui.ImFont;
+large_font: *ImGui.ImFont;
+
 #scope_file
 
 g_MousePressed := bool.[false, false, false];
@@ -158,7 +162,10 @@ ImGui_ImplSdl_SetClipboardText :: (data: *void, text: *u8) #c_call {
 init_style :: () {
     ImGui.StyleColorsDark();
 
-    ImGui.GetIO().Fonts.AddFontFromFileTTF(ImGui.GetIO().Fonts, "assets/Roboto-Regular.ttf", 18);
+    medium_font = ImGui.GetIO().Fonts.AddFontFromFileTTF(ImGui.GetIO().Fonts, "assets/Roboto-Regular.ttf", 22);
+    large_font = ImGui.GetIO().Fonts.AddFontFromFileTTF(ImGui.GetIO().Fonts, "assets/Roboto-Regular.ttf", 28);
+    default_font = ImGui.GetIO().Fonts.AddFontFromFileTTF(ImGui.GetIO().Fonts, "assets/Roboto-Regular.ttf", 18);
+    ImGui.GetIO().FontDefault = default_font;
 
     style := ImGui.GetStyle();
 
