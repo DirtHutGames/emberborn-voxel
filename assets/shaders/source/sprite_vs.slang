@@ -32,11 +32,11 @@ VSOutput main(VSInput input) {
 
     output.tex_coord = input.tex_coord;
     // if the first bit is set, flip x:
-    if (input.flip & 0x1) {
+    if ((input.flip & 0x1) != 0) {
         output.tex_coord.x = 1 - output.tex_coord.x;
     }
     // if the second bit is set, flip y:
-    if (input.flip >> 1) {
+    if ((input.flip >> 1) != 0) {
         output.tex_coord.y = 1 - output.tex_coord.y;
     }
 
