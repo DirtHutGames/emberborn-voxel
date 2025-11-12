@@ -2,7 +2,7 @@ Gpu_Voxel_Scene :: struct {
     volumes: [..] Gpu_Voxel_Volume;
 }
 
-init_voxel_render_pipeline :: (bindless_set_layout: *RHIDescriptorSetLayout) {
+init_voxel_render_pipeline :: (shader: string, bindless_set_layout: *RHIDescriptorSetLayout, offset_layout: *RHIDescriptorSetLayout) -> *RHIPipeline {
     used_bindless_bindings := RHIDescriptorSetLayoutBinding.[
         rhi_bindless_descriptor_set_layout_binding(.TEXTURE, 0, .ALL_STAGES),
         rhi_bindless_descriptor_set_layout_binding(.RW_TEXTURE, 0, .ALL_STAGES),
@@ -25,10 +25,11 @@ init_voxel_render_pipeline :: (bindless_set_layout: *RHIDescriptorSetLayout) {
     ];
 
     pipeline_create_info: RHIComputePipelineCreateInfo;
-    rhi_set_compute_shader(*pipeline_create_info, "voxel_render_cs");
+    rhi_set_compute_shader(*pipeline_create_info, shader);
     rhi_set_pipeline_layout_desc(*pipeline_create_info, layout_decls, size_of(Voxel_Render_Push_Consts), .COMPUTE_BIT, static_samplers, 1);
 
     voxel_render_pipeline = rhi_compute_pipeline_build(pipeline_create_info);
+    return *voxel_render_pipeline;
 }
 
 destroy_voxel_render_pipeline :: () {

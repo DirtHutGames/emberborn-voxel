@@ -24,7 +24,7 @@ SpriteInstanceData :: struct {
 
 #scope_export
 
-init_sprite_pipeline :: (offset_buffer_set_layout: *RHIDescriptorSetLayout, bindless_set_layout: *RHIDescriptorSetLayout) {
+init_sprite_pipeline :: (bindless_set_layout: *RHIDescriptorSetLayout, offset_buffer_set_layout: *RHIDescriptorSetLayout) {
     render_target_formats := RHIFormat.[
         .R16G16B16A16_SFLOAT,
     ];

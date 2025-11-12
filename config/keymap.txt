@@ -23,3 +23,4 @@ S-Esc ExitGame
 
 # Debug:
 F2   ResetTAAHistory
+C-A-F11 RecompileAllShaders

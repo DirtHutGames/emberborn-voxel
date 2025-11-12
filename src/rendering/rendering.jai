@@ -507,12 +507,13 @@ init_rendering_resources :: () {
     }
 
 
-    init_sprite_pipeline(*offset_buffer_descriptor_set_layout, *g_view_registry.descriptor_set_layout);
-    init_post_process_pipelines(*g_view_registry.descriptor_set_layout);
+    register_pipeline("voxel_update_cs", init_voxel_update_pipeline);
+    register_pipeline("voxel_render_cs", init_voxel_render_pipeline);
+    register_pipeline("reproject_cs", init_reproject_pipeline);
+    register_pipeline("tonemap_cs", init_post_process_pipelines);
+
+    init_sprite_pipeline(*g_view_registry.descriptor_set_layout, *offset_buffer_descriptor_set_layout);
     init_imgui_pipeline(*offset_buffer_descriptor_set_layout, *g_view_registry.descriptor_set_layout);
-    init_voxel_update_pipeline(*g_view_registry.descriptor_set_layout);
-    init_voxel_render_pipeline(*g_view_registry.descriptor_set_layout);
-    init_reproject_pipeline(*g_view_registry.descriptor_set_layout, *offset_buffer_descriptor_set_layout);
 }
 
 destroy_rendering_resources :: () {
@@ -565,6 +566,7 @@ destroy_rendering_resources :: () {
 #load "voxel/voxel_update.jai";
 #load "voxel/voxel_rendering.jai";
 #load "taa.jai";
+#load "shader_manager.jai";
 
 #if OS == .WINDOWS {
     #import "Windows";

@@ -1,4 +1,4 @@
-init_reproject_pipeline :: (bindless_set_layout: *RHIDescriptorSetLayout, offset_buffer_set_layout: *RHIDescriptorSetLayout) {
+init_reproject_pipeline :: (file: string, bindless_set_layout: *RHIDescriptorSetLayout, offset_buffer_set_layout: *RHIDescriptorSetLayout) -> *RHIPipeline{
     used_bindless_bindings := RHIDescriptorSetLayoutBinding.[
         rhi_bindless_descriptor_set_layout_binding(.TEXTURE, 0, .ALL_STAGES),
         rhi_bindless_descriptor_set_layout_binding(.RW_TEXTURE, 0, .ALL_STAGES),
@@ -21,10 +21,11 @@ init_reproject_pipeline :: (bindless_set_layout: *RHIDescriptorSetLayout, offset
     ];
 
     pipeline_create_info: RHIComputePipelineCreateInfo;
-    rhi_set_compute_shader(*pipeline_create_info, "reproject_cs");
+    rhi_set_compute_shader(*pipeline_create_info, file);
     rhi_set_pipeline_layout_desc(*pipeline_create_info, layout_decls, 0, .COMPUTE_BIT, static_samplers, 0);
 
     reproject_pipeline = rhi_compute_pipeline_build(pipeline_create_info);
+    return *reproject_pipeline;
 }
 
 destroy_reproject_pipeline :: () { 

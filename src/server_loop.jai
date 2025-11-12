@@ -21,6 +21,7 @@ server_event_loop :: () {
 
         networking_pump_events();
 
+        check_shader_hotreloading();
         rendering_begin_frame();
         ImGui.NewFrame();
 

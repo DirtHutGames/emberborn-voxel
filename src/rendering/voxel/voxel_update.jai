@@ -85,7 +85,7 @@ get_base_address :: (using sector_alloc_info: Sector_Alloc_Info) -> u64 {
     return get_base_page(sector_alloc_info) * Sector_Alloc_Info.PAGE_SIZE;
 }
 
-init_voxel_update_pipeline :: (bindless_set_layout: *RHIDescriptorSetLayout) {
+init_voxel_update_pipeline :: (file: string, bindless_set_layout: *RHIDescriptorSetLayout, offset_layout: *RHIDescriptorSetLayout) -> *RHIPipeline {
     used_bindless_bindings := RHIDescriptorSetLayoutBinding.[
     ];
 
@@ -94,10 +94,11 @@ init_voxel_update_pipeline :: (bindless_set_layout: *RHIDescriptorSetLayout) {
     ];
 
     pipeline_create_info: RHIComputePipelineCreateInfo;
-    rhi_set_compute_shader(*pipeline_create_info, "voxel_update_cs");
+    rhi_set_compute_shader(*pipeline_create_info, file);
     rhi_set_pipeline_layout_desc(*pipeline_create_info, layout_decls, size_of(Voxel_Update_PushConsts), .COMPUTE_BIT, .[], 0);
 
     voxel_update_pipeline = rhi_compute_pipeline_build(pipeline_create_info);
+    return *voxel_update_pipeline;
 }
 
 destroy_voxel_update_pipeline :: () {

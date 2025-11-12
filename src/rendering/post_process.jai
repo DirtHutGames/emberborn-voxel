@@ -13,7 +13,7 @@ tonemap_pipeline: RHIComputePipeline;
 
 #scope_export
 
-init_post_process_pipelines :: (bindless_set_layout: *RHIDescriptorSetLayout) {
+init_post_process_pipelines :: (file: string, bindless_set_layout: *RHIDescriptorSetLayout, offset_layout: *RHIDescriptorSetLayout) -> *RHIPipeline {
     used_bindless_bindings := RHIDescriptorSetLayoutBinding.[
         rhi_bindless_descriptor_set_layout_binding(.TEXTURE, 0, .ALL_STAGES),
         rhi_bindless_descriptor_set_layout_binding(.RW_TEXTURE, 0, .ALL_STAGES),
@@ -24,10 +24,11 @@ init_post_process_pipelines :: (bindless_set_layout: *RHIDescriptorSetLayout) {
     ];
 
     pipeline_create_info: RHIComputePipelineCreateInfo;
-    rhi_set_compute_shader(*pipeline_create_info, "tonemap_cs");
+    rhi_set_compute_shader(*pipeline_create_info, file);
     rhi_set_pipeline_layout_desc(*pipeline_create_info, layout_decls, size_of(TonemapPushConsts), .COMPUTE_BIT, .[], 0);
 
     tonemap_pipeline = rhi_compute_pipeline_build(pipeline_create_info);
+    return *tonemap_pipeline;
 }
 
 destroy_post_process_pipelines :: () {

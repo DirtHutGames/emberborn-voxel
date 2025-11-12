@@ -1,6 +1,7 @@
 #scope_export
 
 RHIPipeline :: struct {
+    type: Type;
     pipeline: VkPipeline;
     pipeline_layout: VkPipelineLayout;
     static_sampler_descriptor_set_index: s32;
@@ -13,10 +14,12 @@ RHIPipeline :: struct {
 
 RHIGraphicsPipeline :: struct {
     using #as p: RHIPipeline;
+    p.type = #this;
 }
 
 RHIComputePipeline :: struct {
     using #as p: RHIPipeline;
+    p.type = #this;
 }
 
 rhi_graphics_pipeline_build :: (create_info: RHIGraphicsPipelineCreateInfo) -> RHIGraphicsPipeline {

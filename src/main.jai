@@ -32,6 +32,7 @@ main :: () {
 
     window_system_init();
     imgui_init();
+    shader_watcher_init();
     rendering_init();
 
     load_all_assets();

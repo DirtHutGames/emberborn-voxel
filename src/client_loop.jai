@@ -29,6 +29,7 @@ client_event_loop :: () {
 
         if g_client.next_time_sync_index < TIME_SYNCS_NEEDED_TO_SETTLE then continue;
 
+        check_shader_hotreloading();
         rendering_begin_frame();
         ImGui.NewFrame();
 
