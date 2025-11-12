@@ -68,12 +68,14 @@ build_stuff :: (world: *World) {
 
         dir := normalize(far_pos.xyz * (1. / far_pos.w));
 
-        //hit := ray_cast(*g_volume.volume, main_camera.position, dir);
+        for each_entity(world, Voxel_Entity) {
+            hit := ray_cast(*it.volume, main_camera.position, dir);
 
-        //if hit.distance > 0 {
-        //    fill_sphere(*g_volume.volume, make_vector3(hit.voxel_pos), cast(float) brush_size, current_material);
-        //    brush_cooldown = brush_delay;
-        //}
+            if hit.distance > 0 {
+                fill_sphere(*it.volume, make_vector3(hit.voxel_pos), cast(float) brush_size, current_material);
+                brush_cooldown = brush_delay;
+            }
+        }
     }
     brush_cooldown -= g_time.delta_time;
 }

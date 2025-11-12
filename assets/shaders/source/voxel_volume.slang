@@ -97,7 +97,7 @@ public struct Voxel_Volume {
 
         Hit_Info hit = ray_cast_local(int3(floor(local_ray_origin)), frac(local_ray_origin), local_ray_dir, coarse);
 
-        if (hit.Miss) return hit;
+        if (hit.missed) return hit;
 
         hit.pos = ray_origin + hit.dist * ray_dir;
         hit.normal = normalize(mul(volume_to_world, float4(hit.normal, 0.)).xyz);
@@ -119,9 +119,9 @@ public struct Voxel_Volume {
         float3 side_dist;
         int i = (coarse ? 80 : 256);
 
-        int num_iters = 0;
+        int num_steps = 0;
         while (--i >= 0) {
-            num_iters++;
+            num_steps++;
             side_dist = t_start + float3(voxel_pos - volume_origin) * inv_dir;
             float tmin = min(min(side_dist.x, side_dist.y), side_dist.z);
             tmin = coarse ? tmin + 0.001 : bit_cast<float>(bit_cast<uint>(tmin) + 5);
@@ -135,7 +135,7 @@ public struct Voxel_Volume {
 
         Hit_Info hit;
         hit.material_id = 0;
-        hit.num_iters = num_iters;
+        hit.num_steps = num_steps;
 
         if (i >= 0) {
             hit.material_id = get_voxel_id(voxel_pos);
@@ -247,9 +247,9 @@ public struct Hit_Info {
     public float3 normal;
     public float2 face_uv;
     public uint material_id;
-    public int num_iters;
+    public int num_steps;
 
-    public property bool Miss {
+    public property bool missed {
         get { return material_id == 0; }
     }
 };

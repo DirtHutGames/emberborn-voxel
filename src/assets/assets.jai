@@ -17,8 +17,6 @@ SpriteSheet :: struct {
     heigth_in_sprites: u32;
 }
 
-g_default_grid: TextureHandle;
-g_point_light_texture: TextureHandle;
 g_blue_noise: TextureHandle;
 g_skybox: TextureHandle;
 
@@ -27,8 +25,6 @@ load_all_assets :: () {
     g_blue_noise = load_texture("assets/textures/blue_noise.png", .R8G8_UINT);
 
     stbi_set_flip_vertically_on_load(1);
-
-    g_point_light_texture = load_texture("assets/point_light.png");
 
     load_spritesheet("assets/player_character1.png",48, 0, 0,23,4);
 

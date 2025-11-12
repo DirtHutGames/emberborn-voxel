@@ -126,7 +126,7 @@ render_scene :: (world: *World) {
     if distance(prev_view_pos, view_pos) > 0.001 {
         g_num_steady_frames = 0;
     } else {
-        //g_num_steady_frames += 1;
+        g_num_steady_frames += 1;
     }
 
     rg := *g_render_graph;
@@ -158,8 +158,6 @@ render_scene :: (world: *World) {
     }
 
     render_voxel_data(rg, *view_data, world);
-
-    dispatch_reproject(rg, *view_data);
 
     // render post process
     tonemap_result_image_view := render_post_process_pass(rg, *view_data);
@@ -509,7 +507,6 @@ init_rendering_resources :: () {
 
     register_pipeline("voxel_update_cs", init_voxel_update_pipeline);
     register_pipeline("voxel_render_cs", init_voxel_render_pipeline);
-    register_pipeline("reproject_cs", init_reproject_pipeline);
     register_pipeline("tonemap_cs", init_post_process_pipelines);
 
     init_sprite_pipeline(*g_view_registry.descriptor_set_layout, *offset_buffer_descriptor_set_layout);
@@ -531,7 +528,6 @@ destroy_rendering_resources :: () {
     rhi_descriptor_pool_destroy(offset_buffer_descriptor_pool);
     rhi_descriptor_set_layout_destroy(offset_buffer_descriptor_set_layout);
 
-    destroy_reproject_pipeline();
     destroy_voxel_render_pipeline();
     destroy_voxel_update_pipeline();
     destroy_imgui_pipeline();
@@ -565,7 +561,6 @@ destroy_rendering_resources :: () {
 #load "gbuffer.jai";
 #load "voxel/voxel_update.jai";
 #load "voxel/voxel_rendering.jai";
-#load "taa.jai";
 #load "shader_manager.jai";
 
 #if OS == .WINDOWS {
