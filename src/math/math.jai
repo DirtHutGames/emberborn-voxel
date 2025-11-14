@@ -110,6 +110,5 @@ operator * :: (q: Quaternion, v: Vector3) -> Vector3 {
 
 TWO_PI :: 2. * PI;
 
-#load "aabb_tree.jai";
 #load "int_vector.jai";
 #load "aabb.jai";

@@ -4,6 +4,7 @@ Player :: struct {
     velocity: Velocity;
     move_input: Move_Input;
     health: Health; @NoSync
+    body: Dynamic_Body;
 
     model: Voxel_Volume; @NoSync @NoSerialize
 }

@@ -117,7 +117,7 @@ create_proxy :: (tree: *BoundingTree($T), aabb: AABB, user_data: T) -> int {
     
     proxy_id := allocate_node(tree);
 
-    r := Vector2.{AABB_EXTENSION, AABB_EXTENSION};
+    r := Vector3.{AABB_EXTENSION, AABB_EXTENSION, AABB_EXTENSION};
     tree.nodes[proxy_id].aabb.min = aabb.min - r;
     tree.nodes[proxy_id].aabb.max = aabb.max + r;
     tree.nodes[proxy_id].user_data = user_data;

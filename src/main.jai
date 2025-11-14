@@ -76,6 +76,7 @@ register_systems :: (world: *World) {
     register(world, update_player_movements,            .FIXED_TICK, .SERVER_ONLY);
     register(world, update_positions_based_on_velocity, .FIXED_TICK, .PREDICTED);
     register(world, reset_player_movements,             .FIXED_TICK);
+    register(world, physics_step,                       .FIXED_TICK, .SERVER_ONLY);
 
     register(world, update_camera_follows,      .TICK, .CLIENT_ONLY);
     register(world, render_debug_ui,            .TICK, .CLIENT_ONLY);
@@ -135,6 +136,7 @@ g_should_exit: bool;
 #load "fragments/sprite.jai";
 #load "fragments/move_input.jai";
 #load "fragments/velocity.jai";
+#load "fragments/physics.jai";
 
 #load "entities/camera.jai";
 #load "entities/player.jai";
@@ -143,6 +145,9 @@ g_should_exit: bool;
 
 #load "voxel/voxel_volume.jai";
 #load "voxel/voxel_edit.jai";
+
+#load "physics/aabb_tree.jai";
+#load "physics/collision.jai";
 
 #load "levels/world_gen.jai";
 

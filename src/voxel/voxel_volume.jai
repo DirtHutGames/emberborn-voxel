@@ -180,6 +180,18 @@ mark_all_dirty :: (using volume: *Voxel_Volume) {
     }
 }
 
+get_local_bounds :: (using volume: *Voxel_Volume) -> AABB {
+    result: AABB;
+    for * sectors {
+        sector := it;
+        sector_index := it_index;
+
+        sector_pos := SECTOR_SIZE * World_Sector_Indexer.get_pos(sector_index);
+        result += make_aabb(make_vector3(sector_pos), make_vector3(.{1, 1, 1} * SECTOR_SIZE));
+    }
+    return result;
+}
+
 get_step_level :: (using volume: *Voxel_Volume, pos: Vector3i) -> s32 {
     k: s32 = Mask_Indexer.ShiftH + Brick_Indexer.ShiftH;
 
