@@ -37,6 +37,20 @@ intersects :: (a: AABB, b: AABB) -> bool {
     return true;
 } @NoProfile
 
+intersect :: (a: AABB, b: AABB) -> AABB {
+    r: AABB;
+
+    r.min.x = max(a.min.x, b.min.x);
+    r.min.y = max(a.min.y, b.min.y);
+    r.min.z = max(a.min.z, b.min.z);
+
+    r.max.x = min(a.max.x, b.max.x);
+    r.max.y = min(a.max.y, b.max.y);
+    r.max.z = min(a.max.z, b.max.z);
+
+    return r;
+} @NoProfile
+
 operator+ :: inline (a: AABB, b: AABB) -> AABB {
     return .{min(a.min, b.min), max(a.max, b.max)};
 } @NoProfile
