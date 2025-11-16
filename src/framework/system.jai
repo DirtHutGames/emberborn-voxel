@@ -23,7 +23,7 @@ System :: struct {
 }
 
 System_Schedule :: struct {
-    all: [..] System;
+    all: Xar(System);
 }
 
 Systems :: struct {
@@ -33,11 +33,11 @@ Systems :: struct {
 
 register :: (world: *World, proc: System_Proc, phase: System_Phase, flags: System_Flags = .NONE) {
     assert(proc != null);
-    if !world.systems.arena then world.systems.arena = make_arena();
+    if !world.systems.arena then world.systems.arena = make_arena("Systems");
 
-    push_arena(world.systems.arena);
+    world.systems.phases[phase].all.allocator = arena_allocator(world.systems.arena);
 
-    array_add(*world.systems.phases[phase].all, System.{
+    xar_add(*world.systems.phases[phase].all, System.{
         proc = proc,
         flags = flags,
     });

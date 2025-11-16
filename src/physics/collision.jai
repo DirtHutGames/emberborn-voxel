@@ -1,7 +1,7 @@
 Physics_Scene :: struct {
     tree: BoundingTree(Physics_Proxy);
 
-    overlap_events: [..] Overlap_Event;
+    overlap_events: Xar(Overlap_Event);
     arena: *Arena;
 }
 
@@ -36,10 +36,10 @@ update_physics_scene :: (using world: *World) {
     }
 }
 
-collect_broadphase_pairs :: (using world: *World) -> [] Broadphase_Pair {
+collect_broadphase_pairs :: (using world: *World) -> Xar(Broadphase_Pair) {
     ZoneScoped();
 
-    overlaps: [..] Broadphase_Pair;
+    overlaps: Xar(Broadphase_Pair);
     overlaps.allocator = arena_allocator(scratch_arena);
 
     for each_entity_with(world, Position, Dynamic_Body) {
@@ -52,17 +52,18 @@ collect_broadphase_pairs :: (using world: *World) -> [] Broadphase_Pair {
         for overlap : query(*physics_scene.tree, coarse_bounds) {
             if overlap.entity == it._entity then continue;
 
-            array_add(*overlaps, .{.{it._entity, it._Dynamic_Body.collider}, overlap});
+            xar_add(*overlaps, .{.{it._entity, it._Dynamic_Body.collider}, overlap});
         }
     }
 
     return overlaps;
 }
 
-solve :: (using physics_scene: *Physics_Scene, overlaps: [] Broadphase_Pair) {
+solve :: (using physics_scene: *Physics_Scene, overlaps: Xar(Broadphase_Pair)) {
     ZoneScoped();
 
-    reset_array_arena(*overlap_events, frame_arena());
+    xar_reset(*overlap_events);
+    overlap_events.allocator = frame_allocator();
 
     for overlaps {
         NUM_SOLVER_ITERS :: 4;
@@ -70,7 +71,7 @@ solve :: (using physics_scene: *Physics_Scene, overlaps: [] Broadphase_Pair) {
             box_in_voxel_space := translate(it.a.collider.box, it.a.entity.position - it.b.entity.position);
             depth, penetration := voxel_vs_box(it.b.collider.voxel, box_in_voxel_space);
             if depth > 0.0001 {
-                if iter == 0 then array_add(*overlap_events, .{it.a.entity, it.b.entity});
+                if iter == 0 then xar_add(*overlap_events, .{it.a.entity, it.b.entity});
                 it.a.entity.position.value += penetration;
             }
         }

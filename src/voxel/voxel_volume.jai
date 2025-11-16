@@ -55,7 +55,7 @@ get_occupancy_mask :: (using brick: Brick, dest: [] u64) {
 
 // 4x4x4 region of bricks
 Sector :: struct {
-    storage: [..] Brick;
+    storage: Xar(Brick);
     brick_slots: [64] u8;
 }
 
@@ -158,7 +158,7 @@ get_brick :: (using sector: *Sector, index: u32, create: bool = false) -> *Brick
     if create {
         slot = cast(u8) (storage.count + 1);
         brick_slots[index] = slot;
-        return array_add(*storage);
+        return xar_add(*storage);
     }
     return null;
 }

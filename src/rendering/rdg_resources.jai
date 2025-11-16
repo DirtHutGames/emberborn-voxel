@@ -25,14 +25,14 @@ rdg_import_image :: (rg: *RenderGraph, image: *RHIImage, name: string, resource_
 
     assert(res_desc.width != 0 && res_desc.height != 0 && res_desc.layers != 0 && res_desc.levels != 0);
 
-    array_add(*rg.resource_descs, res_desc);
+    xar_add(*rg.resource_descs, res_desc);
 
     for 0..res_desc.subresource_count-1 {
-        unused := array_add(*rg.subresource_usages);
+        unused := xar_add(*rg.subresource_usages);
     }
 
     frame_resources := *rg.per_frame_resources[rg.frame_number % RDG_NUM_FRAMES];
-    array_resize(*frame_resources.resources, rg.resource_descs.count);
+    xar_resize(*frame_resources.resources, rg.resource_descs.count);
     frame_resources.resources[frame_resources.resources.count - 1].image = image;
     frame_resources.resources[frame_resources.resources.count - 1].is_external = true;
 
@@ -62,9 +62,9 @@ rdg_create_image :: (rg: *RenderGraph, desc: RDGImageDescription) -> RDGResource
 
     assert(resource_desc.width != 0 && resource_desc.height != 0 && resource_desc.layers != 0 && resource_desc.levels != 0);
 
-    array_add(*rg.resource_descs, resource_desc);
+    xar_add(*rg.resource_descs, resource_desc);
     for 0..resource_desc.subresource_count-1 {
-        unused := array_add(*rg.subresource_usages);
+        unused := xar_add(*rg.subresource_usages);
     }
 
     return cast(RDGResourceHandle) rg.resource_descs.count;
@@ -93,7 +93,7 @@ rdg_create_image_view :: (rg: *RenderGraph, image_handle: RDGResourceHandle, nam
         is_image = true,
     };
 
-    array_add(*rg.view_descs, view_desc);
+    xar_add(*rg.view_descs, view_desc);
 
     if view_desc.format != resource_desc.format {
         resource_desc.image_flags |= .MUTABLE_FORMAT_BIT;
@@ -122,8 +122,8 @@ rdg_create_buffer :: (rg: *RenderGraph, desc: RDGBufferDescription) -> RDGResour
 
     assert(resource_desc.size != 0);
 
-    array_add(*rg.resource_descs, resource_desc);
-    array_add(*rg.subresource_usages);
+    xar_add(*rg.resource_descs, resource_desc);
+    xar_add(*rg.subresource_usages);
 
     return cast(RDGResourceHandle) rg.resource_descs.count;
 }
@@ -140,7 +140,7 @@ rdg_create_buffer_view :: (rg: *RenderGraph, view_desc: RDGBufferViewDescription
         structure_byte_stride = view_desc.byte_stride,
     };
 
-    array_add(*rg.view_descs, desc);
+    xar_add(*rg.view_descs, desc);
     return cast(RDGResourceViewHandle) rg.view_descs.count;
 }
 
@@ -157,7 +157,7 @@ rdg_create_buffer_view :: (rg: *RenderGraph, handle: RDGResourceHandle, name: st
         structure_byte_stride = 0,
     };
 
-    array_add(*rg.view_descs, desc);
+    xar_add(*rg.view_descs, desc);
     return cast(RDGResourceViewHandle) rg.view_descs.count;
 }
 

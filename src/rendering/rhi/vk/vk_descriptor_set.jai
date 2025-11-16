@@ -191,7 +191,7 @@ rhi_descriptor_set_allocate :: (pool: *RHIDescriptorPool, count: u32, out_descri
     }
 }
 
-rhi_descriptor_set_update :: (set: RHIDescriptorSet, updates: [] RHIDescriptorSetUpdate) {
+rhi_descriptor_set_update :: (set: RHIDescriptorSet, updates: Xar(RHIDescriptorSetUpdate)) {
     push_allocator(temp);
 
     batch_size :: 16;

@@ -21,7 +21,7 @@ RDGViewRegistry :: struct {
     descriptor_set_layout: RHIDescriptorSetLayout;
     descriptor_sets: [RDG_NUM_FRAMES] RHIDescriptorSet;
 
-    pending_updates: [RDG_NUM_FRAMES][..] RHIDescriptorSetUpdate;
+    pending_updates: [RDG_NUM_FRAMES] Xar(RHIDescriptorSetUpdate);
     frame_index: u32;
 }
 
@@ -65,7 +65,7 @@ rdg_flush_resource_view_updates :: (view_registry: *RDGViewRegistry) {
     frame_index := view_registry.frame_index % RDG_NUM_FRAMES;
 
     rhi_descriptor_set_update(view_registry.descriptor_sets[frame_index], view_registry.pending_updates[frame_index]);
-    array_reset_keeping_memory(*view_registry.pending_updates[frame_index]);
+    xar_reset(*view_registry.pending_updates[frame_index]);
 }
 
 rdg_swap_sets :: (view_registry: *RDGViewRegistry) {
@@ -212,7 +212,7 @@ rdg_add_view_handle_update :: (view_registry: *RDGViewRegistry, update: RHIDescr
             }
         }
         if !replaced_existing {
-            array_add(*view_registry.pending_updates[frame], update);
+            xar_add(*view_registry.pending_updates[frame], update);
         }
     }
 }

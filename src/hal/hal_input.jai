@@ -83,7 +83,7 @@ Input_Event :: struct {
 mouse_delta_x: float;
 mouse_delta_y: float;
 
-events_this_frame:   [..] Input_Event;
+events_this_frame:   Xar(Input_Event);
 hal_input_button_states: [NUM_BUTTON_STATES] Key_Current_State;
 
 NUM_BUTTON_STATES :: #run enum_highest_value(Key_Code) + 1;
@@ -91,7 +91,7 @@ NUM_BUTTON_STATES :: #run enum_highest_value(Key_Code) + 1;
 hal_input_update :: () {
     // clear any input events that were created this frame and reset delta states
 
-    array_forget(*events_this_frame);
+    xar_reset(*events_this_frame);
     events_this_frame.allocator = arena_allocator(frame_arena());
 
     // Remove all the .START flags that were added this frame
@@ -176,7 +176,7 @@ handle_window_input_event :: (sdl_event: *SDL_Event) {
         case;
             return;
     }
-    array_add(*events_this_frame, event);
+    xar_add(*events_this_frame, event);
 }
 
 release_all_keys :: () {

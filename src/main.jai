@@ -109,6 +109,8 @@ g_should_exit: bool;
 
 #load "allocators/arena.jai";
 #load "allocators/allocators.jai";
+#load "containers/xar.jai";
+#load "containers/handle_manager.jai";
 #load "logging.jai";
 #load "time.jai";
 #load "args.jai";

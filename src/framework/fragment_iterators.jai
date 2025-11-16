@@ -7,8 +7,8 @@ for_expansion :: (iter: Fragment_Iter, body: Code, flags: For_Flags) #expand {
     `it: Entity_View(iter.types) = ---;
 
     // this is really dumb, but unfortunately this is currently the simplest way to ensure the debugger is usable
-    views: [..] Entity_View(iter.types);
-    array_arena(*views, frame_arena());
+    views: Xar(Entity_View(iter.types));
+    views.allocator = frame_allocator();
 
     #insert -> string {
         sb: String_Builder;
@@ -16,7 +16,7 @@ for_expansion :: (iter: Fragment_Iter, body: Code, flags: For_Flags) #expand {
             has_all, names := entity_type_has_all(it, iter.types);
             if has_all {
                 sbprint(*sb, "for entity, _index : iter.entities.by_type._% {\n", it);
-                sbprint(*sb, "view := array_add(*views);\n");
+                sbprint(*sb, "view := xar_add(*views);\n");
                 sbprint(*sb, "view._entity = entity;\n");
                 for 0..iter.types.count-1 {
                     sbprint(*sb, "view._% = *entity.%;\n", iter.types[it], names[it]);

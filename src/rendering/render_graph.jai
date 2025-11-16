@@ -164,8 +164,8 @@ RDGFrameCmdPools :: struct {
 }
 
 RDGPerFrameGPUResources :: struct {
-    resources: [..] RDGResource;
-    views: [..] RDGResourceView;
+    resources: Xar(RDGResource);
+    views: Xar(RDGResourceView);
     frame_cmd_pools: RDGFrameCmdPools;
     final_wait_values: [3] u64;
 }
@@ -179,13 +179,13 @@ RenderGraph :: struct {
     semaphores: [RHI_QUEUE_COUNT] RHISemaphore;
     semaphore_values: [RHI_QUEUE_COUNT] u64;
 
-    resource_descs: [..] RDGResourceDescription;
-    view_descs: [..] RDGResourceViewDescription;
+    resource_descs: Xar(RDGResourceDescription);
+    view_descs: Xar(RDGResourceViewDescription);
     culled_resources: Bit_Array;
-    subresource_usages: [..][..] RDGSubresourceUsage; // usages[subresource_index][usage_index];
+    subresource_usages: Xar(Xar(RDGSubresourceUsage)); // usages[subresource_index][usage_index];
 
-    passes: [..] RDGPassData;
-    batches: [..] RDGBatch;
+    passes: Xar(RDGPassData);
+    batches: Xar(RDGBatch);
     external_release_barriers: [RHI_QUEUE_COUNT][..] RHIBarrier;
 
     per_frame_resources: [RDG_NUM_FRAMES] RDGPerFrameGPUResources;
@@ -257,7 +257,7 @@ rdg_next_frame :: (rg: *RenderGraph) -> u64 {
                 rhi_buffer_destroy(res.buffer);
             }
         }
-        array_forget(*frame_resources.resources);
+        xar_reset(*frame_resources.resources);
 
         for *view : frame_resources.views {
             if view.image_view {
@@ -266,20 +266,20 @@ rdg_next_frame :: (rg: *RenderGraph) -> u64 {
                 rhi_buffer_view_destroy(view.buffer_view);
             }
         }
-        array_forget(*frame_resources.views);
+        xar_reset(*frame_resources.views);
 
         rdg_frame_cmd_pool_reset(*frame_resources.frame_cmd_pools);
     }
 
     // clear data in the arrays and set them to use the current frame's arema:
-    reset_array_arena(*rg.resource_descs, rdg_frame_arena(rg));
-    reset_array_arena(*rg.view_descs, rdg_frame_arena(rg));
-    reset_array_arena(*rg.subresource_usages, rdg_frame_arena(rg));
-    reset_array_arena(*rg.passes, rdg_frame_arena(rg));
-    reset_array_arena(*rg.batches, rdg_frame_arena(rg));
+    reset_arena(*rg.resource_descs, rdg_frame_arena(rg));
+    reset_arena(*rg.view_descs, rdg_frame_arena(rg));
+    reset_arena(*rg.subresource_usages, rdg_frame_arena(rg));
+    reset_arena(*rg.passes, rdg_frame_arena(rg));
+    reset_arena(*rg.batches, rdg_frame_arena(rg));
 
     for rg.external_release_barriers {
-        reset_array_arena(*rg.external_release_barriers[it_index], rdg_frame_arena(rg));
+        reset_arena(*rg.external_release_barriers[it_index], rdg_frame_arena(rg));
     }
 
     return rg.frame_number;
@@ -301,7 +301,7 @@ rdg_add_pass :: (rg: *RenderGraph, name: string, queue_type: RHIQueueType, usage
     array_arena(*pass_data.after_barriers, rdg_frame_arena(rg));
 
     pass_index := cast (u16) rg.passes.count;
-    array_add(*rg.passes, pass_data);
+    xar_add(*rg.passes, pass_data);
 
     for usage : usage_descs {
         assert(usage.view_handle != 0);
@@ -331,11 +331,11 @@ rdg_add_pass :: (rg: *RenderGraph, name: string, queue_type: RHIQueueType, usage
             for layer : 0..layer_count-1 {
                 for level : 0..level_count-1 {
                     index := (layer + base_layer) * resource_desc.levels + (level + base_level) + resource_desc.subresource_usage_offset;
-                    array_add(*rg.subresource_usages[index], resource_usage,, rdg_frame_allocator(rg));
+                    xar_add(*rg.subresource_usages[index], resource_usage,, rdg_frame_allocator(rg));
                 }
             }
         } else {
-            array_add(*rg.subresource_usages[resource_desc.subresource_usage_offset], resource_usage,, rdg_frame_allocator(rg));
+            xar_add(*rg.subresource_usages[resource_desc.subresource_usage_offset], resource_usage,, rdg_frame_allocator(rg));
         }
     }
 }
@@ -354,8 +354,8 @@ rdg_create_resources :: (using rg: *RenderGraph) {
     frame_resources := *per_frame_resources[frame_index];
     frame_arena := rdg_frame_arena(rg);
 
-    array_resize(*frame_resources.resources, resource_descs.count);
-    array_resize(*frame_resources.views, resource_descs.count);
+    xar_resize(*frame_resources.resources, resource_descs.count);
+    xar_resize(*frame_resources.views, resource_descs.count);
 
     init_bit_array(*culled_resources, resource_descs.count,, arena_allocator(frame_arena));
 
@@ -510,9 +510,9 @@ rdg_create_synchronization :: (rg: *RenderGraph) {
 
     frame_resources := *rg.per_frame_resources[rg.frame_number % RDG_NUM_FRAMES];
 
-    semaphore_deps: [..] SemaphoreDependencyInfo;
-    array_arena(*semaphore_deps, rdg_frame_arena(rg));
-    array_resize(*semaphore_deps, rg.passes.count);
+    semaphore_deps: Xar(SemaphoreDependencyInfo);
+    semaphore_deps.allocator = rdg_frame_allocator(rg);
+    xar_resize(*semaphore_deps, rg.passes.count);
 
     for res_idx : 0..rg.resource_descs.count-1 {
         if rg.culled_resources[res_idx] {
@@ -679,7 +679,7 @@ rdg_create_synchronization :: (rg: *RenderGraph) {
         if start_new_batch {
             start_new_batch = false;
 
-            batch := array_add(*rg.batches);
+            batch := xar_add(*rg.batches);
             batch.queue = curr_queue;
             batch.pass_index_offset = cast(u16)pass_handle;
 

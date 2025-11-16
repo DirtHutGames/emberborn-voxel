@@ -47,7 +47,12 @@ arena_allocator :: inline (arena: *Arena) -> Allocator {
 }
 
 assert_allocator_proc :: (mode: Allocator_Mode, requested_size: s64, old_size: s64, old_memory: *void, allocator_data: *void) -> *void {
-    assert(false, "Default allocation detected! Ensure that an allocator is explicitly passed to any function which might allocator memory.");
+    if mode == .ALLOCATE {
+        assert(false, "Default allocation detected! Ensure that an allocator is explicitly passed to any function which might allocator memory.");
+    }
+    if old_memory != null && mode == .FREE {
+        assert(false, "Default allocation detected! Ensure that an allocator is explicitly passed to any function which might allocator memory.");
+    }
     return null;
 }
 
@@ -65,15 +70,20 @@ reset_frame_arena :: inline () {
 
 // Utility functions:
 
-reset_array_arena :: inline (arr: *[..] $T, arena: *Arena) {
-    inline array_forget(arr);
-    arr.allocator = arena_allocator(arena);
-}
-
 array_arena :: inline (arr: *[..] $T, arena: *Arena) {
     arr.allocator = arena_allocator(arena);
 }
 
+reset_arena :: inline (arr: *[..] $T, arena: *Arena) {
+    inline array_forget(arr);
+    arr.allocator = arena_allocator(arena);
+}
+
+
+reset_arena :: inline (using array: *Xar, arena: *Arena) {
+    xar_reset(array);
+    array.allocator = arena_allocator(arena);
+}
 
 #scope_file
 

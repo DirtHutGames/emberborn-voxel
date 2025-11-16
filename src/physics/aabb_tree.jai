@@ -32,7 +32,7 @@ Node :: struct (T: Type) {
 }
 
 Stack :: struct (T: Type) {
-    data: [..] T;
+    data: Xar(T);
 }
 
 for_expansion :: (tree: BoundingTree($T), body: Code, flags: For_Flags) #expand {
@@ -98,7 +98,7 @@ tree_reset :: (tree: *BoundingTree($T)) {
 }
 
 push :: (stack: *Stack($T), value: T) {
-    array_add(*stack.data, value);
+    xar_add(*stack.data, value);
 }
 
 pop :: (stack: *Stack($T)) -> T {

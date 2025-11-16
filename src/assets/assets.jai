@@ -82,8 +82,6 @@ load_cubemap :: (filename: string) -> TextureHandle {
 sprite_sheets: Table(string, SpriteSheet);
 textures: Table(string, TextureHandle);
 
-#load "handle_manager.jai";
-
 #import "Hash_Table";
 #import "stb_image";
 

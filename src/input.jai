@@ -27,7 +27,7 @@ Queued_Action :: struct {
 global_key_map: Keymap;
 // Queue up input actions that are processed on non-fixed ticks.
 // the engine will process all those events on the next fixed-tick.
-queued_actions: Table(*World, [..] Queued_Action);
+queued_actions: Table(*World, Xar(Queued_Action));
 
 load_key_mappings_from_file :: (filename: string) -> bool{
 
@@ -77,8 +77,7 @@ load_key_mappings_from_file :: (filename: string) -> bool{
 queue_keymap_actions :: (world: *World) {
     world_queued_actions := table_find_pointer(*queued_actions, world);
     if !world_queued_actions {
-        _temp : [..] Queued_Action;
-        world_queued_actions = table_add(*queued_actions, world, _temp,, arena_allocator(world.arena));
+        world_queued_actions = table_add(*queued_actions, world, .{},, arena_allocator(world.arena));
     }
 
     for global_key_map.mappings {
@@ -90,7 +89,7 @@ queue_keymap_actions :: (world: *World) {
                 continue;
             }
 
-            array_add(world_queued_actions, .{ input_state, it.action_info.proc },, arena_allocator(world.arena));
+            xar_add(world_queued_actions, .{ input_state, it.action_info.proc },, arena_allocator(world.arena));
         }
     }
 }
@@ -103,7 +102,7 @@ process_keymap_actions :: (world: *World) {
         it.proc(world, it.key_state);
     }
 
-    array_reset_keeping_memory(world_queued_actions);
+    xar_reset_keeping_memory(world_queued_actions);
 }
 
 #scope_file

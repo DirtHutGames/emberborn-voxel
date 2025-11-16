@@ -3,8 +3,8 @@
 NULL_HANDLE :: 0;
 
 HandleManager :: struct {
-    free_handles: [..] u32;
-    transient_handles: [..] u32;
+    free_handles: Xar(u32);
+    transient_handles: Xar(u32);
     next_free_handle: u32 = 1; // start at 1, 0 indicates null
     max_handle: u32 = U32_MAX;
     arena: *Arena;
@@ -18,7 +18,7 @@ is_valid_handle :: (using manager: *HandleManager, handle: u32) -> bool {
             return false;
         }
 
-        if array_find(free_handles, handle) {
+        if xar_find(free_handles, handle) {
             return false;
         }
     }
@@ -40,7 +40,7 @@ alloc_handle :: (using manager: *HandleManager, transient: bool = false) -> u32 
     }
 
     if transient && result > 0 {
-        array_add(*transient_handles, result);
+        xar_add(*transient_handles, result);
     }
 
     return result;
@@ -48,13 +48,13 @@ alloc_handle :: (using manager: *HandleManager, transient: bool = false) -> u32 
 
 free_handle :: (using manager: *HandleManager, handle: u32) {
     if handle != 0 {
-        array_add(*free_handles, handle);
+        xar_add(*free_handles, handle);
     }
 }
 
 free_transient_handles :: (using manager: *HandleManager) {
     if transient_handles.count > 0 {
-        array_append(*free_handles, transient_handles);
-        array_reset_keeping_memory(*transient_handles);
+        xar_append(*free_handles, transient_handles);
+        xar_reset_keeping_memory(*transient_handles);
     }
 }

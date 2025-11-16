@@ -30,7 +30,7 @@ as_base_entity :: (entities_per_bucket: s64 = 16) -> string #compile_time {
 }
 
 Entity_Manager :: struct {
-    all:            [..] Dynamic_Entity_Handle;
+    all:            Xar(Dynamic_Entity_Handle);
     //new_this_tick:  [..] Dynamic_Entity_Handle;
     by_type:        Entity_Storage;
     next_id:        Entity_ID;
@@ -82,9 +82,8 @@ spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type, id: 
         id;
     }
 
-    // #todo: move to init function?
     if !arena {
-        arena = make_arena();
+        arena = make_arena("Entity_Manager");
     }
 
     ptr, locator := alloc_entity(*by_type, entity_type, ifx id == 0 then next_id else id,, arena_allocator(arena));
@@ -93,8 +92,7 @@ spawn_entity :: (using entity_manager: *Entity_Manager, $entity_type: Type, id: 
     handle.manager = entity_manager;
     handle.locator = locator;
 
-    array_add(*all, make_dynamic(handle),, arena_allocator(arena));
-
+    xar_add(*all, make_dynamic(handle),, arena_allocator(arena));
 
     return handle;
 }

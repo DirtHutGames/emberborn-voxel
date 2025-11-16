@@ -379,7 +379,12 @@ init_rendering_resources :: () {
                 structure_byte_stride = 0,
             };
 
-            rhi_descriptor_set_update(offset_buffer_descriptor_sets[it], .[update]);
+            updates: Xar(RHIDescriptorSetUpdate);
+            updates.allocator = arena_allocator(scratch_arena);
+            xar_add(*updates, update);
+
+
+            rhi_descriptor_set_update(offset_buffer_descriptor_sets[it], updates);
         }
     }
 

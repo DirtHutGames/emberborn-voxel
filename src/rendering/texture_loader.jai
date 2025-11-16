@@ -1,8 +1,8 @@
 #scope_export
 
 TextureLoader :: struct {
-    upload_queue: [..] TextureUpload;
-    staging_buffers_to_delete: [RDG_NUM_FRAMES][..] *RHIBuffer;
+    upload_queue: Xar(TextureUpload);
+    staging_buffers_to_delete: [RDG_NUM_FRAMES] Xar(*RHIBuffer);
     staging_buffers_index: u32 = 0;
 }
 
@@ -100,7 +100,7 @@ texture_load :: (filename: string, format: RHIFormat) -> TextureHandle {
     };
 
     
-    array_add(*g_texture_loader.upload_queue, upload,, global_allocator);
+    xar_add(*g_texture_loader.upload_queue, upload,, global_allocator);
     return texture_manager_add(image, image_view);
 }
 
@@ -181,7 +181,7 @@ cubemap_texture_load :: (filename: string) -> TextureHandle {
     };
 
     
-    array_add(*g_texture_loader.upload_queue, upload,, global_allocator);
+    xar_add(*g_texture_loader.upload_queue, upload,, global_allocator);
     return texture_manager_add(image, image_view);
 }
 
@@ -193,7 +193,7 @@ texture_loader_flush_uploads :: (cmd_list: *RHICmdList) {
     for buffer_to_delete : (<<staging_buffers_to_delete) {
         rhi_buffer_destroy(buffer_to_delete);
     }
-    array_reset_keeping_memory(staging_buffers_to_delete);
+    xar_reset(staging_buffers_to_delete);
 
 
     if g_texture_loader.upload_queue.count == 0 {
@@ -225,7 +225,7 @@ texture_loader_flush_uploads :: (cmd_list: *RHICmdList) {
         for upload : g_texture_loader.upload_queue {
             rhi_cmd_copy_buffer_to_image(cmd_list, upload.staging_buffer, upload.texture, .[upload.copy_region]);
 
-            array_add(staging_buffers_to_delete, upload.staging_buffer,, global_allocator);
+            xar_add(staging_buffers_to_delete, upload.staging_buffer,, global_allocator);
         }
     }
 
@@ -247,7 +247,7 @@ texture_loader_flush_uploads :: (cmd_list: *RHICmdList) {
     }
 
 
-    array_reset_keeping_memory(*g_texture_loader.upload_queue);
+    xar_reset(*g_texture_loader.upload_queue);
 }
 
 texture_loader_destroy :: () {
@@ -256,7 +256,7 @@ texture_loader_destroy :: () {
     }
 
     for 0..RDG_NUM_FRAMES-1 {
-        staging_buffers_to_delete: [] *RHIBuffer = g_texture_loader.staging_buffers_to_delete[it];
+        staging_buffers_to_delete: Xar(*RHIBuffer) = g_texture_loader.staging_buffers_to_delete[it];
         for buffer : staging_buffers_to_delete {
             rhi_buffer_destroy(buffer);
         }
