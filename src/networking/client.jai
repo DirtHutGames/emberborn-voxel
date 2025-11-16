@@ -108,7 +108,7 @@ net_client_handle_packet :: (packet: *ByteBuffer) {
             }
 
             current_snapshot := table_add(*g_client.server_snapshots, state.tick, .{},, global_allocator);
-            current_snapshot.* = from_packet(*state);
+            current_snapshot.* = from_packet(state);
             g_client.last_known_server_time = current_snapshot.timestamp;
             g_client.last_received_server_time_at = seconds_since_init();
         case .TIME_SYNC;
@@ -154,7 +154,7 @@ net_init_client :: () {
     address := enet.get_host_ip_address(SERVER_ADDR);
     address.port = SERVER_PORT;
 
-    server := enet.host_connect(client, *address, 1, 5);
+    server := enet.host_connect(client, address, 1, 5);
 
     g_client.client = client;
     g_client.server = server;

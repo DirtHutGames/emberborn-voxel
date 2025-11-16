@@ -214,7 +214,7 @@ write_value :: (using out_buffer: *ByteBuffer, data: *u8, size: s64) {
         }
     }
     else {
-        for #v2 < 0..size-1 {
+        for < 0..size-1 {
             array_add(*buff, data[it]);
         }
     }

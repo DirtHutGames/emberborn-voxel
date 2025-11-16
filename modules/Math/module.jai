@@ -1068,7 +1068,7 @@ make_an_orthonormal_basis :: (x_axis: Vector3, approximate_axis: Vector3) -> (y_
 
 #scope_module
 Basic :: #import "Basic";  // For assert, Swap.
-Swap  :: Basic.Swap;
+swap  :: Basic.swap;
 Min   :: Basic.min;
 Max   :: Basic.max;
 

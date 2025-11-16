@@ -206,10 +206,10 @@ render_sprite_pass :: (world: *World, rg: *RenderGraph, view_data: *RenderViewDa
             pass_const_addr := rhi_upload_struct(pass_data.view_data.constant_buffer_allocator, .OFFSET_CONSTANT_BUFFER, pass_consts);
 
 
-            rhi_cmd_bind_pipeline(cmd_list, *sprite_pipeline);
+            rhi_cmd_bind_pipeline(cmd_list, sprite_pipeline);
 
             descriptor_sets := RHIDescriptorSet.[ pass_data.view_data.offset_buffer_set, pass_data.view_data.bindless_set];
-            rhi_cmd_bind_descriptor_sets(cmd_list, *sprite_pipeline, 0, descriptor_sets, .[ xx pass_const_addr ]);
+            rhi_cmd_bind_descriptor_sets(cmd_list, sprite_pipeline, 0, descriptor_sets, .[ xx pass_const_addr ]);
             
             rhi_cmd_bind_vertex_buffers(cmd_list, 0, .[quad_vertex_buffer, view_data.vertex_buffer_allocator.buffer], .[0, xx instance_buffer_offset]);
             rhi_cmd_bind_index_buffer(cmd_list, quad_index_buffer, 0, .UINT32);
@@ -219,7 +219,7 @@ render_sprite_pass :: (world: *World, rg: *RenderGraph, view_data: *RenderViewDa
                     spritesheet_index = cast(u32) get_texture_view_handle(bucket.sprite_sheet.texture),
                     extent = bucket.sprite_sheet.extent,
                 };
-                rhi_cmd_push_constants(cmd_list, *sprite_pipeline, .PIXEL_BIT, 0, size_of(SpritePushConst), *push_const);
+                rhi_cmd_push_constants(cmd_list, sprite_pipeline, .PIXEL_BIT, 0, size_of(SpritePushConst), *push_const);
                 rhi_cmd_draw_indexed(cmd_list, 6, xx bucket.count, 0, 0, xx bucket.start);
             }
         }

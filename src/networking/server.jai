@@ -27,7 +27,7 @@ net_server_handle_packet :: (client: *enet.Peer, raw_packet: *enet.Packet) {
 
     if packet_type == {
         case .PLAYER_INPUT;
-            player_input := decode_packet(*packet, Player_Input_Packet);
+            player_input := decode_packet(packet, Player_Input_Packet);
             player_id := client.connect_id;
             for player : each_entity(*g_world, Player) {
                 if player.replication.controlled_by == player_id {
@@ -35,7 +35,7 @@ net_server_handle_packet :: (client: *enet.Peer, raw_packet: *enet.Packet) {
                 }
             }
         case .TIME_SYNC;
-            player_time := decode_packet(*packet, Time_Sync_Packet);
+            player_time := decode_packet(packet, Time_Sync_Packet);
             time_sync_respond(client, *player_time);
         case .INVALID;
             unreachable();

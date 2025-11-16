@@ -465,21 +465,21 @@ transpose :: (m: Matrix3) -> Matrix3 {
 
 // Transpose a 4x4 matrix in place.
 transpose :: (m: *Matrix4) {
-    Swap(*m.coef[0][1], *m.coef[1][0]);
-    Swap(*m.coef[0][2], *m.coef[2][0]);
-    Swap(*m.coef[0][3], *m.coef[3][0]);
+    swap(*m.coef[0][1], *m.coef[1][0]);
+    swap(*m.coef[0][2], *m.coef[2][0]);
+    swap(*m.coef[0][3], *m.coef[3][0]);
 
-    Swap(*m.coef[1][2], *m.coef[2][1]);
-    Swap(*m.coef[1][3], *m.coef[3][1]);
+    swap(*m.coef[1][2], *m.coef[2][1]);
+    swap(*m.coef[1][3], *m.coef[3][1]);
 
-    Swap(*m.coef[2][3], *m.coef[3][2]);
+    swap(*m.coef[2][3], *m.coef[3][2]);
 }
 
 // Transpose a 3x3 matrix in place.
 transpose :: (m: *Matrix3) {
-    Swap(*m.coef[0][1], *m.coef[1][0]);
-    Swap(*m.coef[0][2], *m.coef[2][0]);
-    Swap(*m.coef[1][2], *m.coef[2][1]);
+    swap(*m.coef[0][1], *m.coef[1][0]);
+    swap(*m.coef[0][2], *m.coef[2][0]);
+    swap(*m.coef[1][2], *m.coef[2][1]);
 }
 
 
@@ -879,8 +879,8 @@ inverse :: (m: Matrix4) -> (success: bool, result: Matrix4) {
         ipiv[icol] += 1;
 
         if irow != icol {
-            for l: 0..3 Swap(*matr .coef[irow][l], *matr .coef[icol][l]);
-            for l: 0..3 Swap(*ident.coef[irow][l], *ident.coef[icol][l]);
+            for l: 0..3 swap(*matr .coef[irow][l], *matr .coef[icol][l]);
+            for l: 0..3 swap(*ident.coef[irow][l], *ident.coef[icol][l]);
         }
 
         indxr[i] = irow;
@@ -915,10 +915,10 @@ inverse :: (m: Matrix4) -> (success: bool, result: Matrix4) {
         }
     }
 
-    for #v2 < l: 0..3 {
+    for < l: 0..3 {
         if indxr[l] != indxc[l] {
             for k: 0..3 {
-                Swap(*matr.coef[k][indxr[l]], *matr.coef[k][indxc[l]]);
+                swap(*matr.coef[k][indxr[l]], *matr.coef[k][indxc[l]]);
             }
         }
     }
@@ -967,7 +967,7 @@ inverse_gaussian_elimination :: (m: Matrix4) -> (success: bool, result: Matrix4)
 
     /*---------- backward elimination ----------*/
 
-    for #v2 < i: 1..3 {                 // eliminate in column i, above diag
+    for < i: 1..3 {                 // eliminate in column i, above diag
         for j: 0..i-1 {                 // eliminate in rows above i
             t := A.coef[j][i];          // we're gonna zero this guy
             for k: 0..3                 // subtract scaled row i from row j
