@@ -127,7 +127,7 @@ g_should_exit: bool;
 #load "framework/entity_array.jai";
 #load "framework/entity.jai";
 #load "framework/entity_iterators.jai";
-#load "framework/fragment_iterators.jai";
+#load "framework/entity_views.jai";
 #load "framework/world.jai";
 #load "framework/replication.jai";
 #load "framework/system.jai";

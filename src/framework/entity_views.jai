@@ -15,9 +15,9 @@ for_expansion :: (iter: Fragment_Iter, body: Code, flags: For_Flags) #expand {
         for ENTITY_TYPES {
             has_all, names := entity_type_has_all(it, iter.types);
             if has_all {
-                sbprint(*sb, "for entity, _index : iter.entities.by_type._% {\n", it);
+                sbprint(*sb, "for entity, index : iter.entities.by_type._% {\n", it);
                 sbprint(*sb, "view := xar_add(*views);\n");
-                sbprint(*sb, "view._entity = entity;\n");
+                sbprint(*sb, "view._entity = make_dynamic_handle(iter.entities, entity, index);\n");
                 for 0..iter.types.count-1 {
                     sbprint(*sb, "view._% = *entity.%;\n", iter.types[it], names[it]);
                 }
@@ -40,7 +40,7 @@ Fragment_Iter :: struct(types: [] Type) {
 
 Entity_View :: struct(types: [] Type) {
     // Debug entity pointer. Useful to be able to inspect the full state of the current entity.
-    _entity: *Entity;
+    _entity: Dynamic_Entity_Handle;
 
     #insert -> string {
         sb: String_Builder;
@@ -49,6 +49,14 @@ Entity_View :: struct(types: [] Type) {
         }
         return builder_to_string(*sb);
     }
+}
+
+get_fragment :: (entity: Dynamic_Entity_Handle, $type: Type) -> *type {
+    offset := get_member_offset(entity.type.(*Type_Info_Struct), type.(*Type_Info));
+    if offset != -1 {
+        return (entity.entity.(*u8) + offset).(*type);
+    }
+    return null;
 }
 
 #scope_file
@@ -97,4 +105,31 @@ member_has_type :: (ti: Type_Info_Struct_Member, target: *Type_Info) -> bool, st
         }
     }
     return false, "";
+}
+
+get_member_offset :: (ti: Type_Info_Struct, target: *Type_Info) -> s64 {
+    get_member_offset :: (ti: Type_Info_Struct_Member, target: *Type_Info) -> s64 {
+        if ti.type == target {
+            return ti.offset_in_bytes;
+        }
+
+        if test_flag_bit(ti.flags, .AS) {
+            // if the member is #as, then it must be a struct and is safe to cast to struct
+            for member : ti.type.(*Type_Info_Struct).members {
+                offset := get_member_offset(member, target);
+                if offset {
+                    return offset;
+                }
+            }
+        }
+        return -1;
+    }
+
+    for member : ti.members {
+        offset := get_member_offset(member, target);
+        if offset != -1 {
+            return offset;
+        }
+    }
+    return -1;
 }

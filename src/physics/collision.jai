@@ -26,12 +26,21 @@ update_physics_scene :: (using world: *World) {
 
     tree_reset(*physics_scene.tree,, arena_allocator(physics_scene.arena));
 
-    for each_entity_with(world, Static_Body, Position, Voxel_Volume) {
-        if it._Voxel_Volume.arena == null then continue;
-        bounds := translate(get_local_bounds(it._Voxel_Volume), it._Position);
-        proxy: Physics_Proxy;
+    for each_entity_with(world, Static_Body, Position) {
+        body := it._Static_Body;
+
+        proxy: Physics_Proxy = ---;
         proxy.entity = it._entity;
-        proxy.collider.voxel = it._Voxel_Volume;
+        proxy.collider = body.collider;
+
+        if #complete body.type == {
+            case .VOXEL;
+                volume := get_fragment(it._entity, Voxel_Volume);
+                if volume.arena == null then continue;
+            case .BOX;
+            case;
+        }
+        bounds := translate(get_coarse_bounds(body), it._Position);
         create_proxy(*physics_scene.tree, bounds, proxy);
     }
 }
@@ -43,7 +52,7 @@ collect_broadphase_pairs :: (using world: *World) -> Xar(Broadphase_Pair) {
     overlaps.allocator = arena_allocator(scratch_arena);
 
     for each_entity_with(world, Position, Dynamic_Body) {
-        if it._Dynamic_Body.type != .Box {
+        if it._Dynamic_Body.type != .BOX {
             log_error("Dynamic body collider type % is forbidden.", it._Dynamic_Body.type);
             continue;
         }
@@ -88,11 +97,11 @@ Broadphase_Pair :: struct {
     b: Physics_Proxy;
 }
 
-get_coarse_bounds :: (body: Dynamic_Body) -> AABB {
+get_coarse_bounds :: (body: $T/interface Any_Physics_Body) -> AABB {
     if #complete body.type == {
-        case .Voxel;
+        case .VOXEL;
             return get_local_bounds(body.collider.voxel);
-        case .Box;
+        case .BOX;
             return body.collider.box;
     }
 }

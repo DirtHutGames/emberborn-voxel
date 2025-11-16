@@ -1,7 +1,7 @@
 generate_test_level :: (world: *World) {
     g_volume := spawn_entity(*g_world, Voxel_Entity);
     g_volume.name = "Level";
-    g_volume.body.type = .Voxel;
+    g_volume.body.type = .VOXEL;
     g_volume.body.collider.voxel = *g_volume.volume;
 
     fill_space(*g_volume.volume, .{forward = 0,   left = 0,   up = 0},   .{forward = 1000, left = 1000, up = 5}, 1);

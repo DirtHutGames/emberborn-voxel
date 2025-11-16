@@ -71,6 +71,14 @@ Dynamic_Entity_Handle :: struct {
 
 Weak_Entity_Handle :: Dynamic_Entity_Handle;
 
+operator == :: (a: Dynamic_Entity_Handle, b: Dynamic_Entity_Handle) -> bool {
+    return a.entity == b.entity && a.entity_id == b.entity_id;
+}
+
+operator == :: (a: Dynamic_Entity_Handle, b: *Entity) -> bool #symmetric {
+    return a.entity == b;
+}
+
 INVALID_ENTITY_HANDLE :: Dynamic_Entity_Handle.{};
 
 //------------------------------ Spawning Entities ------------------------------ 

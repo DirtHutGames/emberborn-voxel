@@ -1,11 +1,13 @@
 Collider_Type :: enum {
-    Voxel;
-    Box;
+    VOXEL;
+    BOX;
 }
 
 // checks for overlaps but does not resolve any collisions
 Sensor :: struct {
     type: Collider_Type;
+
+    collider: Collider; @NoSync @NoSerialize
 }
 
 Static_Body :: struct {
@@ -23,4 +25,11 @@ Dynamic_Body :: struct {
 Collider :: union {
     box: AABB;
     voxel: *Voxel_Volume;
+}
+
+
+// Any_Physics_Body is used as an interface for all the above body types
+Any_Physics_Body :: struct {
+    type: Collider_Type;
+    collider: Collider;
 }
