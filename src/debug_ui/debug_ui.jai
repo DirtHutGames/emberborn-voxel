@@ -41,14 +41,6 @@ render_stats_overlay :: () {
         for arena : (*Arena).[global_arena, persistent_arena, frame_arena(), rdg_frame_arena(*g_render_graph)] {
             ImGui.Text("%: % kb", arena.debug_name, formatFloat(arena.pos / 1024., trailing_width = 3));
         }
-
-        #if LOW_LEVEL_MEMORY_TRACKING {
-            high_watermark: float = 0.;
-            for arena : all_arenas {
-                high_watermark += arena.pos;
-            }
-            ImGui.Text("Total: % mb", formatFloat(high_watermark / (1024. * 1024.), trailing_width = 3));
-        }
     }
     ImGui.End();
 

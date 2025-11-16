@@ -3,13 +3,11 @@ MIN_VIRTUAL_MEMORY_RESERVE : s64 : 32 * 1024 * 1024;
 COMMIT_SIZE : s64 : 2 * 1024 * 1024;
 DEFAULT_ALIGNMENT : s64 : 16;
 
-LOW_LEVEL_MEMORY_TRACKING :: true;
+LOW_LEVEL_MEMORY_TRACKING :: false;
 
 #assert(COMMIT_SIZE >= size_of(Arena));
 
 #scope_export
-
-all_arenas: [..] *Arena;
 
 Arena :: struct {
     debug_name: string;
@@ -24,6 +22,11 @@ Arena :: struct {
     flags: ArenaFlags;
 
     high_water_mark: s64;
+
+    #if LOW_LEVEL_MEMORY_TRACKING {
+        tracking_id: *u8;
+        pause_tracking: bool;
+    }
 }
 
 ArenaTemp :: struct {
@@ -53,12 +56,20 @@ make_arena :: (debug_name: string = "", cap: s64 = DEFAULT_VIRTUAL_MEMORY_RESERV
     arena.debug_name = debug_name;
 
     #if LOW_LEVEL_MEMORY_TRACKING {
-        array_add(*all_arenas, arena,, global_allocator);
+        if debug_name {
+            arena.tracking_id = to_c_string(arena.debug_name,, global_allocator);
+        }
     }
     return ifx arena then arena else *fallback_arena;
 }
 
 free_arena :: (arena: *Arena) {
+    #if LOW_LEVEL_MEMORY_TRACKING {
+        if arena.tracking_id {
+            ___tracy_emit_memory_discard(arena.tracking_id, 0);
+        }
+    }
+
     prev : *Arena = null;
     curr := arena.curr;
 
@@ -69,13 +80,14 @@ free_arena :: (arena: *Arena) {
         }
         curr = prev;
     }
-
-    #if LOW_LEVEL_MEMORY_TRACKING {
-        array_unordered_remove_by_value(*all_arenas, arena);
-    }
 }
 
 reset :: (arena: *Arena) {
+    #if LOW_LEVEL_MEMORY_TRACKING {
+        if arena.tracking_id {
+            ___tracy_emit_memory_discard(arena.tracking_id, 0);
+        }
+    }
     pop_to(arena, 0);
 }
 
@@ -203,11 +215,17 @@ owns :: (arena: *Arena, mem: *void) -> bool {
 
 begin_temp_alloc :: (arena: *Arena) -> ArenaTemp {
     pos := top(arena);
+    #if LOW_LEVEL_MEMORY_TRACKING {
+        arena.pause_tracking = true;
+    }
     return .{ arena, pos };
 } @NoProfile
 
 end_temp_alloc :: (temp: ArenaTemp) {
     pop_to(temp.arena, temp.pos);
+    #if LOW_LEVEL_MEMORY_TRACKING {
+        temp.arena.pause_tracking = false;
+    }
 } @NoProfile
 
 scoped_temp_alloc :: (arena: *Arena) #expand {
@@ -296,6 +314,11 @@ arena_allocator_proc :: (mode: Allocator_Mode, requested_size: s64, old_size: s6
                 if result && size_to_copy then memcpy(result, old_memory, size_to_copy);
             }
 
+            #if LOW_LEVEL_MEMORY_TRACKING {
+                if arena.tracking_id && !arena.pause_tracking {
+                    ___tracy_emit_memory_alloc_named(result, xx requested_size, 0, arena.tracking_id);
+                }
+            }
             return result;
 
         case .STARTUP;      #through;
