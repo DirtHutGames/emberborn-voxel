@@ -45,6 +45,7 @@ server_event_loop :: () {
 
         tick(*g_world);
 
+        reset(scratch_arena);
         rendering_end_frame();
 
         reset_temporary_storage();

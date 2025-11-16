@@ -110,6 +110,7 @@ client_event_loop :: () {
 
         rendering_end_frame();
 
+        reset(scratch_arena);
         reset_temporary_storage();
     }
 } @NoProfile

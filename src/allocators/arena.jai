@@ -3,9 +3,13 @@ MIN_VIRTUAL_MEMORY_RESERVE : s64 : 32 * 1024 * 1024;
 COMMIT_SIZE : s64 : 2 * 1024 * 1024;
 DEFAULT_ALIGNMENT : s64 : 16;
 
+LOW_LEVEL_MEMORY_TRACKING :: true;
+
 #assert(COMMIT_SIZE >= size_of(Arena));
 
 #scope_export
+
+all_arenas: [..] *Arena;
 
 Arena :: struct {
     debug_name: string;
@@ -47,6 +51,10 @@ create_arena_from_preallocated_memory :: (mem: *void, cap: s64) -> *Arena {
 make_arena :: (debug_name: string = "", cap: s64 = DEFAULT_VIRTUAL_MEMORY_RESERVE, fixed: bool = false) -> *Arena {
     arena := bootstrap_arena(null, cap, fixed);
     arena.debug_name = debug_name;
+
+    #if LOW_LEVEL_MEMORY_TRACKING {
+        array_add(*all_arenas, arena,, global_allocator);
+    }
     return ifx arena then arena else *fallback_arena;
 }
 
@@ -60,6 +68,10 @@ free_arena :: (arena: *Arena) {
             free_virtual_memory(curr, curr.cap);
         }
         curr = prev;
+    }
+
+    #if LOW_LEVEL_MEMORY_TRACKING {
+        array_unordered_remove_by_value(*all_arenas, arena);
     }
 }
 
