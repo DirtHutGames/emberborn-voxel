@@ -2,6 +2,12 @@ Voxel :: struct {
     material: u8; // 0 = empty voxel
 }
 
+AIR :: Voxel.{material = 0};
+
+operator == :: (a: Voxel, b: Voxel) -> bool {
+    return a.material == b.material;
+}
+
 Material :: struct {
     color: [3] u8;
     metal: u8;
@@ -187,7 +193,7 @@ get_local_bounds :: (using volume: *Voxel_Volume) -> AABB {
         sector_index := it_index;
 
         sector_pos := SECTOR_SIZE * World_Sector_Indexer.get_pos(sector_index);
-        result += make_aabb(make_vector3(sector_pos), make_vector3(.{1, 1, 1} * SECTOR_SIZE));
+        result += make_aabb(make_vector3(sector_pos) + make_vector3(SECTOR_SIZE) / 2., make_vector3(SECTOR_SIZE));
     }
     return result;
 }

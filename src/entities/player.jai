@@ -85,6 +85,9 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
 
     fill_sphere(*player.model, .{10, 10, 10}, 10, 8);
 
+    player.body.type = .Box;
+    player.body.collider.box = make_aabb(.{0, 0, 0}, .{20, 20, 20});
+
     return player;
 }
 

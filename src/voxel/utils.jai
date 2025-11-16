@@ -61,4 +61,8 @@ floor :: (v: Vector3) -> Vector3i {
     return .{xx floor(v.x), xx floor(v.y), xx floor(v.z)};
 }
 
+ceil :: (v: Vector3) -> Vector3i {
+    return .{xx ceil(v.x), xx ceil(v.y), xx ceil(v.z)};
+}
+
 #import "Bit_Operations";

@@ -44,6 +44,9 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
     options.backend = .X64;
     options.output_executable_name = OUTPUT_EXECUTABLE_NAME;
 
+    //options.backend = .LLVM;
+    //set_optimization(*options, .VERY_OPTIMIZED);
+
     options.output_path = build_output_directory;
 
     linker_args: [..]string;

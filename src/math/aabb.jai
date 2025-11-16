@@ -84,5 +84,41 @@ minkowsky_difference :: (a: AABB, b: AABB) -> AABB {
     top_left := a.min - b.max;
     extent := box_extent(a) + box_extent(b);
     return make_aabb(top_left + (extent / 2.), extent);
-}
+} @NoProfile
 
+closest_point_on_aabb :: (using box: AABB, point: Vector3) -> Vector3, float {
+    min_dist := abs(point.x - min.x);
+    point_on_bounds := Vector3.{min.x, point.y, point.z};
+
+    d := abs(max.x - point.x);
+    if d < min_dist {
+        min_dist = d;
+        point_on_bounds = Vector3.{max.x, point.y, point.z};
+    }
+
+    d = abs(max.y - point.y);
+    if d < min_dist {
+        min_dist = d;
+        point_on_bounds = Vector3.{point.x, max.y, point.z};
+    }
+
+    d = abs(min.y - point.y);
+    if d < min_dist {
+        min_dist = d;
+        point_on_bounds = Vector3.{point.x, min.y, point.z};
+    }
+
+    d = abs(max.z - point.z);
+    if d < min_dist {
+        min_dist = d;
+        point_on_bounds = Vector3.{point.x, point.y, max.z};
+    }
+
+    d = abs(min.z - point.z);
+    if d < min_dist {
+        min_dist = d;
+        point_on_bounds = Vector3.{point.x, point.y, min.z};
+    }
+
+    return point_on_bounds, min_dist;
+}

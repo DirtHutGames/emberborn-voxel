@@ -22,12 +22,20 @@ make_vector3i :: (v: Vector3) -> Vector3i {
     return .{xx v.x, xx v.y, xx v.z};
 }
 
+make_vector3i :: (v: s32) -> Vector3i {
+    return .{v, v, v};
+}
+
 make_vector3 :: (v: Vector3i) -> Vector3 {
     return .{xx v.x, xx v.y, xx v.z};
 }
 
 make_vector3 :: (v: Vector3u) -> Vector3 {
     return .{xx v.x, xx v.y, xx v.z};
+}
+
+max :: inline (v1: Vector3i, v2: Vector3i) -> Vector3i {
+    return .{Max(v1.x, v2.x), Max(v1.y, v2.y), Max(v1.z, v2.z)};
 }
 
 operator / :: (a: Vector3i, b: s32) -> Vector3i {

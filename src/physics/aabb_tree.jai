@@ -80,6 +80,7 @@ free_stack :: (stack: Stack) {
 tree_reset :: (tree: *BoundingTree($T)) {
     if tree.nodes.data == null {
 		<<tree = create_bounding_tree(T);
+		tree.stack.data.allocator = context.allocator;
 		return;
 	}
 

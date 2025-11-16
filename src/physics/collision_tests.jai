@@ -1,0 +1,29 @@
+voxel_vs_box :: (volume: *Voxel_Volume, volume_local_box: AABB) -> (float, Vector3) {
+    local_bounds := get_local_bounds(volume);
+    overlap := intersect(local_bounds, volume_local_box);
+
+    // test every voxel in the overlap region:
+    min_pos := max(make_vector3i(0), floor(overlap.min));
+    max_pos := max(make_vector3i(0), ceil(overlap.max));
+
+    max_penetration_vector: Vector3;
+    max_depth := 0.;
+    for f: min_pos.forward..max_pos.forward-1 {
+        for l: min_pos.left..max_pos.left-1 {
+            for u: min_pos.up..max_pos.up-1 {
+                pos := Vector3i.{forward = xx f, left = xx l, up = xx u};
+                if get_voxel(volume, pos) != AIR {
+                    voxel_box := make_aabb(make_vector3(pos) + make_vector3(0.5), make_vector3(1));
+                    minkowsky := minkowsky_difference(voxel_box, volume_local_box);
+                    penetration_vector := closest_point_on_aabb(minkowsky, .{0, 0, 0});
+                    depth := length(penetration_vector);
+                    if depth > max_depth {
+                        max_penetration_vector = penetration_vector;
+                        max_depth = depth;
+                    }
+                }
+            }
+        }
+    }
+    return max_depth, max_penetration_vector;
+}

@@ -1,12 +1,19 @@
 Physics_Scene :: struct {
-    tree: BoundingTree(*Entity);
+    tree: BoundingTree(Physics_Proxy);
 
+    overlap_events: [..] Overlap_Event;
     arena: *Arena;
+}
+
+Overlap_Event :: struct {
+    entity: *Entity;
+    overlapped: *Entity;
 }
 
 physics_step :: (world: *World) {
     update_physics_scene(world);
-    collect_overlap_pairs(world);
+    overlaps := collect_broadphase_pairs(world);
+    solve(*world.physics_scene, overlaps);
 }
 
 #scope_file
@@ -20,35 +27,73 @@ update_physics_scene :: (using world: *World) {
     tree_reset(*physics_scene.tree,, arena_allocator(physics_scene.arena));
 
     for each_entity_with(world, Static_Body, Position, Voxel_Volume) {
+        if it._Voxel_Volume.arena == null then continue;
         bounds := translate(get_local_bounds(it._Voxel_Volume), it._Position);
-        create_proxy(*physics_scene.tree, bounds, it._entity);
-    }
-
-    for each_entity_with(world, Dynamic_Body, Position, Voxel_Volume) {
-        bounds := translate(get_local_bounds(it._Voxel_Volume), it._Position);
-        create_proxy(*physics_scene.tree, bounds, it._entity);
+        proxy: Physics_Proxy;
+        proxy.entity = it._entity;
+        proxy.collider.voxel = it._Voxel_Volume;
+        create_proxy(*physics_scene.tree, bounds, proxy);
     }
 }
 
-collect_overlap_pairs :: (using world: *World) {
-    push_scoped_temp_alloc(scratch_arena);
-    overlaps: [..] Overlap_Pair;
+collect_broadphase_pairs :: (using world: *World) -> [] Broadphase_Pair {
+    ZoneScoped();
 
-    for each_entity_with(world, Position, Dynamic_Body, Voxel_Volume) {
-        bounds := translate(get_local_bounds(it._Voxel_Volume), it._Position);
-        for overlap : query(*physics_scene.tree, bounds) {
-            if overlap == it._entity then continue;
+    overlaps: [..] Broadphase_Pair;
+    overlaps.allocator = arena_allocator(scratch_arena);
 
-            // #TODO: determine if the volumes overlap in second step:
-            array_add(*overlaps, .{it._entity, overlap});
+    for each_entity_with(world, Position, Dynamic_Body) {
+        if it._Dynamic_Body.type != .Box {
+            log_error("Dynamic body collider type % is forbidden.", it._Dynamic_Body.type);
+            continue;
+        }
+
+        coarse_bounds := translate(get_coarse_bounds(it._Dynamic_Body), it._Position);
+        for overlap : query(*physics_scene.tree, coarse_bounds) {
+            if overlap.entity == it._entity then continue;
+
+            array_add(*overlaps, .{.{it._entity, it._Dynamic_Body.collider}, overlap});
         }
     }
+
+    return overlaps;
+}
+
+solve :: (using physics_scene: *Physics_Scene, overlaps: [] Broadphase_Pair) {
+    ZoneScoped();
+
+    reset_array_arena(*overlap_events, frame_arena());
+
     for overlaps {
-        log("Entity overlap detected: % - %", it.a.name, it.b.name);
+        NUM_SOLVER_ITERS :: 4;
+        for iter : 0..NUM_SOLVER_ITERS-1 {
+            box_in_voxel_space := translate(it.a.collider.box, it.a.entity.position - it.b.entity.position);
+            depth, penetration := voxel_vs_box(it.b.collider.voxel, box_in_voxel_space);
+            if depth > 0.0001 {
+                if iter == 0 then array_add(*overlap_events, .{it.a.entity, it.b.entity});
+                it.a.entity.position.value += penetration;
+            }
+        }
     }
 }
 
-Overlap_Pair :: struct {
-    a: *Entity;
-    b: *Entity;
+Physics_Proxy :: struct {
+    entity: *Entity;
+    collider: Collider;
 }
+
+Broadphase_Pair :: struct {
+    a: Physics_Proxy;
+    b: Physics_Proxy;
+}
+
+get_coarse_bounds :: (body: Dynamic_Body) -> AABB {
+    if #complete body.type == {
+        case .Voxel;
+            return get_local_bounds(body.collider.voxel);
+        case .Box;
+            return body.collider.box;
+    }
+}
+
+#load "collision_tests.jai";
