@@ -56,9 +56,9 @@ update_camera_follows :: (world: *World) {
 
         // avoid lerping when close to target pos to avoid precision issues.
         if distance(cam.position, cam.desired_position) > 0.001 {
-            cam.position.value = lerp(cam.position, cam.desired_position, alpha);
+            move_entity_to(cam, lerp(cam.position, cam.desired_position, alpha));
         } else {
-            cam.position.value = cam.desired_position;
+            move_entity_to(cam, cam.desired_position);
         }
 
         // avoid lerping when close to target pos to avoid precision issues.

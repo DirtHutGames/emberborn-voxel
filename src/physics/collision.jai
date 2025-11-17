@@ -84,7 +84,7 @@ solve :: (using physics_scene: *Physics_Scene, overlaps: Xar(Broadphase_Pair)) {
                 depth, penetration := voxel_vs_box(it.b.collider.voxel, box_in_voxel_space);
                 if depth > 0.0001 {
                     is_overlap = true;
-                    it.a.entity.position.value += penetration;
+                    move_entity_by(it.a.entity, penetration);
                 }
             }
         }

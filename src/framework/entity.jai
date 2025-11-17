@@ -60,11 +60,11 @@ Entity_Handle_Base :: struct(Entity_Type: Type) {
 }
 
 Entity_Handle :: struct($Entity_Type: Type) {
-    #as using base:     Entity_Handle_Base(Entity_Type);
+    using base:     Entity_Handle_Base(Entity_Type);
 }
 
 Dynamic_Entity_Handle :: struct {
-    #as using base:     Entity_Handle_Base(Entity);
+    using base:     Entity_Handle_Base(Entity);
     // dynamic type of this entity handle
     type:               Type;
 }

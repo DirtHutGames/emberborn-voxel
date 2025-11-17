@@ -75,7 +75,7 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
     player.name = cast(Name) sprint("Player (%)", player_id,, arena_allocator(world.arena));
     set_base_value(*player.health, 10);
 
-    player.position.value = Iso_Up * 10 + Iso_Forward * 0 + Iso_Right * 10;
+    move_entity_to(player, Iso_Up * 10 + Iso_Forward * 0 + Iso_Right * 10);
 
     player.replication.controlled_by = player_id;
     player.replication.flags |= .REPLICATE_TO_CLIENT;

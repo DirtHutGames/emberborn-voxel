@@ -4,6 +4,6 @@ Velocity :: struct {
 
 update_positions_based_on_velocity :: (world: *World) {
     for each_entity_with(world, Position, Velocity) {
-        it._Position.value += it._Velocity.value * g_time.FIXED_TIME_STEP;
+        move_entity_by(it._entity, it._Velocity.value * g_time.FIXED_TIME_STEP);
     }
 }
