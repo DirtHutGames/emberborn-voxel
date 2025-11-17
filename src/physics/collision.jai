@@ -57,11 +57,12 @@ collect_broadphase_pairs :: (using world: *World) -> Xar(Broadphase_Pair) {
             continue;
         }
 
+        // test overlaps against static bodies in the scene
         coarse_bounds := translate(get_coarse_bounds(it._Dynamic_Body), it._Position);
         for overlap : query(*physics_scene.tree, coarse_bounds) {
             if overlap.entity == it._entity then continue;
 
-            xar_add(*overlaps, .{.{it._entity, it._Dynamic_Body.collider}, overlap});
+            xar_add(*overlaps, .{.{it._entity, it._Dynamic_Body.collider}, overlap, true});
         }
     }
 
@@ -75,15 +76,20 @@ solve :: (using physics_scene: *Physics_Scene, overlaps: Xar(Broadphase_Pair)) {
     overlap_events.allocator = frame_allocator();
 
     for overlaps {
-        NUM_SOLVER_ITERS :: 4;
-        for iter : 0..NUM_SOLVER_ITERS-1 {
-            box_in_voxel_space := translate(it.a.collider.box, it.a.entity.position - it.b.entity.position);
-            depth, penetration := voxel_vs_box(it.b.collider.voxel, box_in_voxel_space);
-            if depth > 0.0001 {
-                if iter == 0 then xar_add(*overlap_events, .{it.a.entity, it.b.entity});
-                it.a.entity.position.value += penetration;
+        is_overlap := false;
+        if it.needs_solve {
+            NUM_SOLVER_ITERS :: 4;
+            for iter : 0..NUM_SOLVER_ITERS-1 {
+                box_in_voxel_space := translate(it.a.collider.box, it.a.entity.position - it.b.entity.position);
+                depth, penetration := voxel_vs_box(it.b.collider.voxel, box_in_voxel_space);
+                if depth > 0.0001 {
+                    is_overlap = true;
+                    it.a.entity.position.value += penetration;
+                }
             }
         }
+
+        if is_overlap then xar_add(*overlap_events, .{it.a.entity, it.b.entity});
     }
 }
 
@@ -95,6 +101,7 @@ Physics_Proxy :: struct {
 Broadphase_Pair :: struct {
     a: Physics_Proxy;
     b: Physics_Proxy;
+    needs_solve: bool;
 }
 
 get_coarse_bounds :: (body: $T/interface Any_Physics_Body) -> AABB {
