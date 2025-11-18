@@ -53,6 +53,8 @@ compile_shader :: (shader_compiler: string, shader_path: string, output_director
         return false;
     }
 
+
+    debug_arg := ifx debug_symbols then "-emit-spirv-directly -g2" else "";
     output_path := tprint("%/%.spv", output_directory, path_strip_extension(filename));
     compiler_command := string.[
         shader_compiler,
@@ -64,6 +66,7 @@ compile_shader :: (shader_compiler: string, shader_path: string, output_director
         "-fvk-invert-y",
         "-force-glsl-scalar-layout",
         "-matrix-layout-row-major",
+        debug_arg,
         shader_type,
         "-entry main",
         shader_path,
