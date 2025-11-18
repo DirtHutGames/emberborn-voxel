@@ -46,6 +46,10 @@ operator * :: (a: Vector3i, b: Vector3i ) -> Vector3i {
     return .{a.x * b.x, a.y * b.y, a.z * b.z};
 }
 
+operator * :: (a: Vector3i, b: s32 ) -> Vector3i {
+    return .{a.x * b, a.y * b, a.z * b};
+}
+
 operator + :: (a: Vector3i, b: Vector3i) -> Vector3i #symmetric {
     return .{a.x + b.x, a.y + b.y, a.z + b.z};
 }
@@ -84,4 +88,8 @@ operator / :: (a: Vector2i, b: Vector2i) -> Vector2i {
 
 operator / :: (a: Vector2u, b: Vector2u) -> Vector2u {
     return .{a.x / b.x, a.y / b.y};
+}
+
+min :: inline (v1: Vector3i, v2: Vector3i) -> Vector3i {
+    return .{Min(v1.x, v2.x), Min(v1.y, v2.y), Min(v1.z, v2.z)};
 }

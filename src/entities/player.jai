@@ -81,7 +81,7 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
     player.replication.flags |= .REPLICATE_TO_CLIENT;
 
     player.model.palette[8] = .{ color = .[80, 80, 80], emission = 0.};
-    player.model.relative_transform = .{1, 1, 1} * -10;
+    player.model.relative_transform = Vector3.{1, 1, 1} * -10;
 
     fill_sphere(*player.model, .{10, 10, 10}, 10, 8);
 

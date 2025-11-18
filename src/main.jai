@@ -147,6 +147,7 @@ g_should_exit: bool;
 
 #load "voxel/voxel_volume.jai";
 #load "voxel/voxel_edit.jai";
+#load "voxel/vox_import.jai";
 
 #load "physics/aabb_tree.jai";
 #load "physics/collision.jai";

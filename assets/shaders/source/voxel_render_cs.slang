@@ -96,7 +96,7 @@ void main(uint2 pos: SV_DispatchThreadID) {
         g_push_consts.albedo_tex.Instance[pos] = pack_albedo(albedo, primary_ray.hit.normal, emission > 0.5);
         
         // trace a single ray directly to the sun, then one trace per point light.
-        float3 sun_pos = float3(1000, 0, 1000);
+        float3 sun_pos = float3(-10000, 5000, 10000);
         float3 secondary_ray_pos = primary_ray.hit.pos + primary_ray.hit.normal * 0.01;
         float3 secondary_ray_dir = normalize(sun_pos - (secondary_ray_pos));
         Hit_Result secondary_ray = raycast(g_push_consts.volumes, g_push_consts.num_volumes, secondary_ray_pos, secondary_ray_dir, true);
