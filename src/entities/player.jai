@@ -75,7 +75,7 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
     player.name = cast(Name) sprint("Player (%)", player_id,, arena_allocator(world.arena));
     set_base_value(*player.health, 10);
 
-    move_entity_to(player, Iso_Up * 10 + Iso_Forward * 0 + Iso_Right * 10);
+    move_entity_to(player, Iso_Up * 20 + Iso_Forward * 0 + Iso_Right * 10);
 
     player.replication.controlled_by = player_id;
     player.replication.flags |= .REPLICATE_TO_CLIENT;
@@ -83,7 +83,6 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
     player.model.palette[8] = .{ color = .[80, 80, 80], emission = 0.};
     player.model.relative_transform = Vector3.{1, 1, 1} * -10;
 
-    //fill_sphere(*player.model, .{10, 10, 10}, 10, 8);
     fill_space(*player.model, .{0, 0, 0}, .{20, 20, 20}, 8);
 
     player.body.type = .BOX;

@@ -47,6 +47,7 @@ sign_ext :: ($bits: u32, val: $T) -> T {
     return (val ^ SIGN_MASK) - SIGN_MASK;
 }
 
+// 64 bit mask of data[i] != 0.
 pack_bits_64 :: (data: *u8) -> u64 {
     // #TODO: SIMD
     mask: u64 = 0;

@@ -193,20 +193,23 @@ get_local_bounds :: (using volume: Voxel_Volume) -> AABB {
         sector_index := it_index;
 
         sector_pos := SECTOR_SIZE * World_Sector_Indexer.get_pos(sector_index);
-        sector_bounds := AABB.{make_vector3(sector_pos), make_vector3(sector_pos + SECTOR_SIZE), true};
 
         for brick_index : Bit_Iter.{get_allocation_mask(sector)} {
             brick := get_brick(sector, brick_index);
+            
             brick_pos := sector_pos + Mask_Indexer.get_pos(brick_index) * Brick_Indexer.SIZE;
-            brick_bounds := AABB.{make_vector3(brick_pos) , make_vector3((brick_pos) + Brick_Indexer.SIZE), true};
 
-            for voxel : brick.data {
-                if voxel == AIR then continue;
+            occ_mask: [Brick.NUM_VOXELS / 64] u64;
+            get_occupancy_mask(brick, occ_mask);
+            for mask, occ_index : occ_mask {
+                for mask_index : Bit_Iter.{mask} {
+                    voxel_index := occ_index * Brick.NUM_VOXELS + mask_index;
 
-                pos := make_vector3(brick_pos + Brick_Indexer.get_pos(it_index)) + volume.relative_transform;
-                voxel_box := make_aabb(pos + make_vector3(0.5), make_vector3(1));
+                    pos := make_vector3(brick_pos + Brick_Indexer.get_pos(voxel_index)) + volume.relative_transform;
+                    voxel_box := make_aabb(pos + make_vector3(0.5), make_vector3(1));
 
-                result += voxel_box;
+                    result += voxel_box;
+                }
             }
         }
     }

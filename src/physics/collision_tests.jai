@@ -51,20 +51,23 @@ voxel_vs_box_fast :: (volume: *Voxel_Volume, volume_local_box: AABB, debug_world
                 brick_bounds := AABB.{make_vector3(brick_pos) , make_vector3((brick_pos) + Brick_Indexer.SIZE), true};
 
                 if intersects(volume_local_box, brick_bounds) {
-                    for voxel : brick.data {
-                        
-                        if voxel == AIR then continue;
+                    occ_mask: [Brick.NUM_VOXELS / 64] u64;
+                    get_occupancy_mask(brick, occ_mask);
+                    for mask, occ_index : occ_mask {
+                        for mask_index : Bit_Iter.{mask} {
+                            voxel_index := occ_index * Brick.NUM_VOXELS + mask_index;
 
-                        pos := make_vector3(brick_pos + Brick_Indexer.get_pos(it_index));
-                        voxel_box := make_aabb(pos + make_vector3(0.5), make_vector3(1));
+                            pos := make_vector3(brick_pos + Brick_Indexer.get_pos(voxel_index)) + volume.relative_transform;
+                            voxel_box := make_aabb(pos + make_vector3(0.5), make_vector3(1));
 
-                        if intersects(voxel_box, volume_local_box) {
-                            minkowsky := minkowsky_difference(voxel_box, volume_local_box);
-                            penetration_vector := closest_point_on_aabb(minkowsky, .{0, 0, 0});
-                            depth := length(penetration_vector);
-                            if depth > max_depth {
-                                max_penetration_vector = penetration_vector;
-                                max_depth = depth;
+                            if intersects(voxel_box, volume_local_box) {
+                                minkowsky := minkowsky_difference(voxel_box, volume_local_box);
+                                penetration_vector := closest_point_on_aabb(minkowsky, .{0, 0, 0});
+                                depth := length(penetration_vector);
+                                if depth > max_depth {
+                                    max_penetration_vector = penetration_vector;
+                                    max_depth = depth;
+                                }
                             }
                         }
                     }
