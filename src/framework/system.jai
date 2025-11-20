@@ -23,7 +23,9 @@ System :: struct {
 }
 
 System_Schedule :: struct {
+    PERF_WINDOW :: 64;
     all: Xar(System);
+    perf_counters: [PERF_WINDOW] float;
 }
 
 Systems :: struct {
@@ -46,6 +48,7 @@ register :: (world: *World, proc: System_Proc, phase: System_Phase, flags: Syste
 execute :: (world: *World, $phase: System_Phase) {
     ZoneScoped(#run tprint("Phase::%", phase));
 
+    start := seconds_since_init();
     for world.systems.phases[phase].all {
         if test_flag_bit(it.flags, .SERVER_ONLY) && !g_is_server {
             continue;
@@ -68,4 +71,7 @@ execute :: (world: *World, $phase: System_Phase) {
 
         it.proc(world);
     }
+    perf_counter := seconds_since_init() - start;
+    tick := ifx phase == .FIXED_TICK then g_time.current_fixed_tick else g_time.current_tick;
+    world.systems.phases[phase].perf_counters[tick % System_Schedule.PERF_WINDOW] = cast(float) perf_counter * 1000.;
 } @NoProfile

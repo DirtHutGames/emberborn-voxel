@@ -69,7 +69,15 @@ render_stats_overlay :: () {
         ImGui.TextUnformatted("Stats");
         ImGui.PopFont();
         ImGui.Separator();
-        ImGui.Text("Render FPS: % (% ms)",  cast(u32)(1. / g_time.delta_time), formatFloat(g_time.delta_time * 1000, trailing_width = 2));
+        render_frametime := g_world.systems.phases[System_Phase.TICK].perf_counters[(g_time.current_tick - 1) % System_Schedule.PERF_WINDOW];
+        ImGui.Text("Render FPS: % (% ms)",  cast(u32)(1000. / render_frametime), formatFloat(render_frametime, trailing_width = 2));
+        sim_frametime := g_world.systems.phases[System_Phase.FIXED_TICK].perf_counters[(g_time.current_fixed_tick - 1) % System_Schedule.PERF_WINDOW];
+        ImGui.Text("Simulation FPS: % (% ms)",  cast(u32)(1000. / sim_frametime), formatFloat(sim_frametime, trailing_width = 2));
+
+        ImGui.NewLine();
+
+        ImGui.PlotHistogram("Render FPS", g_world.systems.phases[System_Phase.TICK].perf_counters.data, System_Schedule.PERF_WINDOW, g_time.current_tick.(s32), scale_min = 0, scale_max = 16);
+        ImGui.PlotHistogram("Sim FPS", g_world.systems.phases[System_Phase.FIXED_TICK].perf_counters.data, System_Schedule.PERF_WINDOW, g_time.current_fixed_tick.(s32), scale_min = 0, scale_max = 16);
 
 
         ImGui.NewLine();
