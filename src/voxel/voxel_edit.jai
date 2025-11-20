@@ -69,7 +69,7 @@ build_stuff :: (world: *World) {
         dir := normalize(far_pos.xyz * (1. / far_pos.w));
 
         for each_entity(world, Voxel_Entity) {
-            hit := ray_cast(*it.volume, main_camera.position, dir);
+            hit := ray_cast(*it.volume, main_camera.position - it.position, dir);
 
             if hit.distance > 0 {
                 fill_sphere(*it.volume, make_vector3(hit.voxel_pos), cast(float) brush_size, current_material);

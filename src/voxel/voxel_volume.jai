@@ -219,7 +219,9 @@ get_step_level :: (using volume: *Voxel_Volume, pos: Vector3i) -> s32 {
     return (ifx is_empty(vox) then 0 else -1).(s32);
 }
 
-ray_cast :: (using volume: *Voxel_Volume, start: Vector3, dir: Vector3, max_steps: u32 = 512) -> Hit_Result {
+ray_cast :: (using volume: *Voxel_Volume, world_start: Vector3, dir: Vector3, max_steps: u32 = 512) -> Hit_Result {
+    start := world_start + volume.relative_transform;
+
     inv_dir := 1. / dir;
     a := step(make_vector3(0.), dir);
     t_start := (step(make_vector3(0.), dir) - start) * inv_dir;
