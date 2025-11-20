@@ -43,6 +43,7 @@ intersects :: (a: AABB, b: AABB) -> bool {
 intersect :: (a: AABB, b: AABB) -> AABB {
     ensure(a.valid && b.valid);
     r: AABB;
+    r.valid = true;
 
     r.min.x = max(a.min.x, b.min.x);
     r.min.y = max(a.min.y, b.min.y);

@@ -95,7 +95,7 @@ solve :: (using physics_scene: *Physics_Scene, overlaps: Xar(Broadphase_Pair)) {
             NUM_SOLVER_ITERS :: 4;
             for iter : 0..NUM_SOLVER_ITERS-1 {
                 box_in_voxel_space := translate(it.a.collider.box, it.a.entity.position - it.b.entity.position);
-                depth, penetration := voxel_vs_box(it.b.collider.voxel, box_in_voxel_space, it.b.entity.position +it.b.collider.voxel.relative_transform);
+                depth, penetration := voxel_vs_box_fast(it.b.collider.voxel, box_in_voxel_space, it.b.entity.position +it.b.collider.voxel.relative_transform);
                 if depth > 0.0001 {
                     is_overlap = true;
                     move_entity_by(it.a.entity, penetration);
