@@ -184,12 +184,6 @@
     raddbg_get_data_segment :: (loc: Source_Code_Location) -> *Data_Segment #compile_time {
         if !raddbg_segment {
             raddbg_segment=, will_be_created := add_data_segment(".raddbg", .READ | .WRITE);
-            if !will_be_created {
-                // Hmm, despite what comments in the add_data_segment.jai example say, there does seem to be a .raddbg
-                // section in the executable when compiling with llvm backend, but the data doesn't seem to be put there?
-                // `dumpbin /secttion:.raddbg example.exe` shows a section with virtual size 1? :RadSectionIssue
-                compiler_report("[RAD_Debugger] Failed to create the data segment required for RAD Debugger type views and custom entry point! Probably you are using the LLVM back end, and this only works with X64 atm.", loc = loc, mode = .WARNING);
-            }
         }
         assert(raddbg_segment != null);
 
