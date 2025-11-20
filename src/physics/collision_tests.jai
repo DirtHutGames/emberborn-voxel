@@ -1,5 +1,5 @@
 voxel_vs_box :: (volume: *Voxel_Volume, volume_local_box: AABB, debug_worldspace_position: Vector3 = .{}) -> (float, Vector3) {
-    local_bounds := get_local_bounds(volume);
+    local_bounds := get_coarse_bounds(volume);
     overlap := intersect(local_bounds, volume_local_box);
 
     // test every voxel in the overlap region:

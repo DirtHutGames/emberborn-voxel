@@ -123,7 +123,7 @@ Broadphase_Pair :: struct {
 get_coarse_bounds :: (body: $T/interface Any_Physics_Body) -> AABB {
     if #complete body.type == {
         case .VOXEL;
-            return get_local_bounds(body.collider.voxel);
+            return get_coarse_bounds(body.collider.voxel);
         case .BOX;
             return body.collider.box;
     }

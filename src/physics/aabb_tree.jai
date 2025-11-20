@@ -115,12 +115,12 @@ is_leaf :: (node: Node) -> bool {
 
 create_proxy :: (tree: *BoundingTree($T), aabb: AABB, user_data: T) -> int {
     assert(tree.nodes.data != null, "You have to create your tree before you try to use it.\n");
+	ensure(aabb.valid);
     
     proxy_id := allocate_node(tree);
 
     r := Vector3.{AABB_EXTENSION, AABB_EXTENSION, AABB_EXTENSION};
-    tree.nodes[proxy_id].aabb.min = aabb.min - r;
-    tree.nodes[proxy_id].aabb.max = aabb.max + r;
+    tree.nodes[proxy_id].aabb = expand(aabb, r);
     tree.nodes[proxy_id].user_data = user_data;
     tree.nodes[proxy_id].height = 0;
     tree.nodes[proxy_id].moved = true;
