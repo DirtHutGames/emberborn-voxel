@@ -80,6 +80,7 @@ register_systems :: (world: *World) {
 
     register(world, update_camera_follows,      .TICK, .CLIENT_ONLY);
     register(world, render_debug_ui,            .TICK, .CLIENT_ONLY);
+    register(world, debug_draw_collisions,      .TICK, .CLIENT_ONLY);
     register(world, render_scene,               .TICK, .CLIENT_ONLY);
 
     // For now only the server is capable of spawning voxels. I think this is likely always going to be the case

@@ -1,4 +1,4 @@
-voxel_vs_box :: (volume: *Voxel_Volume, volume_local_box: AABB) -> (float, Vector3) {
+voxel_vs_box :: (volume: *Voxel_Volume, volume_local_box: AABB, debug_worldspace_position: Vector3 = .{}) -> (float, Vector3) {
     local_bounds := get_local_bounds(volume);
     overlap := intersect(local_bounds, volume_local_box);
 
@@ -14,6 +14,11 @@ voxel_vs_box :: (volume: *Voxel_Volume, volume_local_box: AABB) -> (float, Vecto
                 pos := Vector3i.{forward = xx f, left = xx l, up = xx u};
                 if get_voxel(volume, pos) != AIR {
                     voxel_box := make_aabb(make_vector3(pos) + make_vector3(0.5), make_vector3(1));
+
+                    if show_collisions {
+                        draw_debug_box(translate(voxel_box, debug_worldspace_position), lifetime = g_time.FIXED_TIME_STEP);
+                    }
+
                     minkowsky := minkowsky_difference(voxel_box, volume_local_box);
                     penetration_vector := closest_point_on_aabb(minkowsky, .{0, 0, 0});
                     depth := length(penetration_vector);

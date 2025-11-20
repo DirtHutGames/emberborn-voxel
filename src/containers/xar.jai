@@ -73,6 +73,15 @@ xar_resize :: (using array: *Xar, new_count: s64) {
     }
 }
 
+flatten :: (using array: Xar) -> [..] array.Element_Type {
+    result: [..] array.Element_Type;
+    array_resize(*result, array.count);
+    for array {
+        result[it_index] = it;
+    }
+    return result;
+}
+
 xar_unordered_remove :: (using array: *Xar, index: int) {
     assert(index < count);
     array.*[index] = array.*[count - 1];
@@ -97,7 +106,7 @@ for_expansion :: (using array: *$T/Xar, body: Code, flags: For_Flags) #expand {
                 `it := chunk[index_in_chunk];
             }
 
-            #insert (break=break chunk, remove={array.*[`it_index] = array.*[count - 1]; count -= 1;}) body;
+            #insert (break=break chunk, remove={array.*[`it_index] = array.*[count - 1]; count -= 1; `it_index -= 1; index_in_chunk -= 1;}) body;
         }
         chunk_size <<= cast(s64)(`chunk_index > 0);
     }

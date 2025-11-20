@@ -310,6 +310,10 @@ rhi_cmd_draw_indexed :: (cmd_list: *RHICmdList, index_count: u32, instance_count
     vkCmdDrawIndexed(cmd_list.handle, index_count, instance_count, first_index, vertex_offset, first_instance);
 }
 
+rhi_cmd_draw :: (cmd_list: *RHICmdList, vertex_count: u32, instance_count: u32, first_vertex: u32, first_instance: u32) {
+    vkCmdDraw(cmd_list.handle, vertex_count, instance_count, first_vertex, first_instance);
+}
+
 rhi_cmd_push_constants :: (cmd_list: *RHICmdList, pipeline: RHIPipeline, stage_flags: RHIShaderStageFlags, offset: u32, size: u32, data: *void) {
     vkCmdPushConstants(cmd_list.handle, pipeline.pipeline_layout, rhi_translate(stage_flags), offset, size, data);
 }

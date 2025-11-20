@@ -2,7 +2,7 @@ fill_space :: (volume: *Voxel_Volume, min: Vector3, max: Vector3, material: u8) 
     for f: min.forward.(u32)..max.forward.(u32)-1 {
         for l: min.left.(u32)..max.left.(u32)-1 {
             for u: min.up.(u32)..max.up.(u32)-1 {
-                set_voxel(volume, .{forward = xx f, left = xx l, up = xx u}, .{xx random_get_within_range(1, 4)});
+                set_voxel(volume, .{forward = xx f, left = xx l, up = xx u}, .{material});
             }
         }
     }
@@ -52,7 +52,7 @@ replace_sphere :: (volume: *Voxel_Volume, location: Vector3, radius: float, mate
     }
 }
 
-brush_delay :: 0.01; // ms
+brush_delay :: 0.050; // s
 brush_cooldown := 0.;
 
 build_stuff :: (world: *World) {
@@ -74,6 +74,8 @@ build_stuff :: (world: *World) {
             if hit.distance > 0 {
                 fill_sphere(*it.volume, make_vector3(hit.voxel_pos), cast(float) brush_size, current_material);
                 brush_cooldown = brush_delay;
+                draw_debug_line(main_camera.position, make_vector3(hit.voxel_pos) + it.position + it.volume.relative_transform, .{1, 0, 1}, lifetime = 2);
+                draw_debug_box(make_aabb(make_vector3(hit.voxel_pos) + it.position + it.volume.relative_transform, .{1, 1, 1}), .{1, 0, 1}, lifetime = 2);
             }
         }
     }

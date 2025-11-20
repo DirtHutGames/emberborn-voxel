@@ -16,6 +16,20 @@ physics_step :: (world: *World) {
     solve(*world.physics_scene, overlaps);
 }
 
+
+debug_draw_collisions :: (world: *World) {
+    if show_collisions {
+        for each_entity_with(world, Static_Body) {
+            world_box := translate(it._entity.position, get_coarse_bounds(it._Static_Body));
+            draw_debug_box(world_box, color = .{1., 1., 0});
+        }
+        for each_entity_with(world, Dynamic_Body) {
+            world_box := translate(it._entity.position, get_coarse_bounds(it._Dynamic_Body));
+            draw_debug_box(world_box, color = .{0., 1., 1});
+        }
+    }
+}
+
 #scope_file
 
 update_physics_scene :: (using world: *World) {
@@ -81,7 +95,7 @@ solve :: (using physics_scene: *Physics_Scene, overlaps: Xar(Broadphase_Pair)) {
             NUM_SOLVER_ITERS :: 4;
             for iter : 0..NUM_SOLVER_ITERS-1 {
                 box_in_voxel_space := translate(it.a.collider.box, it.a.entity.position - it.b.entity.position);
-                depth, penetration := voxel_vs_box(it.b.collider.voxel, box_in_voxel_space);
+                depth, penetration := voxel_vs_box(it.b.collider.voxel, box_in_voxel_space, it.b.entity.position +it.b.collider.voxel.relative_transform);
                 if depth > 0.0001 {
                     is_overlap = true;
                     move_entity_by(it.a.entity, penetration);
@@ -89,7 +103,9 @@ solve :: (using physics_scene: *Physics_Scene, overlaps: Xar(Broadphase_Pair)) {
             }
         }
 
-        if is_overlap then xar_add(*overlap_events, .{it.a.entity, it.b.entity});
+        if is_overlap {
+            xar_add(*overlap_events, .{it.a.entity, it.b.entity});
+        }
     }
 }
 

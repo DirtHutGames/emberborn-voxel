@@ -162,6 +162,8 @@ render_scene :: (world: *World) {
     // render post process
     tonemap_result_image_view := render_post_process_pass(rg, *view_data);
 
+    render_debug_lines(rg, *view_data, tonemap_result_image_view);
+
     render_imgui_pass(rg, *view_data, tonemap_result_image_view);
 
     // present to swapchain:
@@ -391,7 +393,7 @@ init_rendering_resources :: () {
     // vertex buffers: 
     {
         create_info := RHIBufferCreateInfo.{
-            size = 1024 * 1024 * 4, // is this enough?
+            size = 1024 * 1024 * 32, // is this enough?
             usage_flags = .VERTEX_BUFFER_BIT,
         };
 
@@ -514,6 +516,7 @@ init_rendering_resources :: () {
     register_pipeline("voxel_render_cs", init_voxel_render_pipeline);
     register_pipeline("tonemap_cs", init_post_process_pipelines);
 
+    init_debugline_pipeline(*g_view_registry.descriptor_set_layout, *offset_buffer_descriptor_set_layout);
     init_sprite_pipeline(*g_view_registry.descriptor_set_layout, *offset_buffer_descriptor_set_layout);
     init_imgui_pipeline(*offset_buffer_descriptor_set_layout, *g_view_registry.descriptor_set_layout);
 }
@@ -538,6 +541,7 @@ destroy_rendering_resources :: () {
     destroy_imgui_pipeline();
     destroy_post_process_pipelines();
     destroy_sprite_pipeline();
+    destroy_debugline_pipeline();
 
     for 0..RDG_NUM_FRAMES-1 {
         rhi_linear_allocator_destroy(*constant_buff_linear_allocs[it]);
@@ -567,6 +571,7 @@ destroy_rendering_resources :: () {
 #load "voxel/voxel_update.jai";
 #load "voxel/voxel_rendering.jai";
 #load "shader_manager.jai";
+#load "debug_lines.jai";
 
 #if OS == .WINDOWS {
     #import "Windows";

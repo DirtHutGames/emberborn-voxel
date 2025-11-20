@@ -67,7 +67,7 @@ merge :: inline (a: AABB, b: AABB) -> AABB {
     return a + b;
 }
 
-translate:: inline (using box: AABB, translation: Vector3) -> AABB {
+translate:: inline (using box: AABB, translation: Vector3) -> AABB #symmetric {
     return .{min = min + translation, max = max + translation };
 }
 

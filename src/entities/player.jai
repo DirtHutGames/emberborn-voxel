@@ -83,7 +83,8 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
     player.model.palette[8] = .{ color = .[80, 80, 80], emission = 0.};
     player.model.relative_transform = Vector3.{1, 1, 1} * -10;
 
-    fill_sphere(*player.model, .{10, 10, 10}, 10, 8);
+    //fill_sphere(*player.model, .{10, 10, 10}, 10, 8);
+    fill_space(*player.model, .{0, 0, 0}, .{20, 20, 20}, 8);
 
     player.body.type = .BOX;
     player.body.collider.box = make_aabb(.{0, 0, 0}, .{20, 20, 20});

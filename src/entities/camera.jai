@@ -81,8 +81,6 @@ get_inverse_screen_proj :: (proj: Matrix4, view_size: Vector2i) -> Matrix4 {
     return inv;
 }
 
-#scope_file
-
 normalize_radians :: (f: float) -> float {
     r := roundf(f * (1. / TWO_PI));
     return f - (r * TWO_PI);
