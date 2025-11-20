@@ -55,9 +55,9 @@ voxel_vs_box_fast :: (volume: *Voxel_Volume, volume_local_box: AABB, debug_world
                     get_occupancy_mask(brick, occ_mask);
                     for mask, occ_index : occ_mask {
                         for mask_index : Bit_Iter.{mask} {
-                            voxel_index := occ_index * Brick.NUM_VOXELS + mask_index;
+                            voxel_index := occ_index * 64 + mask_index; // 64 = 64 bits
 
-                            pos := make_vector3(brick_pos + Brick_Indexer.get_pos(voxel_index)) + volume.relative_transform;
+                            pos := make_vector3(brick_pos + Brick_Indexer.get_pos(voxel_index));
                             voxel_box := make_aabb(pos + make_vector3(0.5), make_vector3(1));
 
                             if intersects(voxel_box, volume_local_box) {

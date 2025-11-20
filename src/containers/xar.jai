@@ -140,7 +140,7 @@ xar_next :: (using array: *Xar, iterator: *array.Iterator) -> *array.Element_Typ
     iterator.it_index += 1;
 
     return xar_get(array, iterator);
-}
+} @NoProfile
 
 xar_prev :: (using array: *Xar, iterator: *array.Iterator) -> *array.Element_Type {
     if iterator.it_index == 0 return null;
@@ -154,7 +154,7 @@ xar_prev :: (using array: *Xar, iterator: *array.Iterator) -> *array.Element_Typ
     }
 
     return xar_get(array, iterator);
-}
+} @NoProfile
 
 xar_get :: inline (using array: *Xar, iterator: array.Iterator) -> *array.Element_Type {
     assert(iterator.chunk_pointer != null);
@@ -278,7 +278,7 @@ xar_get_chunk_and_index :: (using array: $T/Xar, index: int) -> chunk_index: int
     }
 
     return chunk_index, index_in_chunk, chunk_cap;
-}
+} @NoProfile
 
 xar_get_number_of_chunks_for_count :: (using array: *$T/Xar, count: int) -> int {
     // NOTE: close to a log_ceil_b2
@@ -287,7 +287,7 @@ xar_get_number_of_chunks_for_count :: (using array: *$T/Xar, count: int) -> int 
     number_of_chunks: u8 = (count > 0) * (last_chunk_i + 1); // i => c
     assert(number_of_chunks <= max_chunks);
     return number_of_chunks;
-}
+} @NoProfile
 
 #import "Basic";
 #import "Bit_Operations";
