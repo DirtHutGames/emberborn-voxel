@@ -2,6 +2,10 @@ ENABLE_ENSURE :: true;
 RHI_VALIDATION :: false;
 VULKAN_DEBUG :: false;
 
+USE_AVX2 := true;
+USE_AVX512 := false;
+
+
 offset_of :: ($T: Type, $member: string) -> int {
     for type_info(T).members {
         if it.name == member return it.offset_in_bytes;

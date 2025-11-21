@@ -11,6 +11,13 @@ ExitGame :: (world: *World, key_state: Key_Current_State) {
 } @RegisterInputAction
 
 main :: () {
+    // Query CPU support flags.
+    {
+        #import "Machine_X64";
+        cpu_info := get_cpu_info();
+        USE_AVX512 = check_feature(cpu_info.feature_leaves, .AVX512F | .AVX512DQ | .AVX512BW);
+        USE_AVX2 = check_feature(cpu_info.feature_leaves, .AVX2);
+    }
     init_allocators();
 
     // set the working directory to be the root of the project folder which is always 2 directories up from the binary itself.

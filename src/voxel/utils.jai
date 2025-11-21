@@ -49,9 +49,18 @@ sign_ext :: ($bits: u32, val: $T) -> T {
 
 // 64 bit mask of data[i] != 0.
 pack_bits_64 :: (data: *u8) -> u64 {
-    USE_AVX :: true;
+    if USE_AVX512 {
+        mask: u64;
+        #asm AVX512F, AVX512BW {
+            movdqu64 v:, [data];
+            pxor a:, a, a;
+            pcmpb m:, v, a, 4;
+            kmovq mask, m;
+        }
+        return mask;
+    }
 
-    #if USE_AVX {
+    if USE_AVX2 {
         mask_low  : u32;
         mask_high : u32;
 
