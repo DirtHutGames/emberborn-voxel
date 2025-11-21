@@ -49,13 +49,42 @@ sign_ext :: ($bits: u32, val: $T) -> T {
 
 // 64 bit mask of data[i] != 0.
 pack_bits_64 :: (data: *u8) -> u64 {
-    // #TODO: SIMD
-    mask: u64 = 0;
-    for 0..64-1 {
-        bit: u64 = cast(u64)(data[it] != 0);
-        mask |= bit << it;
+    USE_AVX :: true;
+
+    #if USE_AVX {
+        mask_low  : u32;
+        mask_high : u32;
+
+        #asm AVX, AVX2 {
+            movdqu low_vec:, [data];          // first 32 bytes
+            movdqu high_vec:, [data + 32];     // next 32 bytes
+
+            pxor   a:, a, a;     // ymm2 = 0
+
+            pcmpeqb low_vec, low_vec, a;        // (data[0..31] != 0 ? 0xFF : 0x00)
+            pcmpeqb high_vec, high_vec, a;      // (data[32..63] != 0 ? 0xFF : 0x00)
+
+            // Extract 32-bit masks from each vector
+            pmovmskb low:, low_vec;             // low  32 bits
+            pmovmskb high:, high_vec;           // high 32 bits
+
+            mov mask_low, low;
+            mov mask_high, high;
+        }
+
+        result: u64 = ~0;
+        result ^= mask_low;
+        result ^= (cast(u64)mask_high) << 32;
+
+        return result;
+    } else {
+        mask: u64 = 0;
+        for 0..64-1 {
+            bit: u64 = cast(u64)(data[it] != 0);
+            mask |= bit << it;
+        }
+        return mask;
     }
-    return mask;
 }
 
 floor :: (v: Vector3) -> Vector3i {
