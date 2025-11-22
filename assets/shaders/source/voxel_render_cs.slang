@@ -140,7 +140,7 @@ float3 get_sky_color(float3 ray_dir) {
 
     t = smoothstep(0.0, 1.0, t);
 
-    return lerp(horizon_color, zenith_color, t) / 10.;
+    return lerp(horizon_color, zenith_color, t);
 }
 
 void get_primary_ray(int2 screen_pos, out float3 ray_pos, out float3 ray_dir) {

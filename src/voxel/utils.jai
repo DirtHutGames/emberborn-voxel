@@ -65,17 +65,16 @@ pack_bits_64 :: (data: *u8) -> u64 {
         mask_high : u32;
 
         #asm AVX, AVX2 {
-            movdqu low_vec:, [data];          // first 32 bytes
-            movdqu high_vec:, [data + 32];     // next 32 bytes
+            movdqu low_vec:, [data];
+            movdqu high_vec:, [data + 32];
 
-            pxor   a:, a, a;     // ymm2 = 0
+            pxor   a:, a, a;
 
             pcmpeqb low_vec, low_vec, a;        // (data[0..31] != 0 ? 0xFF : 0x00)
             pcmpeqb high_vec, high_vec, a;      // (data[32..63] != 0 ? 0xFF : 0x00)
 
-            // Extract 32-bit masks from each vector
-            pmovmskb low:, low_vec;             // low  32 bits
-            pmovmskb high:, high_vec;           // high 32 bits
+            pmovmskb low:, low_vec;
+            pmovmskb high:, high_vec;
 
             mov mask_low, low;
             mov mask_high, high;
