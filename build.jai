@@ -44,7 +44,7 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
     options.backend = .X64;
     options.output_executable_name = OUTPUT_EXECUTABLE_NAME;
 
-    enable_optimizations := true;
+    enable_optimizations := false;
 
     if enable_optimizations {
         options.backend = .LLVM;

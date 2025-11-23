@@ -45,7 +45,7 @@ main :: () {
     load_all_assets();
 
     main_camera = spawn_entity(*g_world, Camera);
-    main_camera.tracking_offset = -Iso_Forward * 40 + Iso_Up * 130;
+    main_camera.tracking_offset = -Iso_Forward * 60 + Iso_Up * 100;
 
     generate_test_level(*g_world);
 
@@ -81,9 +81,12 @@ register_systems :: (world: *World) {
     register(world, process_keymap_actions,             .FIXED_TICK);
     register(world, send_player_input,                  .FIXED_TICK, .REMOTE_CLIENT_ONLY);
     register(world, update_player_movements,            .FIXED_TICK, .SERVER_ONLY);
+    register(world, apply_gravity,                      .FIXED_TICK, .SERVER_ONLY);
     register(world, update_positions_based_on_velocity, .FIXED_TICK, .PREDICTED);
     register(world, reset_player_movements,             .FIXED_TICK);
     register(world, physics_step,                       .FIXED_TICK, .SERVER_ONLY);
+    register(world, spawn_enemy_nearby,                 .FIXED_TICK, .SERVER_ONLY);
+    
 
     register(world, update_camera_follows,      .TICK, .CLIENT_ONLY);
     register(world, render_debug_ui,            .TICK, .CLIENT_ONLY);
@@ -152,6 +155,7 @@ g_should_exit: bool;
 #load "entities/player.jai";
 #load "entities/lights.jai";
 #load "entities/voxel_entity.jai";
+#load "entities/enemy.jai";
 
 #load "voxel/voxel_volume.jai";
 #load "voxel/voxel_edit.jai";

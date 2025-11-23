@@ -109,7 +109,7 @@ sync_voxel_data :: (rg: *RenderGraph, view_data: *RenderViewData, volume: *Voxel
     if !volume.arena then return false;
 
     if volume.storage == null {
-        storage_size : u64 : 1024 * 1024 * 500;  // 500MB for now.
+        storage_size : u64 : 1024 * 1024 * 200;  // 500MB for now.
 
         storage_buffer_info := RHIBufferCreateInfo.{
             size = storage_size,

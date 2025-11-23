@@ -8,6 +8,17 @@ fill_space :: (volume: *Voxel_Volume, min: Vector3, max: Vector3, material: u8) 
     }
 }
 
+fill_sector :: (volume: *Voxel_Volume, sector_pos: Vector3i, material: u8) {
+    sector := get_sector(volume, sector_pos, create = true, mark_as_dirty = ~0);
+
+    for 0..64-1 {
+        brick := get_brick(sector, it.(u32), create = true);
+        for voxel_index : 0..Brick.NUM_VOXELS-1 {
+            brick.data[voxel_index] = .{material};
+        }
+    }
+}
+
 replace_space :: (volume: *Voxel_Volume, min: Vector3, max: Vector3, material_to_replace: u8, material: u8) {
     for f: min.forward.(u32)..max.forward.(u32)-1 {
         for l: min.left.(u32)..max.left.(u32)-1 {

@@ -194,6 +194,16 @@ get_local_bounds :: (using volume: Voxel_Volume) -> AABB {
 
         sector_pos := SECTOR_SIZE * World_Sector_Indexer.get_pos(sector_index);
 
+        sector_alloc_mask := get_allocation_mask(sector);
+        // fast path for entirely full or empty sectors:
+        if sector_alloc_mask == ~0 {
+            sector_bounds := AABB.{make_vector3(sector_pos), make_vector3(sector_pos + SECTOR_SIZE), true};
+            result += sector_bounds;
+            continue;
+        } else if sector_alloc_mask == 0 {
+            continue;
+        }
+
         for brick_index : Bit_Iter.{get_allocation_mask(sector)} {
             brick := get_brick(sector, brick_index);
             
