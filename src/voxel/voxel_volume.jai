@@ -185,6 +185,23 @@ mark_all_dirty :: (using volume: *Voxel_Volume) {
     }
 }
 
+copy_volume :: (using volume: *Voxel_Volume, source: Voxel_Volume) {
+    for * source.sectors {
+        source_sector := it;
+        source_sector_index := it_index;
+
+        target_sector := get_sector(volume, World_Sector_Indexer.get_pos(source_sector_index), create = true);
+
+        for source_brick_index : Bit_Iter.{get_allocation_mask(source_sector)} {
+            source_brick := get_brick(source_sector, source_brick_index);
+            target_brick := get_brick(target_sector, source_brick_index, create = true);
+            memcpy(target_brick.data.data, source_brick.data.data, size_of(Voxel) * Brick.NUM_VOXELS);
+        }
+    }
+    memcpy(*volume.palette, *source.palette, size_of(Material) * volume.palette.count);
+    mark_all_dirty(volume);
+}
+
 get_local_bounds :: (using volume: Voxel_Volume) -> AABB {
     result: AABB;
     for * volume.sectors {

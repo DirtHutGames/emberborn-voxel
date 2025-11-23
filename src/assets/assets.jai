@@ -26,9 +26,22 @@ load_all_assets :: () {
 
     stbi_set_flip_vertically_on_load(1);
 
-    load_spritesheet("assets/player_character1.png",48, 0, 0,23,4);
+    preload_vox_model("assets/world.vox");
+    preload_vox_model("assets/player.vox");
+    preload_vox_model("assets/enemy.vox");
 
     log("Asset loading complete");
+}
+
+init_from_asset :: (filename: string, using volume: *Voxel_Volume) {
+    asset_volume := get_voxel_asset(filename);
+    copy_volume(volume, asset_volume);
+}
+
+get_voxel_asset :: (filename: string) -> *Voxel_Volume {
+    model := table_find_pointer(*vox_models, filename);
+    if model then return *model.volume;
+    return null;
 }
 
 get_spritesheet :: (filename: string) -> *SpriteSheet {
@@ -79,8 +92,24 @@ load_cubemap :: (filename: string) -> TextureHandle {
 
 #scope_file
 
+preload_vox_model :: (filename: string) {
+    model := table_add(*vox_models, filename, .{},, global_allocator);
+
+    // #todo: async
+    load_vox_file(filename, *model.volume,, global_allocator);
+}
+
+Voxel_Model :: struct {
+    volume: Voxel_Volume;
+
+    // wait on this condition variable to ensure the model is async loaded
+    // #todo
+    //ready: Condition_Variable;
+}
+
 sprite_sheets: Table(string, SpriteSheet);
 textures: Table(string, TextureHandle);
+vox_models: Table(string, Voxel_Model);
 
 #import "Hash_Table";
 #import "stb_image";

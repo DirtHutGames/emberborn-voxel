@@ -25,7 +25,7 @@ generate_test_level :: (world: *World) {
     center := box_center(bounds);
     move_entity_to(g_volume, -1 * .{center.x, center.y, bounds.max.z});
 
-    load_vox_model("assets/world.vox", *g_volume.volume,, global_allocator);
+    init_from_asset("assets/world.vox", *g_volume.volume,, global_allocator);
 
     g_volume.volume.relative_transform = .{};
     

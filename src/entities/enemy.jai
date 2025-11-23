@@ -21,7 +21,7 @@ spawn_enemy :: (world: *World, spawn_location: Vector3) -> Entity_Handle(Enemy) 
 
     enemy.replication.flags |= .REPLICATE_TO_CLIENT;
 
-    load_vox_model("assets/enemy.vox", *enemy.model,, global_allocator);
+    init_from_asset("assets/enemy.vox", *enemy.model,, global_allocator);
     move_entity_by(enemy, enemy.model.relative_transform);
     enemy.model.relative_transform = .{};
 

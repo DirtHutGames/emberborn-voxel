@@ -83,7 +83,7 @@ spawn_player :: (world: *World, player_id: u32) -> Entity_Handle(Player) {
     player.model.palette[8] = .{ color = .[80, 80, 80], emission = 0.};
     player.model.relative_transform = Vector3.{1, 1, 1} * -10;
 
-    load_vox_model("assets/player.vox", *player.model,, global_allocator);
+    init_from_asset("assets/player.vox", *player.model,, global_allocator);
 
     player.body.type = .BOX;
     player.body.collider.box = get_local_bounds(player.model);

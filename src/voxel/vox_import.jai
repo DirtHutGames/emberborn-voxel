@@ -1,4 +1,4 @@
-load_vox_model :: (filepath: string, volume: *Voxel_Volume) {
+load_vox_file :: (filepath: string, volume: *Voxel_Volume) {
     file_data, success := read_entire_file(filepath);
     if !success {
         log_error("Failed to read file: %\n", filepath);
