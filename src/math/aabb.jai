@@ -134,4 +134,4 @@ closest_point_on_aabb :: (using box: AABB, point: Vector3) -> Vector3, float {
     }
 
     return point_on_bounds, min_dist;
-}
+} @NoProfile

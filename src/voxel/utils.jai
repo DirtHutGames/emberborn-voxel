@@ -93,7 +93,7 @@ pack_bits_64 :: (data: *u8) -> u64 {
         }
         return mask;
     }
-}
+} @NoProfile
 
 floor :: (v: Vector3) -> Vector3i {
     return .{xx floor(v.x), xx floor(v.y), xx floor(v.z)};

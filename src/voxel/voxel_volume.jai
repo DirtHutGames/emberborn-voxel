@@ -96,7 +96,6 @@ Voxel_Volume :: struct {
 
     palette: [256] Material;
 
-
     // GPU Resources:
     storage: *RHIBuffer;
     occupancy: *RHIBuffer;

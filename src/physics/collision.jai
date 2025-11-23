@@ -10,10 +10,33 @@ Overlap_Event :: struct {
     overlapped: *Entity;
 }
 
+physics_init :: () {
+    num_cpus := get_number_of_processors();
+    assert(num_cpus >= 1);
+    if num_cpus > 128 then num_cpus = 128;
+    // don't include hyperthreads in the count.
+    num_cpus /= 2;
+    // Only use N-1 threads to allow the main thread to process work.
+    num_threads := max(num_cpus - 1, 1);
+
+    init(*physics_thread_group, num_threads, solver_proc,, global_allocator /* #todo */);
+    physics_thread_group.logging = false;
+
+    start(*physics_thread_group);
+}
+
+physics_shutdown :: () {
+    shutdown(*physics_thread_group,, global_allocator /* #todo */);
+}
+
 physics_step :: (world: *World) {
+    xar_reset(*world.physics_scene.overlap_events);
+    world.physics_scene.overlap_events.allocator = frame_allocator();
+
     update_physics_scene(world);
     overlaps := collect_broadphase_pairs(world);
-    solve(*world.physics_scene, overlaps);
+
+    dispatch_solve(*world.physics_scene, overlaps);
 }
 
 
@@ -83,30 +106,56 @@ collect_broadphase_pairs :: (using world: *World) -> Xar(Broadphase_Pair) {
     return overlaps;
 }
 
-solve :: (using physics_scene: *Physics_Scene, overlaps: Xar(Broadphase_Pair)) {
-    ZoneScoped();
+dispatch_solve :: (using scene: *Physics_Scene, overlap: Xar(Broadphase_Pair)) {
+    scoped_temp_alloc(scratch_arena);
 
-    xar_reset(*overlap_events);
-    overlap_events.allocator = frame_allocator();
+    NUM_ITERS :: 2;
+    for iter : 0..NUM_ITERS-1 {
+        remaining := overlap.count;
 
-    for overlaps {
-        is_overlap := false;
-        if it.needs_solve {
-            NUM_SOLVER_ITERS :: 2;
-            for iter : 0..NUM_SOLVER_ITERS-1 {
-                box_in_voxel_space := translate(it.a.collider.box, it.a.entity.position - (it.b.entity.position + it.b.collider.voxel.relative_transform));
-                depth, penetration := voxel_vs_box_fast(it.b.collider.voxel, box_in_voxel_space, it.b.entity.position + it.b.collider.voxel.relative_transform);
-                if depth > 0.0001 {
-                    is_overlap = true;
-                    move_entity_by(it.a.entity, penetration);
+        for overlap {
+            work := New(Solver_Work_Unit,, arena_allocator(scratch_arena));
+
+            work.pair = it;
+            add_work(*physics_thread_group, work);
+        }
+
+        while remaining > 0 {
+            results := get_completed_work(*physics_thread_group);
+            for results {
+                remaining -= 1;
+
+                result := cast(*Solver_Work_Unit) it;
+
+                if result.was_overlap {
+                    // #todo: ensure this pair was only added once.
+                    xar_add(*scene.overlap_events, .{result.pair.a.entity, result.pair.b.entity});
+
+                    if result.pair.needs_solve {
+                        move_entity_by(result.pair.a.entity, result.resolve_vector);
+                    }
                 }
             }
         }
-
-        if is_overlap {
-            xar_add(*overlap_events, .{it.a.entity, it.b.entity});
-        }
     }
+}
+
+solver_proc :: (group: *Thread_Group, thread: *Thread, data: *void) -> Thread_Continue_Status {
+    ZoneScoped();
+
+    work := cast(*Solver_Work_Unit) data;
+
+    a := work.pair.a;
+    b := work.pair.b;
+
+    box_in_voxel_space := translate(a.collider.box, a.entity.position - (b.entity.position + b.collider.voxel.relative_transform));
+    depth, penetration := voxel_vs_box_fast(b.collider.voxel, box_in_voxel_space, b.entity.position + b.collider.voxel.relative_transform);
+    if depth > 0.0001 {
+        work.resolve_vector = penetration;
+        work.was_overlap = true;
+    }
+
+    return .CONTINUE;
 }
 
 Physics_Proxy :: struct {
@@ -120,6 +169,15 @@ Broadphase_Pair :: struct {
     needs_solve: bool;
 }
 
+Solver_Work_Unit :: struct {
+    // inputs
+    pair: Broadphase_Pair;
+
+    // outputs
+    resolve_vector: Vector3;
+    was_overlap: bool;
+}
+
 get_coarse_bounds :: (body: $T/interface Any_Physics_Body) -> AABB {
     if #complete body.type == {
         case .VOXEL;
@@ -128,5 +186,7 @@ get_coarse_bounds :: (body: $T/interface Any_Physics_Body) -> AABB {
             return body.collider.box;
     }
 }
+
+physics_thread_group: Thread_Group;
 
 #load "collision_tests.jai";

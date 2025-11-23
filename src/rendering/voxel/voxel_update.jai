@@ -29,6 +29,8 @@ Gpu_Sector_Update :: struct {
 Gpu_Material_Palette :: struct {
     buffer: *RHIBuffer;
     mapped: *u64;
+    // cache of the material data in cpu memory to avoid expensive gpu memory reads.
+    cached: [256] u64;
 }
 
 voxel_update_pipeline: RHIComputePipeline;
@@ -129,7 +131,7 @@ sync_voxel_data :: (rg: *RenderGraph, view_data: *RenderViewData, volume: *Voxel
 
         volume.storage = rhi_buffer_create(storage_buffer_info, .DEVICE_LOCAL_BIT, 0, false, volume.arena);
         volume.occupancy = rhi_buffer_create(occupancy_buffer_info, .DEVICE_LOCAL_BIT, 0, false, volume.arena);
-        volume.gpu_palette.buffer = rhi_buffer_create(palette_buffer_info, .DEVICE_LOCAL_BIT | .HOST_VISIBLE_BIT , 0, false, volume.arena);
+        volume.gpu_palette.buffer = rhi_buffer_create(palette_buffer_info, .DEVICE_LOCAL_BIT | .HOST_VISIBLE_BIT, 0, false, volume.arena);
         // keep the buffer mapped for now. #TODO: is this necessary?
         volume.gpu_palette.mapped = rhi_buffer_map(volume.gpu_palette.buffer);
         rhi_debug_set_object_name(volume.storage, "Voxel Storage");
@@ -140,12 +142,13 @@ sync_voxel_data :: (rg: *RenderGraph, view_data: *RenderViewData, volume: *Voxel
 
     // Update material palette:
     {
-        palette := volume.gpu_palette;
+        palette := *volume.gpu_palette;
         needs_flush := false;
         for volume.palette {
             encoded := encode(it);
-            if palette.mapped[it_index] != encoded {
+            if palette.cached[it_index] != encoded {
                 palette.mapped[it_index] = encoded;
+                palette.cached[it_index] = encoded;
                 needs_flush = true;
             }
         }

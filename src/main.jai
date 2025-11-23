@@ -41,6 +41,7 @@ main :: () {
     imgui_init();
     shader_watcher_init();
     rendering_init();
+    physics_init();
 
     load_all_assets();
 
@@ -69,6 +70,7 @@ main :: () {
         destroy_resources(it._Voxel_Volume);
     }
 
+    physics_shutdown();
     rendering_shutdown();
     imgui_shutdown();
     window_system_shutdown();
@@ -190,3 +192,4 @@ g_should_exit: bool;
 #import "raddbg_markup";
 #import "Random";
 #import "tracy";
+#import "Thread";

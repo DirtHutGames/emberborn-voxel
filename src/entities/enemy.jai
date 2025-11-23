@@ -25,6 +25,8 @@ spawn_enemy :: (world: *World, spawn_location: Vector3) -> Entity_Handle(Enemy) 
     move_entity_by(enemy, enemy.model.relative_transform);
     enemy.model.relative_transform = .{};
 
+    //fill_sphere(*enemy.model, .{10, 10, 10}, 10, 8);
+
     enemy.body.type = .BOX;
     enemy.body.collider.box = get_local_bounds(enemy.model);
 
