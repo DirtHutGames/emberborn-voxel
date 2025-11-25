@@ -44,7 +44,7 @@ recompute_view_proj :: (using camera: *Camera) {
 }
 
 update_camera_follows :: (world: *World) {
-    alpha := 1. - pow(0.7, g_time.delta_time * 60.);
+    alpha := 1. - pow(0.7, context.timestep * 60.);
     for cam : each_entity(world, Camera) {
         found, entity := resolve(*cam.entity_to_track);
         if found {

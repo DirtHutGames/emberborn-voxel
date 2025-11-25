@@ -10,6 +10,8 @@ ExitGame :: (world: *World, key_state: Key_Current_State) {
     g_should_exit = true;
 } @RegisterInputAction
 
+#add_context timestep: float;
+
 main :: () {
     // Query CPU support flags.
     {

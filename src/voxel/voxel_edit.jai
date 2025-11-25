@@ -121,5 +121,5 @@ build_stuff :: (world: *World) {
             }
         }
     }
-    brush_cooldown -= g_time.delta_time;
+    brush_cooldown -= context.timestep;
 }

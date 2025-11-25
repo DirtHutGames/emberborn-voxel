@@ -4,11 +4,11 @@ Debug_Line :: struct {
     lifetime: float;
 }
 
-draw_debug_line :: (start: Vector3, end: Vector3, color: Vector3 = .{1., 0., 0.}, lifetime: float = 0) {
+draw_debug_line :: (start: Vector3, end: Vector3, color: Vector3 = .{1., 0., 0.}, lifetime: float = context.timestep) {
     xar_add(*lines_to_draw, .{.{start, color}, .{end, color}, lifetime},, arena_allocator(persistent_arena));
 }
 
-draw_debug_box :: (using aabb: AABB, color: Vector3 = .{1., 0., 0.}, lifetime: float = 0) {
+draw_debug_box :: (using aabb: AABB, color: Vector3 = .{1., 0., 0.}, lifetime: float = context.timestep) {
     // Extract all 8 corners
     p000 := Vertex3D.{.{min.x, min.y, min.z}, color};
     p100 := Vertex3D.{.{max.x, min.y, min.z}, color};

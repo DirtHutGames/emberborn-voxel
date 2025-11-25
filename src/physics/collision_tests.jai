@@ -16,7 +16,7 @@ voxel_vs_box :: (volume: *Voxel_Volume, volume_local_box: AABB, debug_worldspace
                     voxel_box := make_aabb(make_vector3(pos) + make_vector3(0.5), make_vector3(1));
 
                     if show_collisions {
-                        draw_debug_box(translate(voxel_box, debug_worldspace_position), lifetime = g_time.FIXED_TIME_STEP);
+                        draw_debug_box(translate(voxel_box, debug_worldspace_position));
                     }
 
                     minkowsky := minkowsky_difference(voxel_box, volume_local_box);

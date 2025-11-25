@@ -49,6 +49,7 @@ execute :: (world: *World, $phase: System_Phase) {
     ZoneScoped(#run tprint("Phase::%", phase));
 
     start := seconds_since_init();
+    context.timestep = ifx phase == .FIXED_TICK then g_time.FIXED_TIME_STEP else g_time.delta_time;
     for world.systems.phases[phase].all {
         if test_flag_bit(it.flags, .SERVER_ONLY) && !g_is_server {
             continue;
