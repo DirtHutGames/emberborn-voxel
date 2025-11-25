@@ -40,8 +40,7 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
     copy_commonly_propagated_fields(get_build_options(), *options);
     options.cpu_target = cpu_target;
     options.os_target  = os_target;
-    // default to compiling with the x64 backend as it is usually much faster than llvm
-    options.backend = .X64;
+    options.backend = .LLVM;
     options.output_executable_name = OUTPUT_EXECUTABLE_NAME;
 
     enable_optimizations := false;

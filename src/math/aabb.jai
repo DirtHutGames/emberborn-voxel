@@ -25,7 +25,7 @@ make_aabb :: inline (center: Vector3, extent: Vector3) -> AABB {
 }
 
 // returns true if the bounding box contains the vector
-is_inside :: inline (using box: AABB, vec: Vector3) -> bool {
+is_inside :: inline (using box: AABB, vec: Vector3) -> bool #symmetric {
     ensure(box.valid);
     return  (vec.x >= min.x && vec.x <= max.x) &&
             (vec.y >= min.y && vec.y <= max.y) &&

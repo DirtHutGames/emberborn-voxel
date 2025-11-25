@@ -2,7 +2,7 @@ ENABLE_ENSURE :: true;
 RHI_VALIDATION :: false;
 VULKAN_DEBUG :: false;
 
-USE_AVX2 := true;
+USE_AVX2 := false;
 USE_AVX512 := false;
 
 
@@ -145,17 +145,17 @@ Bit_Iter :: struct {
 
 for_expansion :: (iter: Bit_Iter, body: Code, flags: For_Flags) #expand {
     mask := iter.val;
-    `it: u32 = 0;
-    `it_index := 0;
+    index := 0;
 
     while (mask != 0) {
         bit := ctz(mask);
-        it = xx bit;
+        `it : u32 = xx bit;
+        `it_index := index;
 
         #insert body;
 
         mask &= mask - 1;
-        it_index += 1;
+        index += 1;
     }
 }
 

@@ -6,19 +6,8 @@ generate_test_level :: (world: *World) {
     g_volume.body.type = .VOXEL;
     g_volume.body.collider.voxel = *g_volume.volume;
 
-    for f: 0..24 {
-        for l: 0..24 {
-            for u: 0..5 {
-                fill_sector(*g_volume.volume, .{forward = xx f, left = xx l, up = xx u}, 253);
-            }
-        }
-    }
-
-    for f: 0..24 {
-        for l: 0..24 {
-            fill_sector(*g_volume.volume, .{forward = xx f, left = xx l, up = 5}, 232);
-        }
-    }
+    fill_bricks_in_region(*g_volume.volume, .{.{}, .{767, 767, 160}, true}, 253);
+    fill_bricks_in_region(*g_volume.volume, .{.{0, 0, 160}, .{767, 767, 193}, true}, 232);
     
     // move the volume so that the center is at 0,0 in x/y and top of the volume is at z=0
     bounds := get_local_bounds(g_volume.volume);

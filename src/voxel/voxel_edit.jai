@@ -8,6 +8,37 @@ fill_space :: (volume: *Voxel_Volume, min: Vector3, max: Vector3, material: u8) 
     }
 }
 
+fill_bricks_in_region :: (volume: *Voxel_Volume, region: AABB, material: u8) {
+    if USE_AVX2 || USE_AVX512 {
+        traverse_region_simd(volume, region, #code {
+            mat := `material;
+            if USE_AVX512 {
+                #asm AVX, AVX2, AVX512BW {
+                    pbroadcastb voxels, `mat; // broadcast (splat, fill, copy) the value "mat" into the voxels register
+                }
+            } else {
+                #asm AVX, AVX2 {
+                    movd t:, `mat;
+                    pbroadcastb voxels, t;
+                }
+            }
+        }, filter = #code {
+            sector_mask = ~0; // #todo: fine grained filter over just the region instead of just the sectors
+        }, create_empty = true);
+    } else {
+        traverse_region(volume, region, #code {
+            voxel.material = `material;
+        }, filter = #code {
+            for brick_index : 0..64-1 {
+                brick_pos := make_vector3(sector_pos + Mask_Indexer.get_pos(brick_index) * Brick_Indexer.SIZE);
+                if is_inside(brick_pos, region) {
+                    sector_mask |= ((cast(u64)1) << brick_index);
+                }
+            }
+        }, create_empty = true);
+    }
+}
+
 fill_sector :: (volume: *Voxel_Volume, sector_pos: Vector3i, material: u8) {
     sector := get_sector(volume, sector_pos, create = true, mark_as_dirty = ~0);
 

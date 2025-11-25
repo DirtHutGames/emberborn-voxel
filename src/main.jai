@@ -15,8 +15,8 @@ main :: () {
     {
         #import "Machine_X64";
         cpu_info := get_cpu_info();
-        USE_AVX512 = check_feature(cpu_info.feature_leaves, .AVX512F | .AVX512DQ | .AVX512BW);
-        USE_AVX2 = check_feature(cpu_info.feature_leaves, .AVX2);
+        //USE_AVX512 = check_feature(cpu_info.feature_leaves, .AVX512F | .AVX512DQ | .AVX512BW);
+        //USE_AVX2 = check_feature(cpu_info.feature_leaves, .AVX2);
     }
     init_allocators();
 
@@ -28,6 +28,11 @@ main :: () {
     }
 
     log_init();
+    {
+        log("SIMD feature flags:");
+        log("\tAVX2: %", USE_AVX2);
+        log("\tAVX512: %", USE_AVX512);
+    }
 
     parse_cmd_line();
     register_all_input_actions(*global_key_map);
@@ -193,3 +198,4 @@ g_should_exit: bool;
 #import "Random";
 #import "tracy";
 #import "Thread";
+#import "SIMD";

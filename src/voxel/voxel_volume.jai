@@ -202,7 +202,108 @@ copy_volume :: (using volume: *Voxel_Volume, source: Voxel_Volume) {
     mark_all_dirty(volume);
 }
 
-get_local_bounds :: (using volume: Voxel_Volume) -> AABB {
+traverse_region_simd :: (volume: *Voxel_Volume, region: AABB, $body: Code, create_empty := false, filter: Code = #code get_allocation_mask(sector)) #expand {
+    min := floor(region.min) >> (Brick_Indexer.SHIFT + Mask_Indexer.SHIFT);
+    max := ceil(region.max) >> (Brick_Indexer.SHIFT + Mask_Indexer.SHIFT);
+
+    for x: min.x..max.x-1 { for y: min.y..max.y-1 { for z: min.z..max.z-1 {
+        sector_index: u32 = cast(u32) World_Sector_Indexer.get_index(x, y, z);
+        sector_pos := SECTOR_SIZE * World_Sector_Indexer.get_pos(sector_index);
+
+        sector := get_sector(volume, World_Sector_Indexer.get_pos(sector_index), create = create_empty);
+        if !sector {
+            continue;
+        }
+
+        sector_mask: u64 = 0;
+        #insert,scope() filter;
+        dirty_mask: u64 = 0;
+
+        for brick_index : Bit_Iter.{sector_mask} {
+            brick := get_brick(sector, brick_index, create = create_empty);
+            if !brick then continue;
+
+            brick_pos := sector_pos + Mask_Indexer.get_pos(brick_index) * Brick_Indexer.SIZE;
+            
+            dirty := false;
+            for index : 0..((Brick.NUM_VOXELS / 16) - 1) {
+                base_index := index * 16;
+                data := brick.data.data;
+
+                change_mask: s16;
+
+                #asm AVX,AVX2 {
+                    movdqu voxels:, [data + base_index];
+                    movdqu old_voxels:, voxels;
+                }
+
+                #insert,scope() body;
+
+                #asm AVX,AVX2 {
+                    movdqu [data + base_index], voxels;
+                    pcmpeqb changed:, voxels, old_voxels;
+                    pmovmskb change_mask, changed;
+                }
+
+                if change_mask != 0xFFFF {
+                    dirty = true;
+                }
+            }
+            dirty_mask |= ((cast(u64)dirty) << brick_index.(u64));
+        }
+
+        sector_dirty_mask := table_find_pointer(*volume.dirty_locations, sector_index,, arena_allocator(volume.arena));
+        if !sector_dirty_mask {
+            sector_dirty_mask = table_add(*volume.dirty_locations, sector_index, dirty_mask,, arena_allocator(volume.arena));
+        }
+        sector_dirty_mask.* = dirty_mask;
+    }}}
+}
+
+traverse_region :: (volume: *Voxel_Volume, region: AABB, $body: Code, create_empty := false, filter: Code = #code get_allocation_mask(sector)) #expand {
+    min := floor(region.min) >> (Brick_Indexer.SHIFT + Mask_Indexer.SHIFT);
+    max := ceil(region.max) >> (Brick_Indexer.SHIFT + Mask_Indexer.SHIFT);
+
+    for x: min.x..max.x-1 { for y: min.y..max.y-1 { for z: min.z..max.z-1 {
+        sector_index: u32 = cast(u32) World_Sector_Indexer.get_index(x, y, z);
+
+        sector := get_sector(volume, World_Sector_Indexer.get_pos(sector_index), create = create_empty);
+        if !sector {
+            continue;
+        }
+
+        sector_pos := SECTOR_SIZE * World_Sector_Indexer.get_pos(sector_index);
+        sector_mask: u64 = 0;
+        #insert,scope() filter;
+        dirty_mask: u64 = 0;
+
+        for brick_index : Bit_Iter.{sector_mask} {
+            brick := get_brick(sector, brick_index, create = create_empty);
+            if !brick then continue;
+
+            brick_pos := sector_pos + Mask_Indexer.get_pos(brick_index) * Brick_Indexer.SIZE;
+            
+            dirty := false;
+            for * voxel, voxel_index : brick.data {
+                old_voxel := voxel.*;
+                #insert,scope() body;
+
+                if old_voxel != voxel.* {
+                    dirty = true;
+                }
+            }
+            dirty_mask |= ((cast(u64)dirty) << brick_index.(u64));
+        }
+
+        sector_dirty_mask := table_find_pointer(*volume.dirty_locations, sector_index,, arena_allocator(volume.arena));
+        if !sector_dirty_mask {
+            sector_dirty_mask = table_add(*volume.dirty_locations, sector_index, dirty_mask,, arena_allocator(volume.arena));
+        }
+        sector_dirty_mask.* = dirty_mask;
+    }}}
+}
+
+get_local_bounds :: (volume: Voxel_Volume) -> AABB {
     result: AABB;
     for * volume.sectors {
         sector := it;
@@ -239,6 +340,7 @@ get_local_bounds :: (using volume: Voxel_Volume) -> AABB {
             }
         }
     }
+
     return result;
 }
 

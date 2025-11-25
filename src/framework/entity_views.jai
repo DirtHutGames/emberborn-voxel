@@ -6,31 +6,22 @@ for_expansion :: (iter: Fragment_Iter, body: Code, flags: For_Flags) #expand {
     `it_index := 0;
     `it: Entity_View(iter.types) = ---;
 
-    // this is really dumb, but unfortunately this is currently the simplest way to ensure the debugger is usable
-    views: Xar(Entity_View(iter.types));
-    views.allocator = frame_allocator();
-
     #insert -> string {
         sb: String_Builder;
         for ENTITY_TYPES {
             has_all, names := entity_type_has_all(it, iter.types);
             if has_all {
                 sbprint(*sb, "for entity, index : iter.entities.by_type._% {\n", it);
-                sbprint(*sb, "view := xar_add(*views);\n");
-                sbprint(*sb, "view._entity = make_dynamic_handle(iter.entities, entity, index);\n");
+                sbprint(*sb, "`it._entity = make_dynamic_handle(iter.entities, entity, index);\n");
                 for 0..iter.types.count-1 {
-                    sbprint(*sb, "view._% = *entity.%;\n", iter.types[it], names[it]);
+                    sbprint(*sb, "`it._% = *entity.%;\n", iter.types[it], names[it]);
                 }
+                sbprint(*sb, "#insert body;");
+                sbprint(*sb, "it_index += 1;");
                 sbprint(*sb, "}\n", it);
             }
         }
         return builder_to_string(*sb);
-    }
-
-    for view : views {
-        `it = view;
-        #insert body;
-        `it_index += 1;
     }
 }
 
