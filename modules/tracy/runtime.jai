@@ -46,7 +46,7 @@
     // Tracy requires these libs to work.
     #if OS == .WINDOWS {
         #library,system,link_always "ws2_32";
-        #library,system,link_always "msvcprtd";
+        #library,system,link_always "msvcprt";
         #library,system,link_always "advapi32";
         #library,system,link_always "user32";
     } else {
