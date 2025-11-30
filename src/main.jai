@@ -17,8 +17,8 @@ main :: () {
     {
         #import "Machine_X64";
         cpu_info := get_cpu_info();
-        //USE_AVX512 = check_feature(cpu_info.feature_leaves, .AVX512F | .AVX512DQ | .AVX512BW);
-        //USE_AVX2 = check_feature(cpu_info.feature_leaves, .AVX2);
+        USE_AVX512 = check_feature(cpu_info.feature_leaves, .AVX512F | .AVX512DQ | .AVX512BW);
+        USE_AVX2 = check_feature(cpu_info.feature_leaves, .AVX2);
     }
     init_allocators();
 
@@ -95,7 +95,7 @@ register_systems :: (world: *World) {
     register(world, reset_player_movements,             .FIXED_TICK);
     register(world, physics_step,                       .FIXED_TICK, .SERVER_ONLY);
     register(world, spawn_enemy_nearby,                 .FIXED_TICK, .SERVER_ONLY);
-    
+
 
     register(world, update_camera_follows,      .TICK, .CLIENT_ONLY);
     register(world, render_debug_ui,            .TICK, .CLIENT_ONLY);
