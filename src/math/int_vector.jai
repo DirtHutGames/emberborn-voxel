@@ -50,8 +50,12 @@ operator * :: (a: Vector3i, b: s32 ) -> Vector3i {
     return .{a.x * b, a.y * b, a.z * b};
 }
 
-operator + :: (a: Vector3i, b: Vector3i) -> Vector3i #symmetric {
+operator + :: (a: Vector3i, b: Vector3i) -> Vector3i {
     return .{a.x + b.x, a.y + b.y, a.z + b.z};
+}
+
+operator - :: (a: Vector3i, b: Vector3i) -> Vector3i {
+    return .{a.x - b.x, a.y - b.y, a.z - b.z};
 }
 
 operator + :: (a: Vector3i, b: s32) -> Vector3i #symmetric {

@@ -175,6 +175,11 @@ get_voxel :: (using volume: *Voxel_Volume, pos: Vector3i) -> Voxel {
     return ifx brick then brick.data[Brick_Indexer.get_index(pos)] else .{};
 }
 
+get_voxel_ptr :: (using volume: *Voxel_Volume, pos: Vector3i) -> *Voxel {
+    brick := get_brick(volume, pos >> Brick_Indexer.SHIFT, false, false);
+    return ifx brick then *brick.data[Brick_Indexer.get_index(pos)] else null;
+}
+
 is_empty :: (vox: Voxel) -> bool {
     return vox.material == 0;
 }
@@ -224,7 +229,7 @@ traverse_region_simd :: (volume: *Voxel_Volume, region: AABB, $body: Code, creat
             if !brick then continue;
 
             brick_pos := sector_pos + Mask_Indexer.get_pos(brick_index) * Brick_Indexer.SIZE;
-            
+
             dirty := false;
             for index : 0..((Brick.NUM_VOXELS / 16) - 1) {
                 base_index := index * 16;
@@ -282,7 +287,7 @@ traverse_region :: (volume: *Voxel_Volume, region: AABB, $body: Code, create_emp
             if !brick then continue;
 
             brick_pos := sector_pos + Mask_Indexer.get_pos(brick_index) * Brick_Indexer.SIZE;
-            
+
             dirty := false;
             for * voxel, voxel_index : brick.data {
                 old_voxel := voxel.*;
@@ -323,7 +328,7 @@ get_local_bounds :: (volume: Voxel_Volume) -> AABB {
 
         for brick_index : Bit_Iter.{get_allocation_mask(sector)} {
             brick := get_brick(sector, brick_index);
-            
+
             brick_pos := sector_pos + Mask_Indexer.get_pos(brick_index) * Brick_Indexer.SIZE;
 
             occ_mask: [Brick.NUM_VOXELS / 64] u64;
@@ -432,5 +437,3 @@ Mask_Indexer :: Linear_Indexer(2, 2, false); // 4 x 4 x 4 (64 bit mask)
 Brick_Indexer :: Linear_Indexer(3, 3, false);
 
 #load "utils.jai";
-
-
