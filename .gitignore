@@ -1,5 +1,6 @@
 .build/
 bin/
 saved/
+.zed/
 
 imgui.ini
