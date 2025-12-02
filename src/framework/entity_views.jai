@@ -82,7 +82,8 @@ entity_type_has_all :: (entity_type: Type, types: [] Type) -> bool, [] string {
 }
 
 member_has_type :: (ti: Type_Info_Struct_Member, target: *Type_Info) -> bool, string {
-    if ti.type == target {
+    #import "Compiler";
+    if ti.type == target || is_subclass_of(ti.type, target.(*Type_Info_Struct).name) {
         return true, ti.name;
     }
 
@@ -100,7 +101,8 @@ member_has_type :: (ti: Type_Info_Struct_Member, target: *Type_Info) -> bool, st
 
 get_member_offset :: (ti: Type_Info_Struct, target: *Type_Info) -> s64 {
     get_member_offset :: (ti: Type_Info_Struct_Member, target: *Type_Info) -> s64 {
-        if ti.type == target {
+        #import "Compiler";
+        if ti.type == target || is_subclass_of(ti.type, target.(*Type_Info_Struct).name) {
             return ti.offset_in_bytes;
         }
 

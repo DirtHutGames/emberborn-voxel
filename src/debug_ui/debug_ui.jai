@@ -8,6 +8,7 @@ render_debug_ui :: (world: *World) {
 
     if ImGui.Begin("Debug Flags", null) {
         ImGui.Checkbox("Show Collisions", *show_collisions);
+        ImGui.Checkbox("Enable Simulation Stepping", *enable_sim_stepping);
     }
     ImGui.End();
 
@@ -47,7 +48,7 @@ render_debug_ui :: (world: *World) {
 
             ImGui.InputInt("brush size", *brush_size);
         }
-    
+
     }
     ImGui.End();
 
@@ -100,6 +101,6 @@ render_stats_overlay :: () {
     ImGui.End();
 }
 
-brush_size: s32;
-current_material: u8;
+brush_size: s32 = 10;
+current_material: u8 = 121;
 current_volume_index: s32;

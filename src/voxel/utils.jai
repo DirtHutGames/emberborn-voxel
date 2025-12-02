@@ -42,6 +42,12 @@ get_linear_index :: (pos: Vector3u, size_h: u32, size_v: u32) -> u32 {
            (pos.up & (size_v - 1)) * (size_h * size_h);
 }
 
+get_linear_index :: (pos: Vector3i, size_h: s32, size_v: s32) -> s32 {
+    return (pos.forward) +
+           (pos.left) * size_h +
+           (pos.up) * (size_h * size_h);
+}
+
 sign_ext :: ($bits: u32, val: $T) -> T {
     SIGN_MASK :: (cast(T) 1) << (bits - 1);
     return (val ^ SIGN_MASK) - SIGN_MASK;

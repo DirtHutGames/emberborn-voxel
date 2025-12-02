@@ -78,6 +78,10 @@ operator >> :: (a: Vector3i, b: s32) -> Vector3i {
     return .{a.x >> b, a.y >> b, a.z >> b};
 }
 
+operator & :: (a: Vector3i, b: s32) -> Vector3i {
+    return .{a.x & b, a.y & b, a.z & b};
+}
+
 Vector2i :: struct {
     x, y: s32;
 }

@@ -33,6 +33,24 @@ ctz :: inline (x: u64) -> s32 {
     return result-1;
 }
 
+count_leading_zero_bits :: inline (x: u64) -> u8 {
+    n: u8 = ---;
+    #if CPU == .X64 {
+        #asm {
+            lzcnt n, x;
+        }
+    } else {
+        if x == 0 return(64);
+        n = 0;
+        if x <= 0x00000000FFFFFFFF { n = n + 32; x = x << 32; }
+        if x <= 0x0000FFFFFFFFFFFF { n = n + 16; x = x << 16; }
+        if x <= 0x00FFFFFFFFFFFFFF { n = n +  8; x = x <<  8; }
+        if x <= 0x0FFFFFFFFFFFFFFF { n = n +  4; x = x <<  4; }
+        if x <= 0x3FFFFFFFFFFFFFFF { n = n +  2; x = x <<  2; }
+        if x <= 0x7FFFFFFFFFFFFFFF { n = n +  1; }
+    }
+    return n;
+}
 
 get_bitfield :: inline (bitfield: $T, $$offset: T, $$bits: T) -> T {
     mask: T = (1 << bits) - 1;
@@ -120,7 +138,7 @@ TempNew :: ($T: Type, $initialized := true) -> *T {
 }
 
 #if ENABLE_ENSURE {
-    ensure :: inline (val: bool, msg: string = "", args: ..Any) -> bool {
+    ensure :: (val: bool, msg: string = "", args: ..Any) -> bool {
         if !val {
             log_error("Ensure condition failed: %", tprint(msg, ..args));
             debug_break();
@@ -145,19 +163,32 @@ Bit_Iter :: struct {
 
 for_expansion :: (iter: Bit_Iter, body: Code, flags: For_Flags) #expand {
     mask := iter.val;
-    index := 0;
+    `it : u32 = 0;
+    `it_index := 0;
 
-    while (mask != 0) {
-        bit := ctz(mask);
-        `it : u32 = xx bit;
-        `it_index := index;
+    REVERSE :: cast(bool) (flags & .REVERSE);
+    #if REVERSE {
+        #assert(!REVERSE, "reverse iteration on bits is not yet working.");
+        while (mask != 0) {
+            bit := 31 - count_leading_zero_bits(mask);
+            it = xx bit;
 
-        #insert body;
+            defer mask &= cast,trunc(u64) ~(1 << bit);
+            defer `it_index += 1;
 
-        mask &= mask - 1;
-        index += 1;
+            #insert body;
+        }
+    } else {
+        while (mask != 0) {
+            bit := ctz(mask);
+            it = xx bit;
+
+            defer mask &= mask - 1;
+            defer `it_index += 1;
+
+            #insert body;
+        }
     }
 }
 
 sbprint :: print_to_builder;
-

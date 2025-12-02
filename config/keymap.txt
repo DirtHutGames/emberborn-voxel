@@ -22,5 +22,5 @@ MB1	Attack
 S-Esc ExitGame
 
 # Debug:
-F2   ResetTAAHistory
+F2   StepSim
 C-A-F11 RecompileAllShaders

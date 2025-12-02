@@ -53,6 +53,16 @@ get_occupancy_mask :: (using brick: Brick, dest: [] u64) {
     }
 }
 
+is_empty :: (using brick: Brick) -> bool {
+    // #TODO: Perf. This could do something smarter.
+    index: u32 = 0;
+    while index < NUM_VOXELS {
+        if pack_bits_64(cast(*u8) *data[index]) != 0 then return false;
+        index += 64;
+    }
+    return true;
+}
+
 // 4x4x4 region of bricks
 Sector :: struct {
     storage: Xar(Brick);
@@ -117,10 +127,7 @@ init_arena :: (volume: *Voxel_Volume) {
     volume.dirty_locations.allocator = arena_allocator(volume.arena);
 }
 
-get_sector :: (volume: *Voxel_Volume, pos: Vector3i, create := false, mark_as_dirty : u64 = 0) -> *Sector {
-    if !World_Sector_Indexer.in_bounds(pos) return null;
-
-    sector_index: u32 = World_Sector_Indexer.get_index(pos);
+get_sector :: (volume: *Voxel_Volume, sector_index: u32, create := false, mark_as_dirty : u64 = 0) -> *Sector {
     sector := table_find_pointer(*volume.sectors, sector_index);
     if !sector && create {
         if !volume.arena {
@@ -136,6 +143,13 @@ get_sector :: (volume: *Voxel_Volume, pos: Vector3i, create := false, mark_as_di
     }
 
     return sector;
+}
+
+get_sector :: (volume: *Voxel_Volume, pos: Vector3i, create := false, mark_as_dirty : u64 = 0) -> *Sector {
+    if !World_Sector_Indexer.in_bounds(pos) return null;
+
+    sector_index: u32 = World_Sector_Indexer.get_index(pos);
+    return get_sector(volume, sector_index, create, mark_as_dirty);
 }
 
 get_brick :: (volume: *Voxel_Volume, pos: Vector3i, create := false, mark_as_dirty := false) -> *Brick {

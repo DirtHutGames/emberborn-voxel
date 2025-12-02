@@ -116,8 +116,14 @@ build_stuff :: (world: *World) {
             if hit.distance > 0 {
                 fill_sphere(*it.volume, make_vector3(hit.voxel_pos), cast(float) brush_size, current_material);
                 brush_cooldown = brush_delay;
-                draw_debug_line(main_camera.position, make_vector3(hit.voxel_pos) + it.position + it.volume.relative_transform, .{1, 0, 1}, lifetime = 2);
-                draw_debug_box(make_aabb(make_vector3(hit.voxel_pos) + it.position + it.volume.relative_transform, .{1, 1, 1}), .{1, 0, 1}, lifetime = 2);
+            }
+        }
+        for each_entity(world, Simulated_Voxel_Entity) {
+            hit := ray_cast(*it.volume, main_camera.position - it.position, dir);
+
+            if hit.distance > 0 {
+                fill_sphere(*it.volume, make_vector3(hit.voxel_pos), cast(float) brush_size, current_material);
+                brush_cooldown = brush_delay;
             }
         }
     }

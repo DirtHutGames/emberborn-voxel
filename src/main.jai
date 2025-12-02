@@ -49,6 +49,7 @@ main :: () {
     shader_watcher_init();
     rendering_init();
     physics_init();
+    simulation_init();
 
     load_all_assets();
 
@@ -77,6 +78,7 @@ main :: () {
         destroy_resources(it._Voxel_Volume);
     }
 
+    simulation_shutdown();
     physics_shutdown();
     rendering_shutdown();
     imgui_shutdown();
@@ -90,11 +92,16 @@ register_systems :: (world: *World) {
     register(world, process_keymap_actions,             .FIXED_TICK);
     register(world, send_player_input,                  .FIXED_TICK, .REMOTE_CLIENT_ONLY);
     register(world, update_player_movements,            .FIXED_TICK, .SERVER_ONLY);
+    register(world, execute_voxel_simulation,           .FIXED_TICK, .SERVER_ONLY);
     register(world, apply_gravity,                      .FIXED_TICK, .SERVER_ONLY);
     register(world, update_positions_based_on_velocity, .FIXED_TICK, .PREDICTED);
     register(world, reset_player_movements,             .FIXED_TICK);
     register(world, physics_step,                       .FIXED_TICK, .SERVER_ONLY);
-    register(world, spawn_enemy_nearby,                 .FIXED_TICK, .SERVER_ONLY);
+    //register(world, spawn_enemy_nearby,                 .FIXED_TICK, .SERVER_ONLY);
+    register(world, build_stuff,                        .FIXED_TICK, .SERVER_ONLY);
+
+    // MUST BE THE LAST THING
+    register(world, update_dirty_bricks,        .FIXED_TICK);
 
 
     register(world, update_camera_follows,      .TICK, .CLIENT_ONLY);
@@ -102,9 +109,6 @@ register_systems :: (world: *World) {
     register(world, debug_draw_collisions,      .TICK, .CLIENT_ONLY);
     register(world, render_scene,               .TICK, .CLIENT_ONLY);
 
-    // For now only the server is capable of spawning voxels. I think this is likely always going to be the case
-    // but any operations clients do can be executed on the server and results replicate back to them.
-    register(world, build_stuff,               .TICK, .SERVER_ONLY);
 }
 
 tick :: (world: *World) {
@@ -164,6 +168,7 @@ g_should_exit: bool;
 #load "entities/player.jai";
 #load "entities/lights.jai";
 #load "entities/voxel_entity.jai";
+#load "entities/simulated_volume.jai";
 #load "entities/enemy.jai";
 
 #load "voxel/voxel_volume.jai";
@@ -200,4 +205,3 @@ g_should_exit: bool;
 #import "Random";
 #import "tracy";
 #import "Thread";
-#import "SIMD";
