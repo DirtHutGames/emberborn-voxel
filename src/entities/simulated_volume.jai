@@ -23,12 +23,10 @@ simulation_init :: () {
     num_cpus := get_number_of_processors();
     assert(num_cpus >= 1);
     if num_cpus > 128 then num_cpus = 128;
-    // don't include hyperthreads in the count.
-    num_cpus /= 2;
     // Only use N-1 threads to allow the main thread to process work.
     num_threads := max(num_cpus - 1, 1);
 
-    init(*sim_thread_group, num_threads, sim_proc,, global_allocator /* #todo */);
+    init(*sim_thread_group, num_threads, sim_proc, enable_work_stealing = true,, global_allocator /* #todo */);
     sim_thread_group.logging = false;
 
     start(*sim_thread_group);
