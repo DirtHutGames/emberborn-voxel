@@ -3,11 +3,9 @@
 Plane3 :: struct {
     a, b, c, d : float;
 
-    #place a;
-    #as vector4: Vector4;
-    
-    #place a;
-    normal: Vector3;
+    #overlay (a) #as vector4: Vector4;
+
+    #overlay (a) normal: Vector3;
 }
 
 
@@ -45,7 +43,7 @@ plane_from_point_and_normal :: (point: Vector3, normal: Vector3) -> Plane3 {
     p.b = normal.y;
     p.c = normal.z;
     p.d = -dot(point, normal);
-    
+
     return p;
 }
 
@@ -109,4 +107,3 @@ operator- :: (p: Plane3) -> Plane3 {
     r.d = -p.d;
     return r;
 }
-

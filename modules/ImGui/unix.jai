@@ -3105,8 +3105,8 @@ ImFontConfig :: struct {
 // (Note: some language parsers may fail to convert the 31+1 bitfield members, in this case maybe drop store a single u32 or we can rework this)
 ImFontGlyph :: struct {
     Colored:   u32; // Flag to indicate glyph is colored and should generally ignore tinting (make it usable with no shift on little-endian as this is used in loops)
-    #place Colored; /*bitfield 1*/ Visible:   u32; // Flag to indicate glyph has no visible pixels (e.g. space). Allow early out when rendering.
-    #place Colored; /*bitfield 2*/ Codepoint: u32; // 0x0000..0x10FFFF
+    #overlay (Colored) /*bitfield 1*/ Visible:   u32; // Flag to indicate glyph has no visible pixels (e.g. space). Allow early out when rendering.
+    #overlap (Colored) /*bitfield 2*/ Codepoint: u32; // 0x0000..0x10FFFF
     AdvanceX:  float; // Distance to next character (= data from font + ImFontConfig::GlyphExtraSpacing.x baked in)
     X0:        float; // Glyph corners
     Y0:        float; // Glyph corners
@@ -3401,4 +3401,3 @@ ModFlags :: enum_flags u32 {
 
 #if OS == .MACOS    imgui :: #library "macos/ImGui";
 #if OS == .LINUX    imgui :: #library "linux/ImGui";
-

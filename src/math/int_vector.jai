@@ -1,21 +1,15 @@
 Vector3i :: struct {
     x, y, z: s32;
-#place x;
-    forward: s32 = ---;
-#place y;
-    left: s32 = ---;
-#place z;
-    up: s32 = ---;
+    #overlay (x) forward: s32;
+    #overlay (y) left: s32;
+    #overlay (z) up: s32;
 }
 
 Vector3u :: struct {
     x, y, z: u32;
-#place x;
-    forward: u32 = ---;
-#place y;
-    left: u32 = ---;
-#place z;
-    up: u32 = ---;
+    #overlay (x) forward: u32;
+    #overlay (y) left: u32;
+    #overlay (z) up: u32;
 }
 
 make_vector3i :: (v: Vector3) -> Vector3i {

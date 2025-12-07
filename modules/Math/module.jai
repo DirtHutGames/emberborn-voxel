@@ -213,62 +213,44 @@ half_to_float :: (h: u16) -> float {
 Vector2 :: struct {
     x, y: float;
 
-#place x;
-    component: [2] float = ---;
+    #overlay (x) component: [2] float = ---;
 }
 
 Vector3 :: struct {
     x, y, z: float;
 
-#place x;
-    xy: Vector2 = ---;
-#place y;
-    yz: Vector2 = ---;
+    #overlay (x) xy: Vector2 = ---;
+    #overlay (y) yz: Vector2 = ---;
+    #overlay(x) component: [3] float = ---;
 
-#place x;
-    component: [3] float = ---;
-
-#place x;
-    forward: float = ---;
-#place y;
-    left: float = ---;
-#place z;
-    up: float = ---;
+    #overlay (x) forward: float = ---;
+    #overlay (y) left: float = ---;
+    #overlay (z) up: float = ---;
 }
 
 Vector4 :: struct {
     x, y, z, w: float;
 
-#place x;
-    xy: Vector2 = ---;
-#place y;
-    yz: Vector2 = ---;
-#place z;
-    zw: Vector2 = ---;
-#place x;
-    xyz: Vector3 = ---;
-#place y;
-    yzw: Vector3 = ---;
-#place x;
-    component: [4] float = ---;
+    #overlay (x) xy: Vector2 = ---;
+    #overlay (y) yz: Vector2 = ---;
+    #overlay (z) zw: Vector2 = ---;
+    #overlay (x) xyz: Vector3 = ---;
+    #overlay (y) yzw: Vector3 = ---;
 
-#place x;
-    forward: float = ---;
-#place y;
-    left: float = ---;
-#place z;
-    up: float = ---;
+    #overlay(x) component: [4] float = ---;
+
+    #overlay (x) forward: float = ---;
+    #overlay (y) left: float = ---;
+    #overlay (z) up: float = ---;
 }
 
 Quaternion :: struct {
     x, y, z:  float;
     w      := 1.0;
 
-#place x;
-    component: [4] float = ---;
+    #overlay (x) component: [4] float = ---;
 
-#place x;
-    xyz: Vector3 = ---;
+    #overlay (x) xyz: Vector3 = ---;
 }
 
 

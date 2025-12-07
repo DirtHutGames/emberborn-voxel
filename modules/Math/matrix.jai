@@ -3,9 +3,9 @@ Matrix2 :: struct {
     _11, _12 : float;
     _21, _22 : float;
 
-    #place _11; v:      [2]    Vector2 = ---; // These are row vectors.
-    #place _11; coef:   [2][2] float   = ---;
-    #place _11; floats: [4]    float   = ---;
+    #overlay (_11) v:      [2]    Vector2; // These are row vectors.
+    #overlay (_11) coef:   [2][2] float;
+    #overlay (_11) floats: [4]    float;
 
     Row_Type    :: Vector2;
     Column_Type :: Vector2;
@@ -20,9 +20,9 @@ Matrix3 :: struct {
     _21, _22, _23 : float;
     _31, _32, _33 : float;
 
-    #place _11; v:      [3]    Vector3 = ---; // These are row vectors.
-    #place _11; coef:   [3][3] float   = ---;
-    #place _11; floats: [9]    float   = ---;
+    #overlay (_11) v:      [3]    Vector3; // These are row vectors.
+    #overlay (_11) coef:   [3][3] float;
+    #overlay (_11) floats: [9]    float;
 
     Row_Type    :: Vector3;
     Column_Type :: Vector3;
@@ -38,11 +38,11 @@ Matrix4 :: struct {
     _31, _32, _33, _34 : float;
     _41, _42, _43, _44 : float;
 
-    #place _11; mat4x3: Matrix4x3 = ---;
+    #overlay (_11) mat4x3: Matrix4x3;
 
-    #place _11; v:      [4]    Vector4 = ---; // These are row vectors.
-    #place _11; coef:   [4][4] float   = ---;
-    #place _11; floats: [16]   float   = ---;
+    #overlay (_11) v:      [4]    Vector4; // These are row vectors.
+    #overlay (_11) coef:   [4][4] float;
+    #overlay (_11) floats: [16]   float;
 
     Row_Type    :: Vector4;
     Column_Type :: Vector4;
@@ -63,9 +63,9 @@ Matrix4x3 :: struct {
     // computer graphics. We eliminate the storage for that row
     // in order to save memory, avoid extra multiplies and adds, etc.
 
-    #place _11; v:      [3]    Vector4 = ---; // These are row vectors.
-    #place _11; coef:   [3][4] float   = ---;
-    #place _11; floats: [12]   float   = ---;
+    #overlay (_11) v:      [3]    Vector4; // These are row vectors.
+    #overlay (_11) coef:   [3][4] float;
+    #overlay (_11) floats: [12]   float;
 
     Row_Type    :: Vector4;
     Column_Type :: Vector3;
@@ -943,7 +943,7 @@ inverse_gaussian_elimination :: (m: Matrix4) -> (success: bool, result: Matrix4)
         }
 
         if max <= 0 return false, B;           // if no nonzero pivot, PUNT
-        
+
         if j != i {                     // swap rows i and j
             for k: i..3     Swap(*A.coef[i][k], *A.coef[j][k]);
             for k: 0..3     Swap(*B.coef[i][k], *B.coef[j][k]);
@@ -1000,11 +1000,11 @@ inverse_lengyel :: (m: Matrix4, epsilon := 0.0001) -> (success: bool, result: Ma
     v := c * w - d * z;
 
     det := dot(s, v) + dot(t, u);
-    
+
     if abs(det) < epsilon {
         return false, Matrix4_Identity;
     }
-    
+
     inv_det := 1.0 / det;
     s *= inv_det;
     t *= inv_det;
