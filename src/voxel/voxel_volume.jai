@@ -333,7 +333,7 @@ get_local_bounds :: (volume: Voxel_Volume) -> AABB {
         sector_alloc_mask := get_allocation_mask(sector);
         // fast path for entirely full or empty sectors:
         if sector_alloc_mask == ~0 {
-            sector_bounds := AABB.{make_vector3(sector_pos), make_vector3(sector_pos + SECTOR_SIZE), true};
+            sector_bounds := AABB.{make_vector3(sector_pos), make_vector3(sector_pos + SECTOR_SIZE)};
             result += sector_bounds;
             continue;
         } else if sector_alloc_mask == 0 {

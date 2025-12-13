@@ -42,13 +42,13 @@ voxel_vs_box_fast :: (volume: *Voxel_Volume, volume_local_box: AABB, debug_world
         sector_index := it_index;
 
         sector_pos := SECTOR_SIZE * World_Sector_Indexer.get_pos(sector_index);
-        sector_bounds := AABB.{make_vector3(sector_pos), make_vector3(sector_pos + SECTOR_SIZE), true};
+        sector_bounds := AABB.{make_vector3(sector_pos), make_vector3(sector_pos + SECTOR_SIZE)};
 
         if intersects(volume_local_box, sector_bounds) {
             for brick_index : Bit_Iter.{get_allocation_mask(sector)} {
                 brick := get_brick(sector, brick_index);
                 brick_pos := sector_pos + Mask_Indexer.get_pos(brick_index) * Brick_Indexer.SIZE;
-                brick_bounds := AABB.{make_vector3(brick_pos) , make_vector3((brick_pos) + Brick_Indexer.SIZE), true};
+                brick_bounds := AABB.{make_vector3(brick_pos) , make_vector3((brick_pos) + Brick_Indexer.SIZE)};
 
                 if intersects(volume_local_box, brick_bounds) {
                     occ_mask: [Brick.NUM_VOXELS / 64] u64;

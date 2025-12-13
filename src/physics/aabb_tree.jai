@@ -115,7 +115,6 @@ is_leaf :: (node: Node) -> bool {
 
 create_proxy :: (tree: *BoundingTree($T), aabb: AABB, user_data: T) -> int {
     assert(tree.nodes.data != null, "You have to create your tree before you try to use it.\n");
-	ensure(aabb.valid);
     
     proxy_id := allocate_node(tree);
 
