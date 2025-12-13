@@ -61,7 +61,6 @@ generate_bindings :: (args: [] string) -> bool {
             }
             output_filename = "unix.jai";
             generate_library_declarations = false;
-            footer = FOOTER_UNIX;
         }
 
         array_add(*libnames,      "ogt_vox");

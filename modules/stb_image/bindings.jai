@@ -1,14 +1,14 @@
 //
 // This file was auto-generated using the following command:
 //
-// jai ./generate.jai - -compile
+// jai generate.jai - -compile
 //
 
 
 
 STBI_VERSION :: 1;
 
-STBI :: enum s32 {
+STBI :: enum u32 {
     default    :: 0;
 
     grey       :: 1;

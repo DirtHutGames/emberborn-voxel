@@ -89,7 +89,7 @@ rhi_swapchain_init :: (width: u32, height: u32) {
     if surface_capabilities.maxImageCount > 0 && image_count > surface_capabilities.maxImageCount {
         image_count = surface_capabilities.maxImageCount;
     }
-    image_count = max(MAX_SWAPCHAIN_IMAGES, image_count);
+    image_count = min(MAX_SWAPCHAIN_IMAGES, image_count);
 
     create_info := VkSwapchainCreateInfoKHR.{
         surface = surface,

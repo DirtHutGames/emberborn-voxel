@@ -1,14 +1,14 @@
 //
 // This file was auto-generated using the following command:
 //
-// jai ./generate.jai
+// jai generate.jai
 //
 
 
 
 TRACY_CALLSTACK :: 0;
 
-TracyPlotFormatEnum :: enum s32 {
+TracyPlotFormatEnum :: enum u32 {
     Number     :: 0;
     Memory     :: 1;
     Percentage :: 2;

@@ -36,7 +36,14 @@ imgui_init :: () {
     wmInfo: SDL_SysWMinfo ;
     SDL_VERSION(*wmInfo.version);
     SDL_GetWindowWMInfo(g_window, *wmInfo);
-    ImGui.GetMainViewport().PlatformHandleRaw = wmInfo.info.win.window;
+
+    #if OS == .WINDOWS {
+        ImGui.GetMainViewport().PlatformHandleRaw = wmInfo.info.win.window;
+    } else #if OS == .LINUX {
+        ImGui.GetMainViewport().PlatformHandleRaw = cast(*void) wmInfo.info.x11.window;
+    } else {
+        todo();
+    }
 
     cursor_arrow = SDL_CreateSystemCursor(.ARROW);
     cursor_text_input = SDL_CreateSystemCursor(.IBEAM);
@@ -268,4 +275,3 @@ style_color_error :: ImGui.ImVec4.{ 0.8, 0.141, 0.113, 1. };
 style_color_disabled :: ImGui.ImVec4.{ 1., 1., 1., 0.7 };
 
 ImGui :: #import "ImGui";
-

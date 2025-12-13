@@ -77,8 +77,8 @@ generate_bindings :: (args: [] string, minimum_os_version: type_of(Build_Options
         } else {
             extra: [..] string;
             if os_target == .ANDROID {
-                _, target_triple_with_sdk := get_android_target_triple(cpu_target);
-                array_add(*extra, "-target", target_triple_with_sdk);
+                //_, target_triple_with_sdk := get_android_target_triple(cpu_target);
+                //array_add(*extra, "-target", target_triple_with_sdk);
             }
             if os_target == .WINDOWS {
                 array_add(*extra, "-DSTBI_WINDOWS_UTF8");
@@ -147,5 +147,5 @@ END
 #import "Compiler";
 #import "File";
 #import "Process";
-#import "Toolchains/Android";
 
+//#import "Toolchains/Android";

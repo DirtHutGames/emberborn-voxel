@@ -8,8 +8,7 @@ compile_shaders :: (base_directory: string, debug_symbols := false) -> bool {
     #if OS == .WINDOWS {
         shader_compiler := "utils/win/slang/slangc.exe";
     } else #if OS == .LINUX {
-        shader_compiler := "slangc";
-        return false;
+        shader_compiler := "utils/linux/slang/slangc";
     } else #if OS == .MACOS {
         shader_compiler := "slangc";
     } else {

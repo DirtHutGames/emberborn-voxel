@@ -388,6 +388,42 @@ align_up :: (xmem: *u8, alignment: s64) -> *u8
     free_virtual_memory :: (ptr: *void, size: s64) {
         Windows.VirtualFree(ptr, 0, Windows.MEM_RELEASE);
     }
+} else #if OS == .LINUX {
+    #import "POSIX";
+    PAGE_SIZE :: 4096;
+
+    alloc_virtual_memory :: (size: s64, commit: bool) -> *void {
+        prot: s32 = cast(s32) ifx commit then (PROT_READ | PROT_WRITE) else PROT_NONE;
+
+        ptr := mmap(null, cast(u64) size, prot,
+                    MAP_PRIVATE | MAP_ANON,
+                    -1, 0);
+
+        if ptr == cast(*void) -1 {
+            return null;
+        }
+
+        return ptr;
+    }
+
+
+    // Commit existing reserved memory
+    commit_virtual_memory :: (ptr: *void, size: s64) -> bool {
+        result := mprotect(ptr, cast(u64) size, PROT_READ | PROT_WRITE);
+        return result == 0;
+    }
+
+
+    // Decommit a region (turn into inaccessible)
+    decommit_virtual_memory :: (ptr: *void, size: s64) {
+        mprotect(ptr, cast(u64) size, PROT_NONE);
+    }
+
+
+    // Free the entire allocated region
+    free_virtual_memory :: (ptr: *void, size: s64) {
+        munmap(ptr, cast(u64) size);
+    }
 }
 
 CAPS_VERSION_STRING :: "Arena";

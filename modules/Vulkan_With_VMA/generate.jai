@@ -75,15 +75,22 @@ compile_vulkan_memory_allocator :: () -> bool {
     src_path := tprint("%/source/vulkan_memory_allocator/vk_mem_alloc.cpp", cwd);
     success := true;
     extra_args: [..]string;
-    // vulkan memory allocator uses the VMA_CALL_PRE prefix before all of their functions
-    // here we can seet them to be exported when it's compiled as a library.
-    array_add(*extra_args, "/DVMA_CALL_PRE=__declspec(dllexport)");
-    // without this, all implementations are erased before commpliation
-    array_add(*extra_args, "/DVMA_IMPLEMENTATION");
+
+    #if OS == .WINDOWS {
+        // vulkan memory allocator uses the VMA_CALL_PRE prefix before all of their functions
+        // here we can seet them to be exported when it's compiled as a library.
+        array_add(*extra_args, "/DVMA_CALL_PRE=__declspec(dllexport)");
+        // without this, all implementations are erased before commpliation
+        array_add(*extra_args, "/DVMA_IMPLEMENTATION");
+        array_add(*extra_args, "/DNDEBUG");
+    } else #if OS == .LINUX {
+        array_add(*extra_args, "-DVMA_IMPLEMENTATION");
+        array_add(*extra_args, "-DNDEBUG");
+        array_add(*extra_args, "-fno-exceptions");
+    }
     // provide path to vulkan.h
     array_add(*extra_args, include);
     success &= build_cpp_static_lib("libs/VkMemAlloc_DEBUG", src_path, extra=extra_args, debug=true);
-    array_add(*extra_args, "/DNDEBUG");
     success &= build_cpp_static_lib("libs/VkMemAlloc", src_path, extra=extra_args, debug=false);
     return success;
 }
@@ -122,7 +129,7 @@ generate_bindings :: () -> bool {
         will_print_bindings = () {
             // Change the library name to be the same on all platforms
             // so that we don't have to generate identical bindings for every platform just because the library name is different.
-            context.generator.libraries[0].name = "libvulkan";
+            context.generator.libraries[0].identifier = "libvulkan";
         };
 
         visitor     = vulkan_visitor;
@@ -155,7 +162,7 @@ vulkan_visitor :: (decl: *Declaration, parent_decl: *Declaration) -> Declaration
         if en.name == "VkStructureType" {
             struct_type_decl = en; // Save for later
         }
-        
+
         // Almost all enums should be unsigned
         if en.type && decl.name != "VkResult" {
             if en.type.size == {
@@ -185,7 +192,7 @@ vulkan_visitor :: (decl: *Declaration, parent_decl: *Declaration) -> Declaration
     if decl.kind == .TYPEDEF && decl.type.type_of_typedef &&  decl.type.type_of_typedef.name == "VkFlags" {
         //print("TYPEDEF(VkFlags):%\n", << decl.name);
         flags_name := replace(decl.name, "Flags", "FlagBits");
-        enum_decl, found := table_find(*available_flag_bits, flags_name);
+        found, enum_decl := table_find(*available_flag_bits, flags_name);
         if found {
             type := New(CType);
             type.type_of_enum = enum_decl;
@@ -195,7 +202,7 @@ vulkan_visitor :: (decl: *Declaration, parent_decl: *Declaration) -> Declaration
     }
 
     // Set the default value for sType.
-    if parent_decl && parent_decl.kind == .STRUCT && parent_decl.name != "VkBaseInStructure" && parent_decl.name != "VkBaseOutStructure" && 
+    if parent_decl && parent_decl.kind == .STRUCT && parent_decl.name != "VkBaseInStructure" && parent_decl.name != "VkBaseOutStructure" &&
             decl.kind == .DECLARATION && decl.name == "sType" {
 
         enum_value_name := get_sType_default_value_from_struct_name(parent_decl.name);
@@ -232,8 +239,8 @@ vulkan_visitor :: (decl: *Declaration, parent_decl: *Declaration) -> Declaration
         if enum_value_name == "VIDEO_DECODE_H_265_DPB_SLOT_INFO_KHR" then enum_value_name = "VIDEO_DECODE_H265_DPB_SLOT_INFO_KHR";
         if enum_value_name == "VIDEO_DECODE_H_265_PROFILE_INFO_KHR" then enum_value_name = "VIDEO_DECODE_H265_PROFILE_INFO_KHR";
 
-        enum_value: *Enum.Enumerate;
-        for * struct_type_decl.enumerates {
+        enum_value: *Declaration;
+        for struct_type_decl.enumerates {
             if it.output_name == enum_value_name {
                 enum_value = it;
                 break;

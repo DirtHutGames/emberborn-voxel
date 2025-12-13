@@ -70,16 +70,16 @@ decode_packet :: (packet: ByteBuffer, $type: Type) -> type {
     return result;
 }
 
-deserialize_packet :: (packet: *enet.Packet) -> ByteBuffer {
+deserialize_packet :: (packet: *void) -> ByteBuffer {
     raw_data: ByteBuffer;
-    raw_data.skip_note = "NoSync";
-    set_allocator(*raw_data, context.allocator);
+    //raw_data.skip_note = "NoSync";
+    //set_allocator(*raw_data, context.allocator);
 
-    packet_data: [] u8;
-    packet_data.data = packet.data;
-    packet_data.count = packet.data_length;
+    //packet_data: [] u8;
+    //packet_data.data = packet.data;
+    //packet_data.count = packet.data_length;
 
-    array_copy(*raw_data.buff, packet_data);
-    raw_data.cursor = 0;
+    //array_copy(*raw_data.buff, packet_data);
+    //raw_data.cursor = 0;
     return raw_data;
 }

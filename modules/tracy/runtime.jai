@@ -56,5 +56,7 @@
     }
 } else {
 	FrameMark :: (name: *u8 = null) #expand #no_debug {}
+	FrameMarkStart :: (name: *u8 = null) #expand #no_debug {}
+	FrameMarkEnd :: (name: *u8 = null) #expand #no_debug {}
 	ZoneScoped :: ($name := "", text := "", color: u32 = 0, value: u64 = 0, location := #caller_location) #expand #no_debug {}
 }

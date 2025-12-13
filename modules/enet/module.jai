@@ -111,7 +111,7 @@ Peer :: struct {
     outgoing_peer_id: u16;
     incoming_peer_id: u16;
 
-    outgoing_session_id: u8; 
+    outgoing_session_id: u8;
     incoming_session_id: u8;
 
     outgoing_data_total: u32;
@@ -159,7 +159,7 @@ Peer :: struct {
     total_packets_sent:       u32;
     total_waiting_data:       u32;
     reliable_data_in_transit: u32;
-    
+
     earliest_timeout:                 s64; // :Time
     timeout_minimum:                  s64; // :Time
     timeout_maximum:                  s64; // :Time
@@ -260,7 +260,7 @@ host_create :: (address: *Address, peer_count: int, channel_limit: int, incoming
 
     if peer_count < 0 || peer_count >= PROTOCOL_MAX_PEER_ID {
         log_error("Invalid peer count 0 < % < %", peer_count, PROTOCOL_MAX_PEER_ID);
-        return host, false; 
+        return host, false;
     }
 
     host = New(Host);
@@ -294,7 +294,7 @@ host_create :: (address: *Address, peer_count: int, channel_limit: int, incoming
     }
 
     host.random_seed = (cast(u32)host) % U32_MAX;
-    host.random_seed += xx random_seed(); 
+    host.random_seed += xx random_seed();
     host.random_seed = (host.random_seed << 16) | (host.random_seed >> 16);
     host.channel_limit = cast(u32)channel_limit;
     host.incoming_bandwidth = cast(u32)incoming_bandwidth;
@@ -304,7 +304,7 @@ host_create :: (address: *Address, peer_count: int, channel_limit: int, incoming
     host.received_address.port = 0;
     host.duplicate_peers = PROTOCOL_MAX_PEER_ID;
     host.maximum_packet_size = HOST_DEFAULT_MAX_PACKET_SIZE;
-    host.maximum_waiting_data = HOST_DEFAULT_MAX_WAITING_DATA; 
+    host.maximum_waiting_data = HOST_DEFAULT_MAX_WAITING_DATA;
     host.service_time_offset = current_time_monotonic();
 
     list_clear(*host.dispatch_queue);
@@ -367,7 +367,7 @@ host_connect :: (host: *Host, address: Address, channel_count: int, data: u32) -
     if current_peer.window_size < PROTOCOL_MIN_WINDOW_SIZE {
         current_peer.window_size = PROTOCOL_MIN_WINDOW_SIZE;
     } else if current_peer.window_size > PROTOCOL_MAX_WINDOW_SIZE {
-        current_peer.window_size = PROTOCOL_MAX_WINDOW_SIZE; 
+        current_peer.window_size = PROTOCOL_MAX_WINDOW_SIZE;
     }
 
     for * channel: current_peer.channels {
@@ -429,11 +429,11 @@ host_service :: (host: *Host, event: *Event, timeout: s64) -> Result_Status {
             }
         }
 
-        send_outgoing(); 
+        send_outgoing();
 
         receive_in_status := protocol_receive_incoming_commands(host, event);
         if receive_in_status == {
-            case .SUCCESS; 
+            case .SUCCESS;
                 return .SUCCESS;
             case .ERROR;
                 log_error("Error receiving incoming packets");
@@ -445,7 +445,7 @@ host_service :: (host: *Host, event: *Event, timeout: s64) -> Result_Status {
         if event {
             dispatch_incoming_status := protocol_dispatch_incoming_commands(host, event);
             if dispatch_incoming_status == {
-                case .SUCCESS; 
+                case .SUCCESS;
                     return .SUCCESS;
                 case .ERROR;
                     log_error("Error dispatching incoming commands");
@@ -523,7 +523,7 @@ host_broadcast :: (host: *Host, channel_id: u8, packet: *Packet) {
 
         peer_send(peer, channel_id, packet);
     }
-    
+
     if packet.ref_count == 0 then packet_destroy(packet);
 }
 
@@ -547,7 +547,7 @@ peer_send :: (peer: *Peer, channel_id: int, packet: *Packet) -> Result_Status {
         command_number: Protocol_Command;
         start_seq_number: u16;
 
-        if packet.flags & (Packet_Flags.RELIABLE | .UNRELIABLE_FRAGMENT) == Packet_Flags.UNRELIABLE_FRAGMENT && 
+        if packet.flags & (Packet_Flags.RELIABLE | .UNRELIABLE_FRAGMENT) == Packet_Flags.UNRELIABLE_FRAGMENT &&
             channel.outgoing_unreliable_seq_number < 0xFFFF {
 
             command_number = .SEND_UNRELIABLE_FRAGMENT;
@@ -586,7 +586,7 @@ peer_send :: (peer: *Peer, channel_id: int, packet: *Packet) -> Result_Status {
             fragment.command.send_fragment.fragment_number = host_to_net_endian_32(fragment_number);
             fragment.command.send_fragment.total_length = host_to_net_endian_32(packet.data_length);
             fragment.command.send_fragment.fragment_offset = host_to_net_endian_32(fragment_offset);
-            
+
             list_insert(list_end(*fragments), fragment);
 
             fragment_offset += fragment_length;
@@ -628,7 +628,7 @@ peer_disconnect :: (peer: *Peer, data: u32) {
        peer.state == .ACKNOWLEDGING_DISCONNECT || peer.state == .ZOMBIE then return;
 
     peer_reset_queues(peer);
-    
+
     command: Protocol;
     command.header.command = .DISCONNECT;
     command.header.channel_id = 0xFF;
@@ -661,7 +661,7 @@ peer_disconnect_now :: (peer: *Peer, data: u32) {
         command.header.command = Protocol_Command.DISCONNECT | .FLAG_UNSEQUENCED;
         command.header.channel_id = 0xFF;
         command.disconnect.data = host_to_net_endian_32(data);
-        
+
         peer_queue_outgoing_command(peer, *command, null, 0, 0);
         host_flush(peer.host);
     }
@@ -776,7 +776,7 @@ peer_reset_queues :: (peer: *Peer) {
 peer_reset_outgoing_commands :: (list: *List) {
     while !list_empty(list) {
         outgoing_cmd := cast(*Outgoing_Command)list_remove(list_begin(list));
-        
+
         if outgoing_cmd.packet {
             outgoing_cmd.packet.ref_count -= 1;
             if outgoing_cmd.packet.ref_count == 0 packet_destroy(outgoing_cmd.packet);
@@ -846,7 +846,7 @@ PROTOCOL_FLAG_SENT_TIME   :u32: 1 << 15;
 PROTOCOL_FLAG_MASK        :u32: PROTOCOL_FLAG_COMPRESSED | PROTOCOL_FLAG_SENT_TIME;
 PROTOCOL_COMMAND_COUNT       :: 13;
 
-DUMMY_COMMAND: Incoming_Command; 
+DUMMY_COMMAND: Incoming_Command;
 
 start_time : Apollo_Time;
 
@@ -856,7 +856,7 @@ V6_NO_ADDR  :: in6_addr.{.{.[ 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0x
 #if OS == .WINDOWS {
     MAX_BUFFER_COUNT :s32: cast(s32)MSG.MSG_MAXIOVLEN;
 } else {
-    MAX_BUFFER_COUNT :: 1 + 2 * PROTOCOL_MAX_PACKET_COMMANDS; 
+    MAX_BUFFER_COUNT :: 1 + 2 * PROTOCOL_MAX_PACKET_COMMANDS;
 }
 
 Result_Status :: enum {
@@ -866,7 +866,9 @@ Result_Status :: enum {
     FAILURE;
 }
 
-Socket :: #type SOCKET;
+#if OS == .WINDOWS {
+    Socket :: #type SOCKET;
+}
 
 Socket_Options :: enum {
     NONEBLOCK;
@@ -884,7 +886,7 @@ Socket_Wait :: enum_flags u8 {
 }
 
 Channel :: struct {
-    used_reliable_windows: type_of(PEER_RELIABLE_WINDOWS); 
+    used_reliable_windows: type_of(PEER_RELIABLE_WINDOWS);
     reliable_windows:      [PEER_RELIABLE_WINDOWS] u16;
 
     outgoing_reliable_seq_number:   u16;
@@ -986,7 +988,7 @@ Protocol_Connect :: struct {
     outgoing_peer_id:    u16;
     incoming_session_id: u8;
     outgoing_session_id: u8;
-    
+
     mtu:            u32;
     window_size:    u32;
     channel_count:  u32;
@@ -997,7 +999,7 @@ Protocol_Connect :: struct {
     packet_throttle_interval:     u32;
     packet_throttle_acceleration: u32;
     packet_throttle_deceleration: u32;
-    
+
     connect_id: u32;
     data:       u32;
 }
@@ -1165,29 +1167,33 @@ lookup_host :: (name: string, no_dns: bool) -> Address, bool {
 
 map_ip4_to_ip6 :: (addr: in_addr) -> in6_addr {
 
-    if addr.S_un.S_addr == 0x00000000 {
+    s_addr: u32 = #ifx OS == .WINDOWS then addr.S_un.S_addr else addr.s_addr;
+
+    if s_addr == 0x00000000 {
         return xx V6_ANY_ADDR;
-    } else if addr.S_un.S_addr == 0xFFFFFFFF {
-        return xx V6_NO_ADDR; 
+    } else if s_addr == 0xFFFFFFFF {
+        return xx V6_NO_ADDR;
     }
 
     result: in6_addr;
-    result.u.Byte[10] = 0xFF;
-    result.u.Byte[11] = 0xFF;
-    result.u.Byte[12] = addr.S_un.S_un_b.s_b1;
-    result.u.Byte[13] = addr.S_un.S_un_b.s_b2;
-    result.u.Byte[14] = addr.S_un.S_un_b.s_b3;
-    result.u.Byte[15] = addr.S_un.S_un_b.s_b4;
+
+    result_bytes: [] u8 = #ifx OS == .WINDOWS then result.u.Byte else result.__in6_u.__u6_addr8;
+    result_bytes[10] = 0xFF;
+    result_bytes[11] = 0xFF;
+    //result_bytes[12] = addr.S_un.S_un_b.s_b1;
+    //result_bytes[13] = addr.S_un.S_un_b.s_b2;
+    //result_bytes[14] = addr.S_un.S_un_b.s_b3;
+    //result_bytes[15] = addr.S_un.S_un_b.s_b4;
 
     return result;
 }
 
 map_ip6_to_ip4 :: (addr: in6_addr) -> in_addr {
     result: in_addr;
-    result.S_un.S_un_b.s_b1 = addr.u.Byte[12];
-    result.S_un.S_un_b.s_b2 = addr.u.Byte[13];
-    result.S_un.S_un_b.s_b3 = addr.u.Byte[14];
-    result.S_un.S_un_b.s_b4 = addr.u.Byte[15];
+    //result.S_un.S_un_b.s_b1 = addr.u.Byte[12];
+    //result.S_un.S_un_b.s_b2 = addr.u.Byte[13];
+    //result.S_un.S_un_b.s_b3 = addr.u.Byte[14];
+    //result.S_un.S_un_b.s_b4 = addr.u.Byte[15];
 
     return result;
 }
@@ -1234,7 +1240,7 @@ socket_create :: () -> Socket {
 socket_destroy :: (socket: Socket) {
     #if OS == .WINDOWS {
         closesocket(socket);
-    } else #if OS == .UNIX {
+    } else #if OS == .LINUX {
         close(socket);
     }
 }
@@ -1318,7 +1324,7 @@ socket_wait :: (socket: Socket, condition: *Socket_Wait, timeout: s64) -> Result
         if FD_ISSET(socket, *write_set) then condition.* |= .SEND;
         if FD_ISSET(socket, *read_set) then condition.* |= .RECEIVE;
 
-    } else #if OS == .UNIX {
+    } else #if OS == .LINUX {
         poll_socket: pollfd;
         poll_count:  int;
 
@@ -1366,7 +1372,7 @@ socket_send :: (socket: Socket, address: *Address, buffers: []Buffer, buffer_cou
         for 0..buffer_count-1 {
             buffer_size += buffers[it].length;
         }
-        if WSASendTo(socket, cast(*WSABUF)buffers.data, xx buffer_count, *sent_length, 0, 
+        if WSASendTo(socket, cast(*WSABUF)buffers.data, xx buffer_count, *sent_length, 0,
             ifx address then cast(*sockaddr)*sin else null,
             ifx address then cast(s32)size_of(sockaddr_in6) else cast(s32)0,
             null, null) == SOCKET_ERROR {
@@ -1374,7 +1380,7 @@ socket_send :: (socket: Socket, address: *Address, buffers: []Buffer, buffer_cou
             error_no := WSAGetLastError();
             return ifx error_no == WSAEWOULDBLOCK then cast(s32)0 else cast(s32)-1, error_no;
         }
-    } else #if OS == .UNIX {
+    } else #if OS == .LINUX {
         msg_header: msghdr;
 
         if address != null {
@@ -1419,9 +1425,9 @@ socket_receive :: (socket: Socket, address: *Address, buffers: []Buffer, buffer_
         if result == SOCKET_ERROR {
             error_no := WSAGetLastError();
             if error_no == {
-                case WSAEWOULDBLOCK; 
+                case WSAEWOULDBLOCK;
                     return 0, error_no;
-                case WSAECONNRESET; 
+                case WSAECONNRESET;
                     return 0, error_no;
                 case WSAEMSGSIZE;
                     return -2;
@@ -1439,13 +1445,13 @@ socket_receive :: (socket: Socket, address: *Address, buffers: []Buffer, buffer_
             address.sin6_scope_id  = xx sin.sin6_scope_id;
         }
 
-    } else #if OS == .UNIX {
+    } else #if OS == .LINUX {
         msg_header: msghdr;
         msg_header.msg_name = *sin;
         msg_header.msg_namelen = size_of(sockaddr_in6);
 
-        msg_header.msg_iov = buffers.data;
-        msg_header.msg_iovlen = buffer_count;
+        //msg_header.msg_iov = buffers.data;
+        //msg_header.msg_iovlen = buffer_count;
 
         receive_length = recvmsg(socket, *msg_header, MSG_NOSIGNAL);
 
@@ -1470,7 +1476,7 @@ socket_receive :: (socket: Socket, address: *Address, buffers: []Buffer, buffer_
 
 host_bandwidth_throttle :: (host: *Host) {
     if host.outgoing_bandwidth == 0 && host.incoming_bandwidth == 0 then return;
- 
+
     current_time := to_milliseconds(current_time_monotonic() - host.service_time_offset);
     elapsed_time := current_time - host.bandwidth_throttle_epoch;
 
@@ -1519,7 +1525,7 @@ host_bandwidth_throttle :: (host: *Host) {
             peer.packet_throttle_limit = (peer_bandwidth * PEER_PACKET_THROTTLE_SCALE) / peer.outgoing_data_total;
 
             if peer.packet_throttle_limit == 0 then peer.packet_throttle_limit = 1;
-            if peer.packet_throttle > peer.packet_throttle_limit then peer.packet_throttle = peer.packet_throttle_limit; 
+            if peer.packet_throttle > peer.packet_throttle_limit then peer.packet_throttle = peer.packet_throttle_limit;
 
             peer.outgoing_bandwidth_throttle_epoch = current_time;
 
@@ -1647,7 +1653,7 @@ peer_throttle :: (peer: *Peer, round_trip_time: s64) -> Result_Status {
         peer.packet_throttle = peer.packet_throttle_limit;
     } else if round_trip_time < peer.last_round_trip_time {
         peer.packet_throttle += peer.packet_throttle_acceleration;
-        
+
         if peer.packet_throttle > peer.packet_throttle_acceleration {
             peer.packet_throttle = peer.packet_throttle_limit;
         }
@@ -1725,7 +1731,7 @@ peer_setup_outgoing_command :: (peer: *Peer, outgoing_cmd: *Outgoing_Command) {
             outgoing_cmd.command.send_unreliable.unreliable_seq_number = host_to_net_endian_16(outgoing_cmd.unreliable_seq_number);
         case .SEND_UNSEQUENCED;
             outgoing_cmd.command.send_unsequenced.unsequenced_group = host_to_net_endian_16(peer.outgoing_unsequenced_group);
-    }    
+    }
 
     if outgoing_cmd.command.header.command & .FLAG_ACKNOWLEDGE {
         list_insert(list_end(*peer.outgoing_reliable_commands), outgoing_cmd);
@@ -1748,7 +1754,7 @@ peer_queue_acknowledgement :: (peer: *Peer, command: *Protocol, sent_time: u16) 
     }
 
     acknowledgement := New(Acknowledgement);
-    
+
     peer.outgoing_data_total += size_of(Acknowledgement);
     acknowledgement.sent_time = sent_time;
     acknowledgement.command = command.*;
@@ -1867,7 +1873,7 @@ peer_queue_incoming_command :: (peer: *Peer, command: *Protocol, data: *void, da
     if peer.total_waiting_data >= peer.host.maximum_waiting_data do_error(false);
 
     packet = packet_create(data, data_length, flags);
-    
+
     incoming_cmd := New(Incoming_Command);
 
     incoming_cmd.reliable_seq_number = command.header.reliable_seq_number;
@@ -1893,7 +1899,7 @@ peer_queue_incoming_command :: (peer: *Peer, command: *Protocol, data: *void, da
 
     if command.header.command & .MASK == {
         case .SEND_FRAGMENT; #through;
-        case .SEND_RELIABLE; 
+        case .SEND_RELIABLE;
             peer_dispatch_incoming_reliable_commands(peer, channel);
         case;
             peer_dispatch_incoming_unreliable_commands(peer, channel);
@@ -2051,11 +2057,11 @@ protocol_send_outgoing_commands :: (host: *Host, event: *Event, check_for_timeou
                 protocol_send_acknowledgements(host, peer);
             }
 
-            if check_for_timeouts && !list_empty(*peer.sent_reliable_commands) && 
+            if check_for_timeouts && !list_empty(*peer.sent_reliable_commands) &&
                 host.service_time >= peer.next_timeout &&
                 protocol_check_timeouts(host, peer, event) == true {
 
-                if event && event.type != .NONE { 
+                if event && event.type != .NONE {
                     return .SUCCESS;
                 } else {
                     continue;
@@ -2065,9 +2071,9 @@ protocol_send_outgoing_commands :: (host: *Host, event: *Event, check_for_timeou
             should_ping := protocol_send_reliable_outgoing_commands(host, peer);
 
             if (list_empty(*peer.outgoing_reliable_commands) || should_ping) &&
-                list_empty(*peer.sent_reliable_commands) && 
+                list_empty(*peer.sent_reliable_commands) &&
                 time_difference(host.service_time, peer.last_received_time) >= peer.ping_interval &&
-                peer.mtu - host.packet_size >= size_of(Protocol_Ping) 
+                peer.mtu - host.packet_size >= size_of(Protocol_Ping)
              {
                 peer_ping(peer);
                 protocol_send_reliable_outgoing_commands(host, peer);
@@ -2084,7 +2090,7 @@ protocol_send_outgoing_commands :: (host: *Host, event: *Event, check_for_timeou
             if peer.packet_loss_epoch == 0 { // :Time
                 peer.packet_loss_epoch = host.service_time;
             } else if time_difference(host.service_time, peer.packet_loss_epoch) >= PEER_PACKET_LOSS_INTERVAL && peer.packets_sent > 0 {
-                packet_loss := peer.packets_lost * PEER_PACKET_LOSS_SCALE / peer.packets_sent; 
+                packet_loss := peer.packets_lost * PEER_PACKET_LOSS_SCALE / peer.packets_sent;
                 peer.packet_loss_variance -= peer.packet_loss_variance / 4;
 
                 if context.log_level >= .VERBOSE {
@@ -2122,7 +2128,7 @@ protocol_send_outgoing_commands :: (host: *Host, event: *Event, check_for_timeou
             }
 
             // @TODO :compression
-            // if host.compressor.context != null && host.compressor.compress != null 
+            // if host.compressor.context != null && host.compressor.compress != null
 
             if peer.outgoing_peer_id < PROTOCOL_MAX_PEER_ID {
                 host.header_flags |= peer.outgoing_session_id << PROTOCOL_SESSION_SHIFT;
@@ -2245,7 +2251,7 @@ protocol_send_acknowledgements :: (host: *Host, peer: *Peer) {
     command := *host.commands[host.command_count];
     buffer := host.buffers.data + host.buffer_count;
 
-    current_ack := list_begin(*peer.acknowledgements); 
+    current_ack := list_begin(*peer.acknowledgements);
 
     while current_ack != list_end(*peer.acknowledgements) {
         // @TODO :fix_loop_check
@@ -2281,7 +2287,7 @@ protocol_send_acknowledgements :: (host: *Host, peer: *Peer) {
         buffer += 1;
     }
 
-    host.command_count = cast(u32)(command - host.commands.data); 
+    host.command_count = cast(u32)(command - host.commands.data);
     host.buffer_count = cast(u32)(buffer - host.buffers.data);
 }
 
@@ -2303,13 +2309,13 @@ protocol_check_timeouts :: (host: *Host, peer: *Peer, event: *Event) -> bool {
         }
 
         peer_timeout_time := time_difference(host.service_time, peer.earliest_timeout);
-        
+
         if peer.earliest_timeout != 0 && (peer_timeout_time >= peer.timeout_maximum ||
             (outgoing_cmd.round_trip_timeout >= outgoing_cmd.round_trip_timeout_limit &&
             peer_timeout_time >= peer.timeout_minimum)) {
 
             if context.log_level >= .VERBOSE {
-                log("Peer %: service_time: % peer timeout time: % (min: % max: %) round trip timeout: % / %\n", 
+                log("Peer %: service_time: % peer timeout time: % (min: % max: %) round trip timeout: % / %\n",
                     peer.incoming_peer_id,
                     host.service_time,
                     peer_timeout_time,
@@ -2363,7 +2369,7 @@ protocol_send_reliable_outgoing_commands :: (host: *Host, peer: *Peer) -> bool {
 
         if channel {
             if !window_wrap && outgoing_cmd.send_attempts < 1 &&
-                !(outgoing_cmd.reliable_seq_number % PEER_RELIABLE_WINDOW_SIZE) && 
+                !(outgoing_cmd.reliable_seq_number % PEER_RELIABLE_WINDOW_SIZE) &&
                 (channel.reliable_windows[(reliable_window + PEER_RELIABLE_WINDOWS - 1)
                 % PEER_RELIABLE_WINDOWS] >= PEER_RELIABLE_WINDOW_SIZE ||
                 channel.used_reliable_windows & ((((1 << PEER_FREE_RELIABLE_WINDOWS) - 1) << reliable_window)
@@ -2584,7 +2590,7 @@ protocol_handle_verify_connect :: (host: *Host, event: *Event, peer: *Peer, comm
         net_to_host_endian_32(command.verify_connect.packet_throttle_acceleration) != peer.packet_throttle_acceleration ||
         net_to_host_endian_32(command.verify_connect.packet_throttle_deceleration) != peer.packet_throttle_deceleration ||
         command.verify_connect.connect_id != peer.connect_id {
-        
+
         peer.event_data = 0;
         protocol_dispatch_state(host, peer, .ZOMBIE);
         return .ERROR;
@@ -2609,7 +2615,7 @@ protocol_handle_verify_connect :: (host: *Host, event: *Event, peer: *Peer, comm
     else if mtu > PROTOCOL_MAX_MTU then mtu = PROTOCOL_MAX_MTU;
 
     if mtu < peer.mtu then peer.mtu = mtu;
-    
+
     window_size := net_to_host_endian_32(command.verify_connect.window_size);
     if window_size < PROTOCOL_MIN_WINDOW_SIZE then window_size = PROTOCOL_MIN_WINDOW_SIZE;
     else if window_size > PROTOCOL_MAX_WINDOW_SIZE then window_size = PROTOCOL_MAX_WINDOW_SIZE;
@@ -2650,7 +2656,7 @@ protocol_remove_sent_reliable_command :: (peer: *Peer, reliable_seq_number: u16,
         was_sent = false;
     }
 
-    if outgoing_cmd == null { 
+    if outgoing_cmd == null {
         return .NONE;
     }
 
@@ -2669,7 +2675,7 @@ protocol_remove_sent_reliable_command :: (peer: *Peer, reliable_seq_number: u16,
     if outgoing_cmd.packet {
         if was_sent {
             peer.reliable_data_in_transit -= outgoing_cmd.fragment_length;
-        } 
+        }
 
         outgoing_cmd.packet.ref_count -= 1;
 
@@ -2777,7 +2783,7 @@ protocol_handle_incoming_commands :: (host: *Host, event: *Event) -> Result_Stat
 
         if command_number == {
             case .ACKNOWLEDGE; if protocol_handle_acknowledge(host, event, peer, command) != .NONE then exit_proc();
-            case .CONNECT; 
+            case .CONNECT;
                 if peer != null exit_proc();
                 peer = protocol_handle_connect(host, header, command);
                 if peer == null exit_proc();
@@ -2804,7 +2810,7 @@ protocol_handle_incoming_commands :: (host: *Host, event: *Event) -> Result_Stat
                 case .DISCONNECTING; #through;
                 case .ACKNOWLEDGING_CONNECT; #through;
                 case .DISCONNECTED; #through;
-                case .ZOMBIE; // do nothing 
+                case .ZOMBIE; // do nothing
                 case .ACKNOWLEDGING_DISCONNECT;
                     if command.header.command & .MASK == .DISCONNECT {
                         peer_queue_acknowledgement(peer, command, sent_time);
@@ -3063,7 +3069,7 @@ protocol_handle_send_unsequenced :: (host: *Host, peer: *Peer, command: *Protoco
 
     data_length := net_to_host_endian_16(command.send_unsequenced.data_length);
     current_data.* += data_length;
-    
+
     if data_length > host.maximum_packet_size || current_data.* < host.received_data || current_data.* > *host.received_data[host.received_data_length] return .ERROR;
 
     unsequenced_group := cast(s64)net_to_host_endian_16(command.send_unsequenced.unsequenced_group);
@@ -3262,7 +3268,7 @@ protocol_handle_bandwidth_limit :: (host: *Host, peer: *Peer, command: *Protocol
     } else {
         peer.window_size = (min(peer.incoming_bandwidth, host.outgoing_bandwidth) / PEER_WINDOW_SIZE_SCALE) * PROTOCOL_MIN_WINDOW_SIZE;
     }
-    
+
     if peer.window_size < PROTOCOL_MIN_WINDOW_SIZE {
         peer.window_size = PROTOCOL_MIN_WINDOW_SIZE;
     } else if peer.window_size > PROTOCOL_MAX_WINDOW_SIZE {

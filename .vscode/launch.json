@@ -38,5 +38,15 @@
             "cwd": "${workspaceRoot}/bin/win",
             "preLaunchTask": "build"
         },
+        {
+            "name": "Emberborn - Server (Linux)",
+            "type": "lldb",
+            "request": "launch",
+            "program": "${workspaceFolder}/bin/linux/emberborn",
+            "args": [
+                "-server"
+            ],
+            "cwd": "${workspaceFolder}"
+        }
     ]
 }

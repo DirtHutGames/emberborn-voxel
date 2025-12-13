@@ -1,7 +1,7 @@
 {
     "recommendations": [
-        "dtoplak.vscode-glsllint",
         "ms-vscode.cpptools",
-        "vadimcn.vscode-lldb"
+        "vadimcn.vscode-lldb",
+        "shader-slang.slang-language-extension"
     ]
 }

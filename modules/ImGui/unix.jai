@@ -1,13 +1,13 @@
 //
 // This file was auto-generated using the following command:
 //
-// jai modules/ImGui/generate.jai
+// jai generate.jai - -compile
 //
 
 
 
-IMGUI_VERSION :: "1.89.6";
-IMGUI_VERSION_NUM :: 18960;
+IMGUI_VERSION :: "1.90.6";
+IMGUI_VERSION_NUM :: 19060;
 
 IMGUI_PAYLOAD_TYPE_COLOR_3F :: "_COL3F";
 IMGUI_PAYLOAD_TYPE_COLOR_4F :: "_COL4F";
@@ -33,8 +33,9 @@ ImGuiContext :: struct {}
 // Enumerations
 // - We don't use strongly typed enums much because they add constraints (can't extend in private code, can't store typed in bit fields, extra casting on iteration)
 // - Tip: Use your programming IDE navigation facilities on the names in the _central column_ below to find the actual flags/enum lists!
-//   In Visual Studio IDE: CTRL+comma ("Edit.GoToAll") can follow symbols in comments, whereas CTRL+F12 ("Edit.GoToImplementation") cannot.
-//   With Visual Assist installed: ALT+G ("VAssistX.GoToImplementation") can also follow symbols in comments.
+//   - In Visual Studio: CTRL+comma ("Edit.GoToAll") can follow symbols inside comments, whereas CTRL+F12 ("Edit.GoToImplementation") cannot.
+//   - In Visual Studio w/ Visual Assist installed: ALT+G ("VAssistX.GoToImplementation") can also follow symbols inside comments.
+//   - In VS Code, CLion, etc.: CTRL+click can follow symbols inside comments.
 Key :: enum s32 {
     None                :: 0;
     Tab                 :: 512;
@@ -109,78 +110,92 @@ Key :: enum s32 {
     F10                 :: 581;
     F11                 :: 582;
     F12                 :: 583;
-    Apostrophe          :: 584;
-    Comma               :: 585;
-    Minus               :: 586;
-    Period              :: 587;
-    Slash               :: 588;
-    Semicolon           :: 589;
-    Equal               :: 590;
-    LeftBracket         :: 591;
-    Backslash           :: 592;
-    RightBracket        :: 593;
-    GraveAccent         :: 594;
-    CapsLock            :: 595;
-    ScrollLock          :: 596;
-    NumLock             :: 597;
-    PrintScreen         :: 598;
-    Pause               :: 599;
-    Keypad0             :: 600;
-    Keypad1             :: 601;
-    Keypad2             :: 602;
-    Keypad3             :: 603;
-    Keypad4             :: 604;
-    Keypad5             :: 605;
-    Keypad6             :: 606;
-    Keypad7             :: 607;
-    Keypad8             :: 608;
-    Keypad9             :: 609;
-    KeypadDecimal       :: 610;
-    KeypadDivide        :: 611;
-    KeypadMultiply      :: 612;
-    KeypadSubtract      :: 613;
-    KeypadAdd           :: 614;
-    KeypadEnter         :: 615;
-    KeypadEqual         :: 616;
+    F13                 :: 584;
+    F14                 :: 585;
+    F15                 :: 586;
+    F16                 :: 587;
+    F17                 :: 588;
+    F18                 :: 589;
+    F19                 :: 590;
+    F20                 :: 591;
+    F21                 :: 592;
+    F22                 :: 593;
+    F23                 :: 594;
+    F24                 :: 595;
+    Apostrophe          :: 596;
+    Comma               :: 597;
+    Minus               :: 598;
+    Period              :: 599;
+    Slash               :: 600;
+    Semicolon           :: 601;
+    Equal               :: 602;
+    LeftBracket         :: 603;
+    Backslash           :: 604;
+    RightBracket        :: 605;
+    GraveAccent         :: 606;
+    CapsLock            :: 607;
+    ScrollLock          :: 608;
+    NumLock             :: 609;
+    PrintScreen         :: 610;
+    Pause               :: 611;
+    Keypad0             :: 612;
+    Keypad1             :: 613;
+    Keypad2             :: 614;
+    Keypad3             :: 615;
+    Keypad4             :: 616;
+    Keypad5             :: 617;
+    Keypad6             :: 618;
+    Keypad7             :: 619;
+    Keypad8             :: 620;
+    Keypad9             :: 621;
+    KeypadDecimal       :: 622;
+    KeypadDivide        :: 623;
+    KeypadMultiply      :: 624;
+    KeypadSubtract      :: 625;
+    KeypadAdd           :: 626;
+    KeypadEnter         :: 627;
+    KeypadEqual         :: 628;
+    AppBack             :: 629;
+    AppForward          :: 630;
 
-    GamepadStart        :: 617;
-    GamepadBack         :: 618;
-    GamepadFaceLeft     :: 619;
-    GamepadFaceRight    :: 620;
-    GamepadFaceUp       :: 621;
-    GamepadFaceDown     :: 622;
-    GamepadDpadLeft     :: 623;
-    GamepadDpadRight    :: 624;
-    GamepadDpadUp       :: 625;
-    GamepadDpadDown     :: 626;
-    GamepadL1           :: 627;
-    GamepadR1           :: 628;
-    GamepadL2           :: 629;
-    GamepadR2           :: 630;
-    GamepadL3           :: 631;
-    GamepadR3           :: 632;
-    GamepadLStickLeft   :: 633;
-    GamepadLStickRight  :: 634;
-    GamepadLStickUp     :: 635;
-    GamepadLStickDown   :: 636;
-    GamepadRStickLeft   :: 637;
-    GamepadRStickRight  :: 638;
-    GamepadRStickUp     :: 639;
-    GamepadRStickDown   :: 640;
+    GamepadStart        :: 631;
+    GamepadBack         :: 632;
+    GamepadFaceLeft     :: 633;
+    GamepadFaceRight    :: 634;
+    GamepadFaceUp       :: 635;
+    GamepadFaceDown     :: 636;
+    GamepadDpadLeft     :: 637;
+    GamepadDpadRight    :: 638;
+    GamepadDpadUp       :: 639;
+    GamepadDpadDown     :: 640;
+    GamepadL1           :: 641;
+    GamepadR1           :: 642;
+    GamepadL2           :: 643;
+    GamepadR2           :: 644;
+    GamepadL3           :: 645;
+    GamepadR3           :: 646;
+    GamepadLStickLeft   :: 647;
+    GamepadLStickRight  :: 648;
+    GamepadLStickUp     :: 649;
+    GamepadLStickDown   :: 650;
+    GamepadRStickLeft   :: 651;
+    GamepadRStickRight  :: 652;
+    GamepadRStickUp     :: 653;
+    GamepadRStickDown   :: 654;
 
-    MouseLeft           :: 641;
-    MouseRight          :: 642;
-    MouseMiddle         :: 643;
-    MouseX1             :: 644;
-    MouseX2             :: 645;
-    MouseWheelX         :: 646;
-    MouseWheelY         :: 647;
+    MouseLeft           :: 655;
+    MouseRight          :: 656;
+    MouseMiddle         :: 657;
+    MouseX1             :: 658;
+    MouseX2             :: 659;
+    MouseWheelX         :: 660;
+    MouseWheelY         :: 661;
 
-    ReservedForModCtrl  :: 648;
-    ReservedForModShift :: 649;
-    ReservedForModAlt   :: 650;
-    ReservedForModSuper :: 651;
-    COUNT               :: 652;
+    ReservedForModCtrl  :: 662;
+    ReservedForModShift :: 663;
+    ReservedForModAlt   :: 664;
+    ReservedForModSuper :: 665;
+    COUNT               :: 666;
 
     Mod_None            :: 0;
     Mod_Ctrl            :: 4096;
@@ -191,17 +206,16 @@ Key :: enum s32 {
     Mod_Mask_           :: 63488;
 
     NamedKey_BEGIN      :: 512;
-    NamedKey_END        :: 652;
-    NamedKey_COUNT      :: 140;
+    NamedKey_END        :: 666;
+    NamedKey_COUNT      :: 154;
 
-    KeysData_SIZE       :: 652;
+    KeysData_SIZE       :: 666;
     KeysData_OFFSET     :: 0;
 
     ModCtrl             :: 4096;
     ModShift            :: 8192;
     ModAlt              :: 16384;
     ModSuper            :: 32768;
-    KeyPadEnter         :: 615;
 
     ImGuiKey_None                :: None;
     ImGuiKey_Tab                 :: Tab;
@@ -276,6 +290,18 @@ Key :: enum s32 {
     ImGuiKey_F10                 :: F10;
     ImGuiKey_F11                 :: F11;
     ImGuiKey_F12                 :: F12;
+    ImGuiKey_F13                 :: F13;
+    ImGuiKey_F14                 :: F14;
+    ImGuiKey_F15                 :: F15;
+    ImGuiKey_F16                 :: F16;
+    ImGuiKey_F17                 :: F17;
+    ImGuiKey_F18                 :: F18;
+    ImGuiKey_F19                 :: F19;
+    ImGuiKey_F20                 :: F20;
+    ImGuiKey_F21                 :: F21;
+    ImGuiKey_F22                 :: F22;
+    ImGuiKey_F23                 :: F23;
+    ImGuiKey_F24                 :: F24;
     ImGuiKey_Apostrophe          :: Apostrophe;
     ImGuiKey_Comma               :: Comma;
     ImGuiKey_Minus               :: Minus;
@@ -309,6 +335,8 @@ Key :: enum s32 {
     ImGuiKey_KeypadAdd           :: KeypadAdd;
     ImGuiKey_KeypadEnter         :: KeypadEnter;
     ImGuiKey_KeypadEqual         :: KeypadEqual;
+    ImGuiKey_AppBack             :: AppBack;
+    ImGuiKey_AppForward          :: AppForward;
 
     ImGuiKey_GamepadStart        :: GamepadStart;
     ImGuiKey_GamepadBack         :: GamepadBack;
@@ -368,7 +396,6 @@ Key :: enum s32 {
     ImGuiKey_ModShift            :: ModShift;
     ImGuiKey_ModAlt              :: ModAlt;
     ImGuiKey_ModSuper            :: ModSuper;
-    ImGuiKey_KeyPadEnter         :: KeyPadEnter;
 }
 
 // Enumeration for AddMouseSourceEvent() actual source of Mouse Input data.
@@ -406,8 +433,8 @@ ImU64 :: u64;
 
 // Character types
 // (we generally use UTF-8 encoded string in the API. This is storage specifically for a decoded character used for keyboard input and display)
-ImWchar16 :: u16;
 ImWchar32 :: u32;
+ImWchar16 :: u16;
 
 ImWchar :: ImWchar16;
 
@@ -442,7 +469,7 @@ GetDrawData :: () -> *ImDrawData #foreign imgui "_ZN5ImGui11GetDrawDataEv";
 ShowDemoWindow :: (p_open: *bool = null) -> void #foreign imgui "_ZN5ImGui14ShowDemoWindowEPb";
 ShowMetricsWindow :: (p_open: *bool = null) -> void #foreign imgui "_ZN5ImGui17ShowMetricsWindowEPb";
 ShowDebugLogWindow :: (p_open: *bool = null) -> void #foreign imgui "_ZN5ImGui18ShowDebugLogWindowEPb";
-ShowStackToolWindow :: (p_open: *bool = null) -> void #foreign imgui "_ZN5ImGui19ShowStackToolWindowEPb";
+ShowIDStackToolWindow :: (p_open: *bool = null) -> void #foreign imgui "_ZN5ImGui21ShowIDStackToolWindowEPb";
 ShowAboutWindow :: (p_open: *bool = null) -> void #foreign imgui "_ZN5ImGui15ShowAboutWindowEPb";
 ShowStyleEditor :: (ref: *Style = null) -> void #foreign imgui "_ZN5ImGui15ShowStyleEditorEP10ImGuiStyle";
 ShowStyleSelector :: (label: *u8) -> bool #foreign imgui "_ZN5ImGui17ShowStyleSelectorEPKc";
@@ -463,28 +490,38 @@ StyleColorsClassic :: (dst: *Style = null) -> void #foreign imgui "_ZN5ImGui18St
 //   Some information such as 'flags' or 'p_open' will only be considered by the first call to Begin().
 // - Begin() return false to indicate the window is collapsed or fully clipped, so you may early out and omit submitting
 //   anything to the window. Always call a matching End() for each Begin() call, regardless of its return value!
-//   [Important: due to legacy reason, this is inconsistent with most other functions such as BeginMenu/EndMenu,
-//    BeginPopup/EndPopup, etc. where the EndXXX call should only be called if the corresponding BeginXXX function
-//    returned true. Begin and BeginChild are the only odd ones out. Will be fixed in a future update.]
+//   [Important: due to legacy reason, Begin/End and BeginChild/EndChild are inconsistent with all other functions
+//    such as BeginMenu/EndMenu, BeginPopup/EndPopup, etc. where the EndXXX call should only be called if the corresponding
+//    BeginXXX function returned true. Begin and BeginChild are the only odd ones out. Will be fixed in a future update.]
 // - Note that the bottom of window stack always contains a window called "Debug".
 Begin :: (name: *u8, p_open: *bool = null, flags: WindowFlags = .None) -> bool #foreign imgui "_ZN5ImGui5BeginEPKcPbi";
 End :: () -> void #foreign imgui "_ZN5ImGui3EndEv";
 
 // Child Windows
 // - Use child windows to begin into a self-contained independent scrolling/clipping regions within a host window. Child windows can embed their own child.
-// - For each independent axis of 'size': ==0.0f: use remaining host window size / >0.0f: fixed size / <0.0f: use remaining window size minus abs(size) / Each axis can use a different mode, e.g. ImVec2(0,400).
-// - BeginChild() returns false to indicate the window is collapsed or fully clipped, so you may early out and omit submitting anything to the window.
-//   Always call a matching EndChild() for each BeginChild() call, regardless of its return value.
-//   [Important: due to legacy reason, this is inconsistent with most other functions such as BeginMenu/EndMenu,
-//    BeginPopup/EndPopup, etc. where the EndXXX call should only be called if the corresponding BeginXXX function
-//    returned true. Begin and BeginChild are the only odd ones out. Will be fixed in a future update.]
-BeginChild :: (str_id: *u8, size: *ImVec2, border := false, flags: WindowFlags = .None) -> bool #foreign imgui "_ZN5ImGui10BeginChildEPKcRK6ImVec2bi";
-BeginChild :: (str_id: *u8, size: ImVec2 = ImVec2.{0, 0}, border := false, flags: WindowFlags = .None) -> bool #no_context {
-    return BeginChild(str_id, *size, border, flags);
+// - Before 1.90 (November 2023), the "ImGuiChildFlags child_flags = 0" parameter was "bool border = false".
+//   This API is backward compatible with old code, as we guarantee that ImGuiChildFlags_Border == true.
+//   Consider updating your old code:
+//      BeginChild("Name", size, false)   -> Begin("Name", size, 0); or Begin("Name", size, ImGuiChildFlags_None);
+//      BeginChild("Name", size, true)    -> Begin("Name", size, ImGuiChildFlags_Border);
+// - Manual sizing (each axis can use a different setting e.g. ImVec2(0.0f, 400.0f)):
+//     == 0.0f: use remaining parent window size for this axis.
+//      > 0.0f: use specified size for this axis.
+//      < 0.0f: right/bottom-align to specified distance from available content boundaries.
+// - Specifying ImGuiChildFlags_AutoResizeX or ImGuiChildFlags_AutoResizeY makes the sizing automatic based on child contents.
+//   Combining both ImGuiChildFlags_AutoResizeX _and_ ImGuiChildFlags_AutoResizeY defeats purpose of a scrolling region and is NOT recommended.
+// - BeginChild() returns false to indicate the window is collapsed or fully clipped, so you may early out and omit submitting
+//   anything to the window. Always call a matching EndChild() for each BeginChild() call, regardless of its return value.
+//   [Important: due to legacy reason, Begin/End and BeginChild/EndChild are inconsistent with all other functions
+//    such as BeginMenu/EndMenu, BeginPopup/EndPopup, etc. where the EndXXX call should only be called if the corresponding
+//    BeginXXX function returned true. Begin and BeginChild are the only odd ones out. Will be fixed in a future update.]
+BeginChild :: (str_id: *u8, size: *ImVec2, child_flags: ChildFlags = .None, window_flags: WindowFlags = .None) -> bool #foreign imgui "_ZN5ImGui10BeginChildEPKcRK6ImVec2ii";
+BeginChild :: (str_id: *u8, size: ImVec2 = ImVec2.{0, 0}, child_flags: ChildFlags = .None, window_flags: WindowFlags = .None) -> bool #no_context {
+    return BeginChild(str_id, *size, child_flags, window_flags);
 }
-BeginChild :: (id: ID, size: *ImVec2, border := false, flags: WindowFlags = .None) -> bool #foreign imgui "_ZN5ImGui10BeginChildEjRK6ImVec2bi";
-BeginChild :: (id: ID, size: ImVec2 = ImVec2.{0, 0}, border := false, flags: WindowFlags = .None) -> bool #no_context {
-    return BeginChild(id, *size, border, flags);
+BeginChild :: (id: ID, size: *ImVec2, child_flags: ChildFlags = .None, window_flags: WindowFlags = .None) -> bool #foreign imgui "_ZN5ImGui10BeginChildEjRK6ImVec2ii";
+BeginChild :: (id: ID, size: ImVec2 = ImVec2.{0, 0}, child_flags: ChildFlags = .None, window_flags: WindowFlags = .None) -> bool #no_context {
+    return BeginChild(id, *size, child_flags, window_flags);
 }
 EndChild :: () -> void #foreign imgui "_ZN5ImGui8EndChildEv";
 
@@ -607,16 +644,34 @@ GetColorU32 :: (col: *ImVec4) -> ImU32 #foreign imgui "_ZN5ImGui11GetColorU32ERK
 GetColorU32 :: (col: ImVec4) -> ImU32 #no_context {
     return GetColorU32(*col);
 }
-GetColorU32 :: (col: ImU32) -> ImU32 #foreign imgui "_ZN5ImGui11GetColorU32Ej";
+GetColorU32 :: (col: ImU32, alpha_mul: float = 1.0) -> ImU32 #foreign imgui "_ZN5ImGui11GetColorU32Ejf";
 GetStyleColorVec4 :: (idx: Col) -> *ImVec4 #foreign imgui "_ZN5ImGui17GetStyleColorVec4Ei";
 
-// Cursor / Layout
+// Layout cursor positioning
 // - By "cursor" we mean the current output position.
 // - The typical widget behavior is to output themselves at the current cursor position, then move the cursor one line down.
 // - You can call SameLine() between widgets to undo the last carriage return and output at the right of the preceding widget.
 // - Attention! We currently have inconsistencies between window-local and absolute positions we will aim to fix with future API:
-//    Window-local coordinates:   SameLine(), GetCursorPos(), SetCursorPos(), GetCursorStartPos(), GetContentRegionMax(), GetWindowContentRegion*(), PushTextWrapPos()
-//    Absolute coordinate:        GetCursorScreenPos(), SetCursorScreenPos(), all ImDrawList:: functions.
+//    - Absolute coordinate:        GetCursorScreenPos(), SetCursorScreenPos(), all ImDrawList:: functions. -> this is the preferred way forward.
+//    - Window-local coordinates:   SameLine(), GetCursorPos(), SetCursorPos(), GetCursorStartPos(), GetContentRegionMax(), GetWindowContentRegion*(), PushTextWrapPos()
+// - GetCursorScreenPos() = GetCursorPos() + GetWindowPos(). GetWindowPos() is almost only ever useful to convert from window-local to absolute coordinates.
+GetCursorScreenPos :: () -> ImVec2 #foreign imgui "_ZN5ImGui18GetCursorScreenPosEv";
+SetCursorScreenPos :: (pos: *ImVec2) -> void #foreign imgui "_ZN5ImGui18SetCursorScreenPosERK6ImVec2";
+SetCursorScreenPos :: (pos: ImVec2) #no_context {
+    SetCursorScreenPos(*pos);
+}
+GetCursorPos :: () -> ImVec2 #foreign imgui "_ZN5ImGui12GetCursorPosEv";
+GetCursorPosX :: () -> float #foreign imgui "_ZN5ImGui13GetCursorPosXEv";
+GetCursorPosY :: () -> float #foreign imgui "_ZN5ImGui13GetCursorPosYEv";
+SetCursorPos :: (local_pos: *ImVec2) -> void #foreign imgui "_ZN5ImGui12SetCursorPosERK6ImVec2";
+SetCursorPos :: (local_pos: ImVec2) #no_context {
+    SetCursorPos(*local_pos);
+}
+SetCursorPosX :: (local_x: float) -> void #foreign imgui "_ZN5ImGui13SetCursorPosXEf";
+SetCursorPosY :: (local_y: float) -> void #foreign imgui "_ZN5ImGui13SetCursorPosYEf";
+GetCursorStartPos :: () -> ImVec2 #foreign imgui "_ZN5ImGui17GetCursorStartPosEv";
+
+// Other layout functions
 Separator :: () -> void #foreign imgui "_ZN5ImGui9SeparatorEv";
 SameLine :: (offset_from_start_x: float = 0.0, spacing: float = -1.0) -> void #foreign imgui "_ZN5ImGui8SameLineEff";
 NewLine :: () -> void #foreign imgui "_ZN5ImGui7NewLineEv";
@@ -629,21 +684,6 @@ Indent :: (indent_w: float = 0.0) -> void #foreign imgui "_ZN5ImGui6IndentEf";
 Unindent :: (indent_w: float = 0.0) -> void #foreign imgui "_ZN5ImGui8UnindentEf";
 BeginGroup :: () -> void #foreign imgui "_ZN5ImGui10BeginGroupEv";
 EndGroup :: () -> void #foreign imgui "_ZN5ImGui8EndGroupEv";
-GetCursorPos :: () -> ImVec2 #foreign imgui "_ZN5ImGui12GetCursorPosEv";
-GetCursorPosX :: () -> float #foreign imgui "_ZN5ImGui13GetCursorPosXEv";
-GetCursorPosY :: () -> float #foreign imgui "_ZN5ImGui13GetCursorPosYEv";
-SetCursorPos :: (local_pos: *ImVec2) -> void #foreign imgui "_ZN5ImGui12SetCursorPosERK6ImVec2";
-SetCursorPos :: (local_pos: ImVec2) #no_context {
-    SetCursorPos(*local_pos);
-}
-SetCursorPosX :: (local_x: float) -> void #foreign imgui "_ZN5ImGui13SetCursorPosXEf";
-SetCursorPosY :: (local_y: float) -> void #foreign imgui "_ZN5ImGui13SetCursorPosYEf";
-GetCursorStartPos :: () -> ImVec2 #foreign imgui "_ZN5ImGui17GetCursorStartPosEv";
-GetCursorScreenPos :: () -> ImVec2 #foreign imgui "_ZN5ImGui18GetCursorScreenPosEv";
-SetCursorScreenPos :: (pos: *ImVec2) -> void #foreign imgui "_ZN5ImGui18SetCursorScreenPosERK6ImVec2";
-SetCursorScreenPos :: (pos: ImVec2) #no_context {
-    SetCursorScreenPos(*pos);
-}
 AlignTextToFramePadding :: () -> void #foreign imgui "_ZN5ImGui23AlignTextToFramePaddingEv";
 GetTextLineHeight :: () -> float #foreign imgui "_ZN5ImGui17GetTextLineHeightEv";
 GetTextLineHeightWithSpacing :: () -> float #foreign imgui "_ZN5ImGui28GetTextLineHeightWithSpacingEv";
@@ -769,13 +809,15 @@ Bullet :: () -> void #foreign imgui "_ZN5ImGui6BulletEv";
 
 // Widgets: Images
 // - Read about ImTextureID here: https://github.com/ocornut/imgui/wiki/Image-Loading-and-Displaying-Examples
-Image :: (user_texture_id: ImTextureID, size: *ImVec2, uv0: *ImVec2, uv1: *ImVec2, tint_col: *ImVec4, border_col: *ImVec4) -> void #foreign imgui "_ZN5ImGui5ImageEPvRK6ImVec2S3_S3_RK6ImVec4S6_";
-Image :: (user_texture_id: ImTextureID, size: ImVec2, uv0: ImVec2 = ImVec2.{0, 0}, uv1: ImVec2 = ImVec2.{1, 1}, tint_col: ImVec4 = ImVec4.{1, 1, 1, 1}, border_col: ImVec4 = ImVec4.{0, 0, 0, 0}) #no_context {
-    Image(user_texture_id, *size, *uv0, *uv1, *tint_col, *border_col);
+// - 'uv0' and 'uv1' are texture coordinates. Read about them from the same link above.
+// - Note that Image() may add +2.0f to provided size if a border is visible, ImageButton() adds style.FramePadding*2.0f to provided size.
+Image :: (user_texture_id: ImTextureID, image_size: *ImVec2, uv0: *ImVec2, uv1: *ImVec2, tint_col: *ImVec4, border_col: *ImVec4) -> void #foreign imgui "_ZN5ImGui5ImageEPvRK6ImVec2S3_S3_RK6ImVec4S6_";
+Image :: (user_texture_id: ImTextureID, image_size: ImVec2, uv0: ImVec2 = ImVec2.{0, 0}, uv1: ImVec2 = ImVec2.{1, 1}, tint_col: ImVec4 = ImVec4.{1, 1, 1, 1}, border_col: ImVec4 = ImVec4.{0, 0, 0, 0}) #no_context {
+    Image(user_texture_id, *image_size, *uv0, *uv1, *tint_col, *border_col);
 }
-ImageButton :: (str_id: *u8, user_texture_id: ImTextureID, size: *ImVec2, uv0: *ImVec2, uv1: *ImVec2, bg_col: *ImVec4, tint_col: *ImVec4) -> bool #foreign imgui "_ZN5ImGui11ImageButtonEPKcPvRK6ImVec2S5_S5_RK6ImVec4S8_";
-ImageButton :: (str_id: *u8, user_texture_id: ImTextureID, size: ImVec2, uv0: ImVec2 = ImVec2.{0, 0}, uv1: ImVec2 = ImVec2.{1, 1}, bg_col: ImVec4 = ImVec4.{0, 0, 0, 0}, tint_col: ImVec4 = ImVec4.{1, 1, 1, 1}) -> bool #no_context {
-    return ImageButton(str_id, user_texture_id, *size, *uv0, *uv1, *bg_col, *tint_col);
+ImageButton :: (str_id: *u8, user_texture_id: ImTextureID, image_size: *ImVec2, uv0: *ImVec2, uv1: *ImVec2, bg_col: *ImVec4, tint_col: *ImVec4) -> bool #foreign imgui "_ZN5ImGui11ImageButtonEPKcPvRK6ImVec2S5_S5_RK6ImVec4S8_";
+ImageButton :: (str_id: *u8, user_texture_id: ImTextureID, image_size: ImVec2, uv0: ImVec2 = ImVec2.{0, 0}, uv1: ImVec2 = ImVec2.{1, 1}, bg_col: ImVec4 = ImVec4.{0, 0, 0, 0}, tint_col: ImVec4 = ImVec4.{1, 1, 1, 1}) -> bool #no_context {
+    return ImageButton(str_id, user_texture_id, *image_size, *uv0, *uv1, *bg_col, *tint_col);
 }
 
 // Widgets: Combo Box (Dropdown)
@@ -785,7 +827,7 @@ BeginCombo :: (label: *u8, preview_value: *u8, flags: ComboFlags = .None) -> boo
 EndCombo :: () -> void #foreign imgui "_ZN5ImGui8EndComboEv";
 Combo :: (label: *u8, current_item: *s32, items: **u8, items_count: s32, popup_max_height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui5ComboEPKcPiPKS1_ii";
 Combo :: (label: *u8, current_item: *s32, items_separated_by_zeros: *u8, popup_max_height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui5ComboEPKcPiS1_i";
-Combo :: (label: *u8, current_item: *s32, items_getter: #type (data: *void, idx: s32, out_text: **u8) -> bool #c_call, data: *void, items_count: s32, popup_max_height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui5ComboEPKcPiPFbPviPS1_ES3_ii";
+Combo :: (label: *u8, current_item: *s32, getter: #type (user_data: *void, idx: s32) -> *u8 #c_call, user_data: *void, items_count: s32, popup_max_height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui5ComboEPKcPiPFS1_PviES3_ii";
 
 // Widgets: Drag Sliders
 // - CTRL+Click on any drag box to turn them into an input box. Manually input values aren't clamped by default and can go off-bounds. Use ImGuiSliderFlags_AlwaysClamp to always clamp.
@@ -939,8 +981,8 @@ Selectable :: (label: *u8, p_selected: *bool, flags: SelectableFlags = .None, si
 }
 
 // Widgets: List Boxes
-// - This is essentially a thin wrapper to using BeginChild/EndChild with some stylistic changes.
-// - The BeginListBox()/EndListBox() api allows you to manage your contents and selection state however you want it, by creating e.g. Selectable() or any items.
+// - This is essentially a thin wrapper to using BeginChild/EndChild with the ImGuiChildFlags_FrameStyle flag for stylistic changes + displaying a label.
+// - You can submit contents and manage your selection state however you want it, by creating e.g. Selectable() or any other items.
 // - The simplified/old ListBox() api are helpers over BeginListBox()/EndListBox() which are kept available for convenience purpose. This is analoguous to how Combos are created.
 // - Choose frame width:   size.x > 0.0f: custom  /  size.x < 0.0f or -FLT_MIN: right-align   /  size.x = 0.0f (default): use current ItemWidth
 // - Choose frame height:  size.y > 0.0f: custom  /  size.y < 0.0f or -FLT_MIN: bottom-align  /  size.y = 0.0f (default): arbitrary default height which can fit ~7 items
@@ -950,7 +992,7 @@ BeginListBox :: (label: *u8, size: ImVec2 = ImVec2.{0, 0}) -> bool #no_context {
 }
 EndListBox :: () -> void #foreign imgui "_ZN5ImGui10EndListBoxEv";
 ListBox :: (label: *u8, current_item: *s32, items: **u8, items_count: s32, height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui7ListBoxEPKcPiPKS1_ii";
-ListBox :: (label: *u8, current_item: *s32, items_getter: #type (data: *void, idx: s32, out_text: **u8) -> bool #c_call, data: *void, items_count: s32, height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui7ListBoxEPKcPiPFbPviPS1_ES3_ii";
+ListBox :: (label: *u8, current_item: *s32, getter: #type (user_data: *void, idx: s32) -> *u8 #c_call, user_data: *void, items_count: s32, height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui7ListBoxEPKcPiPFS1_PviES3_ii";
 
 // Widgets: Data Plotting
 // - Consider using ImPlot (https://github.com/epezent/implot) which is much better!
@@ -981,7 +1023,8 @@ MenuItem :: (label: *u8, shortcut: *u8 = null, selected := false, enabled := tru
 MenuItem :: (label: *u8, shortcut: *u8, p_selected: *bool, enabled := true) -> bool #foreign imgui "_ZN5ImGui8MenuItemEPKcS1_Pbb";
 
 // Tooltips
-// - Tooltip are windows following the mouse. They do not take focus away.
+// - Tooltips are windows following the mouse. They do not take focus away.
+// - A tooltip window can contain items of any types. SetTooltip() is a shortcut for the 'if (BeginTooltip()) { Text(...); EndTooltip(); }' idiom.
 BeginTooltip :: () -> bool #foreign imgui "_ZN5ImGui12BeginTooltipEv";
 EndTooltip :: () -> void #foreign imgui "_ZN5ImGui10EndTooltipEv";
 SetTooltip_CFormat :: (fmt: *u8, __args: ..Any) -> void #foreign imgui "_ZN5ImGui10SetTooltipEPKcz";
@@ -994,8 +1037,30 @@ SetTooltip :: (fmt: string, __args: ..Any) {
     SetTooltip_CFormat("%s", formatted_text.data);
 } @PrintLike
 
-// Popups: begin/end functions
-//  - BeginPopup(): query popup state, if open start appending into the window. Call EndPopup() afterwards. ImGuiWindowFlags are forwarded to the window.
+// Tooltips: helpers for showing a tooltip when hovering an item
+// - BeginItemTooltip() is a shortcut for the 'if (IsItemHovered(ImGuiHoveredFlags_ForTooltip) && BeginTooltip())' idiom.
+// - SetItemTooltip() is a shortcut for the 'if (IsItemHovered(ImGuiHoveredFlags_ForTooltip)) { SetTooltip(...); }' idiom.
+// - Where 'ImGuiHoveredFlags_ForTooltip' itself is a shortcut to use 'style.HoverFlagsForTooltipMouse' or 'style.HoverFlagsForTooltipNav' depending on active input type. For mouse it defaults to 'ImGuiHoveredFlags_Stationary | ImGuiHoveredFlags_DelayShort'.
+BeginItemTooltip :: () -> bool #foreign imgui "_ZN5ImGui16BeginItemTooltipEv";
+SetItemTooltip_CFormat :: (fmt: *u8, __args: ..Any) -> void #foreign imgui "_ZN5ImGui14SetItemTooltipEPKcz";
+SetItemTooltip :: (fmt: string, __args: ..Any) {
+    push_allocator(temp);
+    formatted_text_builder: String_Builder;
+    print_to_builder(*formatted_text_builder, fmt, ..__args);
+    append(*formatted_text_builder, "\0");
+    formatted_text := builder_to_string(*formatted_text_builder);
+    SetItemTooltip_CFormat("%s", formatted_text.data);
+} @PrintLike
+
+// Popups, Modals
+//  - They block normal mouse hovering detection (and therefore most mouse interactions) behind them.
+//  - If not modal: they can be closed by clicking anywhere outside them, or by pressing ESCAPE.
+//  - Their visibility state (~bool) is held internally instead of being held by the programmer as we are used to with regular Begin*() calls.
+//  - The 3 properties above are related: we need to retain popup visibility state in the library because popups may be closed as any time.
+//  - You can bypass the hovering restriction by using ImGuiHoveredFlags_AllowWhenBlockedByPopup when calling IsItemHovered() or IsWindowHovered().
+//  - IMPORTANT: Popup identifiers are relative to the current ID stack, so OpenPopup and BeginPopup generally needs to be at the same level of the stack.
+//    This is sometimes leading to confusing mistakes. May rework this in the future.
+//  - BeginPopup(): query popup state, if open start appending into the window. Call EndPopup() afterwards if returned true. ImGuiWindowFlags are forwarded to the window.
 //  - BeginPopupModal(): block every interaction behind the window, cannot be closed by user, add a dimming background, has a title bar.
 BeginPopup :: (str_id: *u8, flags: WindowFlags = .None) -> bool #foreign imgui "_ZN5ImGui10BeginPopupEPKci";
 BeginPopupModal :: (name: *u8, p_open: *bool = null, flags: WindowFlags = .None) -> bool #foreign imgui "_ZN5ImGui15BeginPopupModalEPKcPbi";
@@ -1045,12 +1110,10 @@ IsPopupOpen :: (str_id: *u8, flags: PopupFlags = .None) -> bool #foreign imgui "
 //      TableNextColumn() will automatically wrap-around into the next row if needed.
 //    - IMPORTANT: Comparatively to the old Columns() API, we need to call TableNextColumn() for the first column!
 //    - Summary of possible call flow:
-//        --------------------------------------------------------------------------------------------------------
-//        TableNextRow() -> TableSetColumnIndex(0) -> Text("Hello 0") -> TableSetColumnIndex(1) -> Text("Hello 1")  // OK
-//        TableNextRow() -> TableNextColumn()      -> Text("Hello 0") -> TableNextColumn()      -> Text("Hello 1")  // OK
-//                          TableNextColumn()      -> Text("Hello 0") -> TableNextColumn()      -> Text("Hello 1")  // OK: TableNextColumn() automatically gets to next row!
-//        TableNextRow()                           -> Text("Hello 0")                                               // Not OK! Missing TableSetColumnIndex() or TableNextColumn()! Text will not appear!
-//        --------------------------------------------------------------------------------------------------------
+//        - TableNextRow() -> TableSetColumnIndex(0) -> Text("Hello 0") -> TableSetColumnIndex(1) -> Text("Hello 1")  // OK
+//        - TableNextRow() -> TableNextColumn()      -> Text("Hello 0") -> TableNextColumn()      -> Text("Hello 1")  // OK
+//        -                   TableNextColumn()      -> Text("Hello 0") -> TableNextColumn()      -> Text("Hello 1")  // OK: TableNextColumn() automatically gets to next row!
+//        - TableNextRow()                           -> Text("Hello 0")                                               // Not OK! Missing TableSetColumnIndex() or TableNextColumn()! Text will not appear!
 // - 5. Call EndTable()
 BeginTable :: (str_id: *u8, column: s32, flags: TableFlags = .None, outer_size: *ImVec2, inner_width: float = 0.0) -> bool #foreign imgui "_ZN5ImGui10BeginTableEPKciiRK6ImVec2f";
 BeginTable :: (str_id: *u8, column: s32, flags: TableFlags = .None, outer_size: ImVec2 = ImVec2.{0.0, 0.0}, inner_width: float = 0.0) -> bool #no_context {
@@ -1071,8 +1134,9 @@ TableSetColumnIndex :: (column_n: s32) -> bool #foreign imgui "_ZN5ImGui19TableS
 // - Use TableSetupScrollFreeze() to lock columns/rows so they stay visible when scrolled.
 TableSetupColumn :: (label: *u8, flags: TableColumnFlags = .None, init_width_or_weight: float = 0.0, user_id: ID = 0) -> void #foreign imgui "_ZN5ImGui16TableSetupColumnEPKcifj";
 TableSetupScrollFreeze :: (cols: s32, rows: s32) -> void #foreign imgui "_ZN5ImGui22TableSetupScrollFreezeEii";
-TableHeadersRow :: () -> void #foreign imgui "_ZN5ImGui15TableHeadersRowEv";
 TableHeader :: (label: *u8) -> void #foreign imgui "_ZN5ImGui11TableHeaderEPKc";
+TableHeadersRow :: () -> void #foreign imgui "_ZN5ImGui15TableHeadersRowEv";
+TableAngledHeadersRow :: () -> void #foreign imgui "_ZN5ImGui21TableAngledHeadersRowEv";
 
 // Tables: Sorting & Miscellaneous functions
 // - Sorting: call TableGetSortSpecs() to retrieve latest sort specs for the table. NULL when not sorting.
@@ -1159,6 +1223,9 @@ PopClipRect :: () -> void #foreign imgui "_ZN5ImGui11PopClipRectEv";
 SetItemDefaultFocus :: () -> void #foreign imgui "_ZN5ImGui19SetItemDefaultFocusEv";
 SetKeyboardFocusHere :: (offset: s32 = 0) -> void #foreign imgui "_ZN5ImGui20SetKeyboardFocusHereEi";
 
+// Overlapping mode
+SetNextItemAllowOverlap :: () -> void #foreign imgui "_ZN5ImGui23SetNextItemAllowOverlapEv";
+
 // Item/Widgets Utilities and Query Functions
 // - Most of the functions are referring to the previous Item that has been submitted.
 // - See Demo Window under "Widgets->Querying Status" for an interactive visualization of most of those functions.
@@ -1179,7 +1246,6 @@ GetItemID :: () -> ID #foreign imgui "_ZN5ImGui9GetItemIDEv";
 GetItemRectMin :: () -> ImVec2 #foreign imgui "_ZN5ImGui14GetItemRectMinEv";
 GetItemRectMax :: () -> ImVec2 #foreign imgui "_ZN5ImGui14GetItemRectMaxEv";
 GetItemRectSize :: () -> ImVec2 #foreign imgui "_ZN5ImGui15GetItemRectSizeEv";
-SetItemAllowOverlap :: () -> void #foreign imgui "_ZN5ImGui19SetItemAllowOverlapEv";
 
 // Viewports
 // - Currently represents the Platform Window created by the application which is hosting our Dear ImGui windows.
@@ -1206,11 +1272,6 @@ GetDrawListSharedData :: () -> *ImDrawListSharedData #foreign imgui "_ZN5ImGui21
 GetStyleColorName :: (idx: Col) -> *u8 #foreign imgui "_ZN5ImGui17GetStyleColorNameEi";
 SetStateStorage :: (storage: *Storage) -> void #foreign imgui "_ZN5ImGui15SetStateStorageEP12ImGuiStorage";
 GetStateStorage :: () -> *Storage #foreign imgui "_ZN5ImGui15GetStateStorageEv";
-BeginChildFrame :: (id: ID, size: *ImVec2, flags: WindowFlags = .None) -> bool #foreign imgui "_ZN5ImGui15BeginChildFrameEjRK6ImVec2i";
-BeginChildFrame :: (id: ID, size: ImVec2, flags: WindowFlags = .None) -> bool #no_context {
-    return BeginChildFrame(id, *size, flags);
-}
-EndChildFrame :: () -> void #foreign imgui "_ZN5ImGui13EndChildFrameEv";
 
 // Text Utilities
 CalcTextSize :: (text: *u8, text_end: *u8 = null, hide_text_after_double_hash := false, wrap_width: float = -1.0) -> ImVec2 #foreign imgui "_ZN5ImGui12CalcTextSizeEPKcS1_bf";
@@ -1235,6 +1296,7 @@ ColorConvertHSVtoRGB :: (h: float, s: float, v: float, out_r: *float, out_g: *fl
 IsKeyDown :: (key: Key) -> bool #foreign imgui "_ZN5ImGui9IsKeyDownE8ImGuiKey";
 IsKeyPressed :: (key: Key, repeat := true) -> bool #foreign imgui "_ZN5ImGui12IsKeyPressedE8ImGuiKeyb";
 IsKeyReleased :: (key: Key) -> bool #foreign imgui "_ZN5ImGui13IsKeyReleasedE8ImGuiKey";
+IsKeyChordPressed :: (key_chord: KeyChord) -> bool #foreign imgui "_ZN5ImGui17IsKeyChordPressedEi";
 GetKeyPressedAmount :: (key: Key, repeat_delay: float, rate: float) -> s32 #foreign imgui "_ZN5ImGui19GetKeyPressedAmountE8ImGuiKeyff";
 GetKeyName :: (key: Key) -> *u8 #foreign imgui "_ZN5ImGui10GetKeyNameE8ImGuiKey";
 SetNextFrameWantCaptureKeyboard :: (want_capture_keyboard: bool) -> void #foreign imgui "_ZN5ImGui31SetNextFrameWantCaptureKeyboardEb";
@@ -1278,7 +1340,10 @@ SaveIniSettingsToDisk :: (ini_filename: *u8) -> void #foreign imgui "_ZN5ImGui21
 SaveIniSettingsToMemory :: (out_ini_size: *u64 = null) -> *u8 #foreign imgui "_ZN5ImGui23SaveIniSettingsToMemoryEPm";
 
 // Debug Utilities
+// - Your main debugging friend is the ShowMetricsWindow() function, which is also accessible from Demo->Tools->Metrics Debugger
 DebugTextEncoding :: (text: *u8) -> void #foreign imgui "_ZN5ImGui17DebugTextEncodingEPKc";
+DebugFlashStyleColor :: (idx: Col) -> void #foreign imgui "_ZN5ImGui20DebugFlashStyleColorEi";
+DebugStartItemPicker :: () -> void #foreign imgui "_ZN5ImGui20DebugStartItemPickerEv";
 DebugCheckVersionAndDataLayout :: (version_str: *u8, sz_io: u64, sz_style: u64, sz_vec2: u64, sz_vec4: u64, sz_drawvert: u64, sz_drawidx: u64) -> bool #foreign imgui "_ZN5ImGui30DebugCheckVersionAndDataLayoutEPKcmmmmmm";
 
 // Memory Allocators
@@ -1290,7 +1355,11 @@ GetAllocatorFunctions :: (p_alloc_func: *MemAllocFunc, p_free_func: *MemFreeFunc
 MemAlloc :: (size: u64) -> *void #foreign imgui "_ZN5ImGui8MemAllocEm";
 MemFree :: (ptr: *void) -> void #foreign imgui "_ZN5ImGui7MemFreeEPv";
 
-GetKeyIndex :: (key: Key) -> Key #foreign imgui "_ZN5ImGui11GetKeyIndexE8ImGuiKey";
+ListBox :: (label: *u8, current_item: *s32, old_callback: #type (user_data: *void, idx: s32, out_text: **u8) -> bool #c_call, user_data: *void, items_count: s32, height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui7ListBoxEPKcPiPFbPviPS1_ES3_ii";
+Combo :: (label: *u8, current_item: *s32, old_callback: #type (user_data: *void, idx: s32, out_text: **u8) -> bool #c_call, user_data: *void, items_count: s32, popup_max_height_in_items: s32 = -1) -> bool #foreign imgui "_ZN5ImGui5ComboEPKcPiPFbPviPS1_ES3_ii";
+
+// OBSOLETED in 1.89.7 (from June 2023)
+SetItemAllowOverlap :: () -> void #foreign imgui "_ZN5ImGui19SetItemAllowOverlapEv";
 
 // OBSOLETED in 1.89 (from August 2022)
 ImageButton :: (user_texture_id: ImTextureID, size: *ImVec2, uv0: *ImVec2, uv1: *ImVec2, frame_padding: s32 = -1, bg_col: *ImVec4, tint_col: *ImVec4) -> bool #foreign imgui "_ZN5ImGui11ImageButtonEPvRK6ImVec2S3_S3_iRK6ImVec4S6_";
@@ -1298,8 +1367,8 @@ ImageButton :: (user_texture_id: ImTextureID, size: ImVec2, uv0: ImVec2 = ImVec2
     return ImageButton(user_texture_id, *size, *uv0, *uv1, frame_padding, *bg_col, *tint_col);
 }
 
-// OBSOLETED in 1.86 (from November 2021)
-CalcListClipping :: (items_count: s32, items_height: float, out_items_display_start: *s32, out_items_display_end: *s32) -> void #foreign imgui "_ZN5ImGui16CalcListClippingEifPiS0_";
+// OBSOLETED in 1.87 (from February 2022)
+GetKeyIndex :: (key: Key) -> Key #foreign imgui "_ZN5ImGui11GetKeyIndexE8ImGuiKey";
 
 // Flags for ImGui::Begin()
 // (Those are per-window flags. There are shared flags in ImGuiIO: io.ConfigWindowsResizeFromEdges and io.ConfigWindowsMoveFromTitleBarOnly)
@@ -1321,13 +1390,12 @@ WindowFlags :: enum_flags u32 {
     NoBringToFrontOnFocus     :: 0x2000;
     AlwaysVerticalScrollbar   :: 0x4000;
     AlwaysHorizontalScrollbar :: 0x8000;
-    AlwaysUseWindowPadding    :: 0x10000;
-    NoNavInputs               :: 0x40000;
-    NoNavFocus                :: 0x80000;
-    UnsavedDocument           :: 0x100000;
-    NoNav                     :: 0xc0000;
+    NoNavInputs               :: 0x10000;
+    NoNavFocus                :: 0x20000;
+    UnsavedDocument           :: 0x40000;
+    NoNav                     :: 0x30000;
     NoDecoration              :: 0x2b;
-    NoInputs                  :: 0xc0200;
+    NoInputs                  :: 0x30200;
 
     NavFlattened              :: 0x800000;
     ChildWindow               :: 0x1000000;
@@ -1335,6 +1403,8 @@ WindowFlags :: enum_flags u32 {
     Popup                     :: 0x4000000;
     Modal                     :: 0x8000000;
     ChildMenu                 :: 0x10000000;
+
+    AlwaysUseWindowPadding    :: 0x40000000;
 
     ImGuiWindowFlags_None                      :: None;
     ImGuiWindowFlags_NoTitleBar                :: NoTitleBar;
@@ -1353,7 +1423,6 @@ WindowFlags :: enum_flags u32 {
     ImGuiWindowFlags_NoBringToFrontOnFocus     :: NoBringToFrontOnFocus;
     ImGuiWindowFlags_AlwaysVerticalScrollbar   :: AlwaysVerticalScrollbar;
     ImGuiWindowFlags_AlwaysHorizontalScrollbar :: AlwaysHorizontalScrollbar;
-    ImGuiWindowFlags_AlwaysUseWindowPadding    :: AlwaysUseWindowPadding;
     ImGuiWindowFlags_NoNavInputs               :: NoNavInputs;
     ImGuiWindowFlags_NoNavFocus                :: NoNavFocus;
     ImGuiWindowFlags_UnsavedDocument           :: UnsavedDocument;
@@ -1367,6 +1436,39 @@ WindowFlags :: enum_flags u32 {
     ImGuiWindowFlags_Popup                     :: Popup;
     ImGuiWindowFlags_Modal                     :: Modal;
     ImGuiWindowFlags_ChildMenu                 :: ChildMenu;
+
+    ImGuiWindowFlags_AlwaysUseWindowPadding    :: AlwaysUseWindowPadding;
+}
+
+// Flags for ImGui::BeginChild()
+// (Legacy: bit 0 must always correspond to ImGuiChildFlags_Border to be backward compatible with old API using 'bool border = false'.
+// About using AutoResizeX/AutoResizeY flags:
+// - May be combined with SetNextWindowSizeConstraints() to set a min/max size for each axis (see "Demo->Child->Auto-resize with Constraints").
+// - Size measurement for a given axis is only performed when the child window is within visible boundaries, or is just appearing.
+//   - This allows BeginChild() to return false when not within boundaries (e.g. when scrolling), which is more optimal. BUT it won't update its auto-size while clipped.
+//     While not perfect, it is a better default behavior as the always-on performance gain is more valuable than the occasional "resizing after becoming visible again" glitch.
+//   - You may also use ImGuiChildFlags_AlwaysAutoResize to force an update even when child window is not in view.
+//     HOWEVER PLEASE UNDERSTAND THAT DOING SO WILL PREVENT BeginChild() FROM EVER RETURNING FALSE, disabling benefits of coarse clipping.
+ChildFlags :: enum_flags u32 {
+    None                   :: 0x0;
+    Border                 :: 0x1;
+    AlwaysUseWindowPadding :: 0x2;
+    ResizeX                :: 0x4;
+    ResizeY                :: 0x8;
+    AutoResizeX            :: 0x10;
+    AutoResizeY            :: 0x20;
+    AlwaysAutoResize       :: 0x40;
+    FrameStyle             :: 0x80;
+
+    ImGuiChildFlags_None                   :: None;
+    ImGuiChildFlags_Border                 :: Border;
+    ImGuiChildFlags_AlwaysUseWindowPadding :: AlwaysUseWindowPadding;
+    ImGuiChildFlags_ResizeX                :: ResizeX;
+    ImGuiChildFlags_ResizeY                :: ResizeY;
+    ImGuiChildFlags_AutoResizeX            :: AutoResizeX;
+    ImGuiChildFlags_AutoResizeY            :: AutoResizeY;
+    ImGuiChildFlags_AlwaysAutoResize       :: AlwaysAutoResize;
+    ImGuiChildFlags_FrameStyle             :: FrameStyle;
 }
 
 // Flags for ImGui::InputText()
@@ -1424,7 +1526,7 @@ TreeNodeFlags :: enum_flags u32 {
     None                 :: 0x0;
     Selected             :: 0x1;
     Framed               :: 0x2;
-    AllowItemOverlap     :: 0x4;
+    AllowOverlap         :: 0x4;
     NoTreePushOnOpen     :: 0x8;
     NoAutoOpenOnLog      :: 0x10;
     DefaultOpen          :: 0x20;
@@ -1435,14 +1537,18 @@ TreeNodeFlags :: enum_flags u32 {
     FramePadding         :: 0x400;
     SpanAvailWidth       :: 0x800;
     SpanFullWidth        :: 0x1000;
-    NavLeftJumpsBackHere :: 0x2000;
+    SpanTextWidth        :: 0x2000;
+    SpanAllColumns       :: 0x4000;
+    NavLeftJumpsBackHere :: 0x8000;
 
     CollapsingHeader     :: 0x1a;
+
+    AllowItemOverlap     :: 0x4;
 
     ImGuiTreeNodeFlags_None                 :: None;
     ImGuiTreeNodeFlags_Selected             :: Selected;
     ImGuiTreeNodeFlags_Framed               :: Framed;
-    ImGuiTreeNodeFlags_AllowItemOverlap     :: AllowItemOverlap;
+    ImGuiTreeNodeFlags_AllowOverlap         :: AllowOverlap;
     ImGuiTreeNodeFlags_NoTreePushOnOpen     :: NoTreePushOnOpen;
     ImGuiTreeNodeFlags_NoAutoOpenOnLog      :: NoAutoOpenOnLog;
     ImGuiTreeNodeFlags_DefaultOpen          :: DefaultOpen;
@@ -1453,14 +1559,18 @@ TreeNodeFlags :: enum_flags u32 {
     ImGuiTreeNodeFlags_FramePadding         :: FramePadding;
     ImGuiTreeNodeFlags_SpanAvailWidth       :: SpanAvailWidth;
     ImGuiTreeNodeFlags_SpanFullWidth        :: SpanFullWidth;
+    ImGuiTreeNodeFlags_SpanTextWidth        :: SpanTextWidth;
+    ImGuiTreeNodeFlags_SpanAllColumns       :: SpanAllColumns;
     ImGuiTreeNodeFlags_NavLeftJumpsBackHere :: NavLeftJumpsBackHere;
 
     ImGuiTreeNodeFlags_CollapsingHeader     :: CollapsingHeader;
+
+    ImGuiTreeNodeFlags_AllowItemOverlap     :: AllowItemOverlap;
 }
 
 // Flags for OpenPopup*(), BeginPopupContext*(), IsPopupOpen() functions.
-// - To be backward compatible with older API which took an 'int mouse_button = 1' argument, we need to treat
-//   small flags values as a mouse button index, so we encode the mouse button in the first few bits of the flags.
+// - To be backward compatible with older API which took an 'int mouse_button = 1' argument instead of 'ImGuiPopupFlags flags',
+//   we need to treat small flags values as a mouse button index, so we encode the mouse button in the first few bits of the flags.
 //   It is therefore guaranteed to be legal to pass a mouse button index in ImGuiPopupFlags.
 // - For the same reason, we exceptionally default the ImGuiPopupFlags argument of BeginPopupContextXXX functions to 1 instead of 0.
 //   IMPORTANT: because the default parameter is 1 (==ImGuiPopupFlags_MouseButtonRight), if you rely on the default parameter
@@ -1473,11 +1583,13 @@ PopupFlags :: enum_flags u32 {
     MouseButtonMiddle       :: 0x2;
     MouseButtonMask_        :: 0x1f;
     MouseButtonDefault_     :: 0x1;
-    NoOpenOverExistingPopup :: 0x20;
-    NoOpenOverItems         :: 0x40;
-    AnyPopupId              :: 0x80;
-    AnyPopupLevel           :: 0x100;
-    AnyPopup                :: 0x180;
+    NoReopen                :: 0x20;
+
+    NoOpenOverExistingPopup :: 0x80;
+    NoOpenOverItems         :: 0x100;
+    AnyPopupId              :: 0x400;
+    AnyPopupLevel           :: 0x800;
+    AnyPopup                :: 0xc00;
 
     ImGuiPopupFlags_None                    :: None;
     ImGuiPopupFlags_MouseButtonLeft         :: MouseButtonLeft;
@@ -1485,6 +1597,8 @@ PopupFlags :: enum_flags u32 {
     ImGuiPopupFlags_MouseButtonMiddle       :: MouseButtonMiddle;
     ImGuiPopupFlags_MouseButtonMask_        :: MouseButtonMask_;
     ImGuiPopupFlags_MouseButtonDefault_     :: MouseButtonDefault_;
+    ImGuiPopupFlags_NoReopen                :: NoReopen;
+
     ImGuiPopupFlags_NoOpenOverExistingPopup :: NoOpenOverExistingPopup;
     ImGuiPopupFlags_NoOpenOverItems         :: NoOpenOverItems;
     ImGuiPopupFlags_AnyPopupId              :: AnyPopupId;
@@ -1499,6 +1613,8 @@ SelectableFlags :: enum_flags u32 {
     SpanAllColumns   :: 0x2;
     AllowDoubleClick :: 0x4;
     Disabled         :: 0x8;
+    AllowOverlap     :: 0x10;
+
     AllowItemOverlap :: 0x10;
 
     ImGuiSelectableFlags_None             :: None;
@@ -1506,30 +1622,34 @@ SelectableFlags :: enum_flags u32 {
     ImGuiSelectableFlags_SpanAllColumns   :: SpanAllColumns;
     ImGuiSelectableFlags_AllowDoubleClick :: AllowDoubleClick;
     ImGuiSelectableFlags_Disabled         :: Disabled;
+    ImGuiSelectableFlags_AllowOverlap     :: AllowOverlap;
+
     ImGuiSelectableFlags_AllowItemOverlap :: AllowItemOverlap;
 }
 
 // Flags for ImGui::BeginCombo()
 ComboFlags :: enum_flags u32 {
-    None           :: 0x0;
-    PopupAlignLeft :: 0x1;
-    HeightSmall    :: 0x2;
-    HeightRegular  :: 0x4;
-    HeightLarge    :: 0x8;
-    HeightLargest  :: 0x10;
-    NoArrowButton  :: 0x20;
-    NoPreview      :: 0x40;
-    HeightMask_    :: 0x1e;
+    None            :: 0x0;
+    PopupAlignLeft  :: 0x1;
+    HeightSmall     :: 0x2;
+    HeightRegular   :: 0x4;
+    HeightLarge     :: 0x8;
+    HeightLargest   :: 0x10;
+    NoArrowButton   :: 0x20;
+    NoPreview       :: 0x40;
+    WidthFitPreview :: 0x80;
+    HeightMask_     :: 0x1e;
 
-    ImGuiComboFlags_None           :: None;
-    ImGuiComboFlags_PopupAlignLeft :: PopupAlignLeft;
-    ImGuiComboFlags_HeightSmall    :: HeightSmall;
-    ImGuiComboFlags_HeightRegular  :: HeightRegular;
-    ImGuiComboFlags_HeightLarge    :: HeightLarge;
-    ImGuiComboFlags_HeightLargest  :: HeightLargest;
-    ImGuiComboFlags_NoArrowButton  :: NoArrowButton;
-    ImGuiComboFlags_NoPreview      :: NoPreview;
-    ImGuiComboFlags_HeightMask_    :: HeightMask_;
+    ImGuiComboFlags_None            :: None;
+    ImGuiComboFlags_PopupAlignLeft  :: PopupAlignLeft;
+    ImGuiComboFlags_HeightSmall     :: HeightSmall;
+    ImGuiComboFlags_HeightRegular   :: HeightRegular;
+    ImGuiComboFlags_HeightLarge     :: HeightLarge;
+    ImGuiComboFlags_HeightLargest   :: HeightLargest;
+    ImGuiComboFlags_NoArrowButton   :: NoArrowButton;
+    ImGuiComboFlags_NoPreview       :: NoPreview;
+    ImGuiComboFlags_WidthFitPreview :: WidthFitPreview;
+    ImGuiComboFlags_HeightMask_     :: HeightMask_;
 }
 
 // Flags for ImGui::BeginTabBar()
@@ -1570,6 +1690,7 @@ TabItemFlags :: enum_flags u32 {
     NoReorder                    :: 0x20;
     Leading                      :: 0x40;
     Trailing                     :: 0x80;
+    NoAssumedClosure             :: 0x100;
 
     ImGuiTabItemFlags_None                         :: None;
     ImGuiTabItemFlags_UnsavedDocument              :: UnsavedDocument;
@@ -1580,213 +1701,7 @@ TabItemFlags :: enum_flags u32 {
     ImGuiTabItemFlags_NoReorder                    :: NoReorder;
     ImGuiTabItemFlags_Leading                      :: Leading;
     ImGuiTabItemFlags_Trailing                     :: Trailing;
-}
-
-// Flags for ImGui::BeginTable()
-// - Important! Sizing policies have complex and subtle side effects, much more so than you would expect.
-//   Read comments/demos carefully + experiment with live demos to get acquainted with them.
-// - The DEFAULT sizing policies are:
-//    - Default to ImGuiTableFlags_SizingFixedFit    if ScrollX is on, or if host window has ImGuiWindowFlags_AlwaysAutoResize.
-//    - Default to ImGuiTableFlags_SizingStretchSame if ScrollX is off.
-// - When ScrollX is off:
-//    - Table defaults to ImGuiTableFlags_SizingStretchSame -> all Columns defaults to ImGuiTableColumnFlags_WidthStretch with same weight.
-//    - Columns sizing policy allowed: Stretch (default), Fixed/Auto.
-//    - Fixed Columns (if any) will generally obtain their requested width (unless the table cannot fit them all).
-//    - Stretch Columns will share the remaining width according to their respective weight.
-//    - Mixed Fixed/Stretch columns is possible but has various side-effects on resizing behaviors.
-//      The typical use of mixing sizing policies is: any number of LEADING Fixed columns, followed by one or two TRAILING Stretch columns.
-//      (this is because the visible order of columns have subtle but necessary effects on how they react to manual resizing).
-// - When ScrollX is on:
-//    - Table defaults to ImGuiTableFlags_SizingFixedFit -> all Columns defaults to ImGuiTableColumnFlags_WidthFixed
-//    - Columns sizing policy allowed: Fixed/Auto mostly.
-//    - Fixed Columns can be enlarged as needed. Table will show a horizontal scrollbar if needed.
-//    - When using auto-resizing (non-resizable) fixed columns, querying the content width to use item right-alignment e.g. SetNextItemWidth(-FLT_MIN) doesn't make sense, would create a feedback loop.
-//    - Using Stretch columns OFTEN DOES NOT MAKE SENSE if ScrollX is on, UNLESS you have specified a value for 'inner_width' in BeginTable().
-//      If you specify a value for 'inner_width' then effectively the scrolling space is known and Stretch or mixed Fixed/Stretch columns become meaningful again.
-// - Read on documentation at the top of imgui_tables.cpp for details.
-TableFlags :: enum_flags u32 {
-    None                       :: 0x0;
-    Resizable                  :: 0x1;
-    Reorderable                :: 0x2;
-    Hideable                   :: 0x4;
-    Sortable                   :: 0x8;
-    NoSavedSettings            :: 0x10;
-    ContextMenuInBody          :: 0x20;
-
-    RowBg                      :: 0x40;
-    BordersInnerH              :: 0x80;
-    BordersOuterH              :: 0x100;
-    BordersInnerV              :: 0x200;
-    BordersOuterV              :: 0x400;
-    BordersH                   :: 0x180;
-    BordersV                   :: 0x600;
-    BordersInner               :: 0x280;
-    BordersOuter               :: 0x500;
-    Borders                    :: 0x780;
-    NoBordersInBody            :: 0x800;
-    NoBordersInBodyUntilResize :: 0x1000;
-
-    SizingFixedFit             :: 0x2000;
-    SizingFixedSame            :: 0x4000;
-    SizingStretchProp          :: 0x6000;
-    SizingStretchSame          :: 0x8000;
-
-    NoHostExtendX              :: 0x10000;
-    NoHostExtendY              :: 0x20000;
-    NoKeepColumnsVisible       :: 0x40000;
-    PreciseWidths              :: 0x80000;
-
-    NoClip                     :: 0x100000;
-
-    PadOuterX                  :: 0x200000;
-    NoPadOuterX                :: 0x400000;
-    NoPadInnerX                :: 0x800000;
-
-    ScrollX                    :: 0x1000000;
-    ScrollY                    :: 0x2000000;
-
-    SortMulti                  :: 0x4000000;
-    SortTristate               :: 0x8000000;
-
-    SizingMask_                :: 0xe000;
-
-    ImGuiTableFlags_None                       :: None;
-    ImGuiTableFlags_Resizable                  :: Resizable;
-    ImGuiTableFlags_Reorderable                :: Reorderable;
-    ImGuiTableFlags_Hideable                   :: Hideable;
-    ImGuiTableFlags_Sortable                   :: Sortable;
-    ImGuiTableFlags_NoSavedSettings            :: NoSavedSettings;
-    ImGuiTableFlags_ContextMenuInBody          :: ContextMenuInBody;
-
-    ImGuiTableFlags_RowBg                      :: RowBg;
-    ImGuiTableFlags_BordersInnerH              :: BordersInnerH;
-    ImGuiTableFlags_BordersOuterH              :: BordersOuterH;
-    ImGuiTableFlags_BordersInnerV              :: BordersInnerV;
-    ImGuiTableFlags_BordersOuterV              :: BordersOuterV;
-    ImGuiTableFlags_BordersH                   :: BordersH;
-    ImGuiTableFlags_BordersV                   :: BordersV;
-    ImGuiTableFlags_BordersInner               :: BordersInner;
-    ImGuiTableFlags_BordersOuter               :: BordersOuter;
-    ImGuiTableFlags_Borders                    :: Borders;
-    ImGuiTableFlags_NoBordersInBody            :: NoBordersInBody;
-    ImGuiTableFlags_NoBordersInBodyUntilResize :: NoBordersInBodyUntilResize;
-
-    ImGuiTableFlags_SizingFixedFit             :: SizingFixedFit;
-    ImGuiTableFlags_SizingFixedSame            :: SizingFixedSame;
-    ImGuiTableFlags_SizingStretchProp          :: SizingStretchProp;
-    ImGuiTableFlags_SizingStretchSame          :: SizingStretchSame;
-
-    ImGuiTableFlags_NoHostExtendX              :: NoHostExtendX;
-    ImGuiTableFlags_NoHostExtendY              :: NoHostExtendY;
-    ImGuiTableFlags_NoKeepColumnsVisible       :: NoKeepColumnsVisible;
-    ImGuiTableFlags_PreciseWidths              :: PreciseWidths;
-
-    ImGuiTableFlags_NoClip                     :: NoClip;
-
-    ImGuiTableFlags_PadOuterX                  :: PadOuterX;
-    ImGuiTableFlags_NoPadOuterX                :: NoPadOuterX;
-    ImGuiTableFlags_NoPadInnerX                :: NoPadInnerX;
-
-    ImGuiTableFlags_ScrollX                    :: ScrollX;
-    ImGuiTableFlags_ScrollY                    :: ScrollY;
-
-    ImGuiTableFlags_SortMulti                  :: SortMulti;
-    ImGuiTableFlags_SortTristate               :: SortTristate;
-
-    ImGuiTableFlags_SizingMask_                :: SizingMask_;
-}
-
-// Flags for ImGui::TableSetupColumn()
-TableColumnFlags :: enum_flags u32 {
-    None                 :: 0x0;
-    Disabled             :: 0x1;
-    DefaultHide          :: 0x2;
-    DefaultSort          :: 0x4;
-    WidthStretch         :: 0x8;
-    WidthFixed           :: 0x10;
-    NoResize             :: 0x20;
-    NoReorder            :: 0x40;
-    NoHide               :: 0x80;
-    NoClip               :: 0x100;
-    NoSort               :: 0x200;
-    NoSortAscending      :: 0x400;
-    NoSortDescending     :: 0x800;
-    NoHeaderLabel        :: 0x1000;
-    NoHeaderWidth        :: 0x2000;
-    PreferSortAscending  :: 0x4000;
-    PreferSortDescending :: 0x8000;
-    IndentEnable         :: 0x10000;
-    IndentDisable        :: 0x20000;
-
-    IsEnabled            :: 0x1000000;
-    IsVisible            :: 0x2000000;
-    IsSorted             :: 0x4000000;
-    IsHovered            :: 0x8000000;
-
-    WidthMask_           :: 0x18;
-    IndentMask_          :: 0x30000;
-    StatusMask_          :: 0xf000000;
-    NoDirectResize_      :: 0x40000000;
-
-    ImGuiTableColumnFlags_None                 :: None;
-    ImGuiTableColumnFlags_Disabled             :: Disabled;
-    ImGuiTableColumnFlags_DefaultHide          :: DefaultHide;
-    ImGuiTableColumnFlags_DefaultSort          :: DefaultSort;
-    ImGuiTableColumnFlags_WidthStretch         :: WidthStretch;
-    ImGuiTableColumnFlags_WidthFixed           :: WidthFixed;
-    ImGuiTableColumnFlags_NoResize             :: NoResize;
-    ImGuiTableColumnFlags_NoReorder            :: NoReorder;
-    ImGuiTableColumnFlags_NoHide               :: NoHide;
-    ImGuiTableColumnFlags_NoClip               :: NoClip;
-    ImGuiTableColumnFlags_NoSort               :: NoSort;
-    ImGuiTableColumnFlags_NoSortAscending      :: NoSortAscending;
-    ImGuiTableColumnFlags_NoSortDescending     :: NoSortDescending;
-    ImGuiTableColumnFlags_NoHeaderLabel        :: NoHeaderLabel;
-    ImGuiTableColumnFlags_NoHeaderWidth        :: NoHeaderWidth;
-    ImGuiTableColumnFlags_PreferSortAscending  :: PreferSortAscending;
-    ImGuiTableColumnFlags_PreferSortDescending :: PreferSortDescending;
-    ImGuiTableColumnFlags_IndentEnable         :: IndentEnable;
-    ImGuiTableColumnFlags_IndentDisable        :: IndentDisable;
-
-    ImGuiTableColumnFlags_IsEnabled            :: IsEnabled;
-    ImGuiTableColumnFlags_IsVisible            :: IsVisible;
-    ImGuiTableColumnFlags_IsSorted             :: IsSorted;
-    ImGuiTableColumnFlags_IsHovered            :: IsHovered;
-
-    ImGuiTableColumnFlags_WidthMask_           :: WidthMask_;
-    ImGuiTableColumnFlags_IndentMask_          :: IndentMask_;
-    ImGuiTableColumnFlags_StatusMask_          :: StatusMask_;
-    ImGuiTableColumnFlags_NoDirectResize_      :: NoDirectResize_;
-}
-
-// Flags for ImGui::TableNextRow()
-TableRowFlags :: enum_flags u32 {
-    None    :: 0x0;
-    Headers :: 0x1;
-
-    ImGuiTableRowFlags_None    :: None;
-    ImGuiTableRowFlags_Headers :: Headers;
-}
-
-// Enum for ImGui::TableSetBgColor()
-// Background colors are rendering in 3 layers:
-//  - Layer 0: draw with RowBg0 color if set, otherwise draw with ColumnBg0 if set.
-//  - Layer 1: draw with RowBg1 color if set, otherwise draw with ColumnBg1 if set.
-//  - Layer 2: draw with CellBg color if set.
-// The purpose of the two row/columns layers is to let you decide if a background color change should override or blend with the existing color.
-// When using ImGuiTableFlags_RowBg on the table, each row has the RowBg0 color automatically set for odd/even rows.
-// If you set the color of RowBg0 target, your color will override the existing RowBg0 color.
-// If you set the color of RowBg1 or ColumnBg1 target, your color will blend over the RowBg0 color.
-TableBgTarget :: enum u32 {
-    None   :: 0;
-    RowBg0 :: 1;
-    RowBg1 :: 2;
-    CellBg :: 3;
-
-    ImGuiTableBgTarget_None   :: None;
-    ImGuiTableBgTarget_RowBg0 :: RowBg0;
-    ImGuiTableBgTarget_RowBg1 :: RowBg1;
-    ImGuiTableBgTarget_CellBg :: CellBg;
+    ImGuiTabItemFlags_NoAssumedClosure             :: NoAssumedClosure;
 }
 
 // Flags for ImGui::IsWindowFocused()
@@ -1821,15 +1736,21 @@ HoveredFlags :: enum_flags u32 {
     AllowWhenBlockedByPopup      :: 0x20;
 
     AllowWhenBlockedByActiveItem :: 0x80;
-    AllowWhenOverlapped          :: 0x100;
-    AllowWhenDisabled            :: 0x200;
-    NoNavOverride                :: 0x400;
-    RectOnly                     :: 0x1a0;
+    AllowWhenOverlappedByItem    :: 0x100;
+    AllowWhenOverlappedByWindow  :: 0x200;
+    AllowWhenDisabled            :: 0x400;
+    NoNavOverride                :: 0x800;
+    AllowWhenOverlapped          :: 0x300;
+    RectOnly                     :: 0x3a0;
     RootAndChildWindows          :: 0x3;
 
-    DelayNormal                  :: 0x800;
-    DelayShort                   :: 0x1000;
-    NoSharedDelay                :: 0x2000;
+    ForTooltip                   :: 0x1000;
+
+    Stationary                   :: 0x2000;
+    DelayNone                    :: 0x4000;
+    DelayShort                   :: 0x8000;
+    DelayNormal                  :: 0x10000;
+    NoSharedDelay                :: 0x20000;
 
     ImGuiHoveredFlags_None                         :: None;
     ImGuiHoveredFlags_ChildWindows                 :: ChildWindows;
@@ -1840,14 +1761,20 @@ HoveredFlags :: enum_flags u32 {
     ImGuiHoveredFlags_AllowWhenBlockedByPopup      :: AllowWhenBlockedByPopup;
 
     ImGuiHoveredFlags_AllowWhenBlockedByActiveItem :: AllowWhenBlockedByActiveItem;
-    ImGuiHoveredFlags_AllowWhenOverlapped          :: AllowWhenOverlapped;
+    ImGuiHoveredFlags_AllowWhenOverlappedByItem    :: AllowWhenOverlappedByItem;
+    ImGuiHoveredFlags_AllowWhenOverlappedByWindow  :: AllowWhenOverlappedByWindow;
     ImGuiHoveredFlags_AllowWhenDisabled            :: AllowWhenDisabled;
     ImGuiHoveredFlags_NoNavOverride                :: NoNavOverride;
+    ImGuiHoveredFlags_AllowWhenOverlapped          :: AllowWhenOverlapped;
     ImGuiHoveredFlags_RectOnly                     :: RectOnly;
     ImGuiHoveredFlags_RootAndChildWindows          :: RootAndChildWindows;
 
-    ImGuiHoveredFlags_DelayNormal                  :: DelayNormal;
+    ImGuiHoveredFlags_ForTooltip                   :: ForTooltip;
+
+    ImGuiHoveredFlags_Stationary                   :: Stationary;
+    ImGuiHoveredFlags_DelayNone                    :: DelayNone;
     ImGuiHoveredFlags_DelayShort                   :: DelayShort;
+    ImGuiHoveredFlags_DelayNormal                  :: DelayNormal;
     ImGuiHoveredFlags_NoSharedDelay                :: NoSharedDelay;
 }
 
@@ -2135,69 +2062,78 @@ Col :: enum u32 {
 // - The enum only refers to fields of ImGuiStyle which makes sense to be pushed/popped inside UI code.
 //   During initialization or between frames, feel free to just poke into ImGuiStyle directly.
 // - Tip: Use your programming IDE navigation facilities on the names in the _second column_ below to find the actual members and their description.
-//   In Visual Studio IDE: CTRL+comma ("Edit.GoToAll") can follow symbols in comments, whereas CTRL+F12 ("Edit.GoToImplementation") cannot.
-//   With Visual Assist installed: ALT+G ("VAssistX.GoToImplementation") can also follow symbols in comments.
+//   - In Visual Studio: CTRL+comma ("Edit.GoToAll") can follow symbols inside comments, whereas CTRL+F12 ("Edit.GoToImplementation") cannot.
+//   - In Visual Studio w/ Visual Assist installed: ALT+G ("VAssistX.GoToImplementation") can also follow symbols inside comments.
+//   - In VS Code, CLion, etc.: CTRL+click can follow symbols inside comments.
 // - When changing this enum, you need to update the associated internal table GStyleVarInfo[] accordingly. This is where we link enum values to members offset/type.
 StyleVar :: enum u32 {
-    Alpha                   :: 0;
-    DisabledAlpha           :: 1;
-    WindowPadding           :: 2;
-    WindowRounding          :: 3;
-    WindowBorderSize        :: 4;
-    WindowMinSize           :: 5;
-    WindowTitleAlign        :: 6;
-    ChildRounding           :: 7;
-    ChildBorderSize         :: 8;
-    PopupRounding           :: 9;
-    PopupBorderSize         :: 10;
-    FramePadding            :: 11;
-    FrameRounding           :: 12;
-    FrameBorderSize         :: 13;
-    ItemSpacing             :: 14;
-    ItemInnerSpacing        :: 15;
-    IndentSpacing           :: 16;
-    CellPadding             :: 17;
-    ScrollbarSize           :: 18;
-    ScrollbarRounding       :: 19;
-    GrabMinSize             :: 20;
-    GrabRounding            :: 21;
-    TabRounding             :: 22;
-    ButtonTextAlign         :: 23;
-    SelectableTextAlign     :: 24;
-    SeparatorTextBorderSize :: 25;
-    SeparatorTextAlign      :: 26;
-    SeparatorTextPadding    :: 27;
-    COUNT                   :: 28;
+    Alpha                       :: 0;
+    DisabledAlpha               :: 1;
+    WindowPadding               :: 2;
+    WindowRounding              :: 3;
+    WindowBorderSize            :: 4;
+    WindowMinSize               :: 5;
+    WindowTitleAlign            :: 6;
+    ChildRounding               :: 7;
+    ChildBorderSize             :: 8;
+    PopupRounding               :: 9;
+    PopupBorderSize             :: 10;
+    FramePadding                :: 11;
+    FrameRounding               :: 12;
+    FrameBorderSize             :: 13;
+    ItemSpacing                 :: 14;
+    ItemInnerSpacing            :: 15;
+    IndentSpacing               :: 16;
+    CellPadding                 :: 17;
+    ScrollbarSize               :: 18;
+    ScrollbarRounding           :: 19;
+    GrabMinSize                 :: 20;
+    GrabRounding                :: 21;
+    TabRounding                 :: 22;
+    TabBorderSize               :: 23;
+    TabBarBorderSize            :: 24;
+    TableAngledHeadersAngle     :: 25;
+    TableAngledHeadersTextAlign :: 26;
+    ButtonTextAlign             :: 27;
+    SelectableTextAlign         :: 28;
+    SeparatorTextBorderSize     :: 29;
+    SeparatorTextAlign          :: 30;
+    SeparatorTextPadding        :: 31;
+    COUNT                       :: 32;
 
-    ImGuiStyleVar_Alpha                   :: Alpha;
-    ImGuiStyleVar_DisabledAlpha           :: DisabledAlpha;
-    ImGuiStyleVar_WindowPadding           :: WindowPadding;
-    ImGuiStyleVar_WindowRounding          :: WindowRounding;
-    ImGuiStyleVar_WindowBorderSize        :: WindowBorderSize;
-    ImGuiStyleVar_WindowMinSize           :: WindowMinSize;
-    ImGuiStyleVar_WindowTitleAlign        :: WindowTitleAlign;
-    ImGuiStyleVar_ChildRounding           :: ChildRounding;
-    ImGuiStyleVar_ChildBorderSize         :: ChildBorderSize;
-    ImGuiStyleVar_PopupRounding           :: PopupRounding;
-    ImGuiStyleVar_PopupBorderSize         :: PopupBorderSize;
-    ImGuiStyleVar_FramePadding            :: FramePadding;
-    ImGuiStyleVar_FrameRounding           :: FrameRounding;
-    ImGuiStyleVar_FrameBorderSize         :: FrameBorderSize;
-    ImGuiStyleVar_ItemSpacing             :: ItemSpacing;
-    ImGuiStyleVar_ItemInnerSpacing        :: ItemInnerSpacing;
-    ImGuiStyleVar_IndentSpacing           :: IndentSpacing;
-    ImGuiStyleVar_CellPadding             :: CellPadding;
-    ImGuiStyleVar_ScrollbarSize           :: ScrollbarSize;
-    ImGuiStyleVar_ScrollbarRounding       :: ScrollbarRounding;
-    ImGuiStyleVar_GrabMinSize             :: GrabMinSize;
-    ImGuiStyleVar_GrabRounding            :: GrabRounding;
-    ImGuiStyleVar_TabRounding             :: TabRounding;
-    ImGuiStyleVar_ButtonTextAlign         :: ButtonTextAlign;
-    ImGuiStyleVar_SelectableTextAlign     :: SelectableTextAlign;
-    ImGuiStyleVar_SeparatorTextBorderSize :: SeparatorTextBorderSize;
-    ImGuiStyleVar_SeparatorTextAlign      :: SeparatorTextAlign;
-    ImGuiStyleVar_SeparatorTextPadding    :: SeparatorTextPadding;
-    ImGuiStyleVar_COUNT                   :: COUNT;
+    ImGuiStyleVar_Alpha                       :: Alpha;
+    ImGuiStyleVar_DisabledAlpha               :: DisabledAlpha;
+    ImGuiStyleVar_WindowPadding               :: WindowPadding;
+    ImGuiStyleVar_WindowRounding              :: WindowRounding;
+    ImGuiStyleVar_WindowBorderSize            :: WindowBorderSize;
+    ImGuiStyleVar_WindowMinSize               :: WindowMinSize;
+    ImGuiStyleVar_WindowTitleAlign            :: WindowTitleAlign;
+    ImGuiStyleVar_ChildRounding               :: ChildRounding;
+    ImGuiStyleVar_ChildBorderSize             :: ChildBorderSize;
+    ImGuiStyleVar_PopupRounding               :: PopupRounding;
+    ImGuiStyleVar_PopupBorderSize             :: PopupBorderSize;
+    ImGuiStyleVar_FramePadding                :: FramePadding;
+    ImGuiStyleVar_FrameRounding               :: FrameRounding;
+    ImGuiStyleVar_FrameBorderSize             :: FrameBorderSize;
+    ImGuiStyleVar_ItemSpacing                 :: ItemSpacing;
+    ImGuiStyleVar_ItemInnerSpacing            :: ItemInnerSpacing;
+    ImGuiStyleVar_IndentSpacing               :: IndentSpacing;
+    ImGuiStyleVar_CellPadding                 :: CellPadding;
+    ImGuiStyleVar_ScrollbarSize               :: ScrollbarSize;
+    ImGuiStyleVar_ScrollbarRounding           :: ScrollbarRounding;
+    ImGuiStyleVar_GrabMinSize                 :: GrabMinSize;
+    ImGuiStyleVar_GrabRounding                :: GrabRounding;
+    ImGuiStyleVar_TabRounding                 :: TabRounding;
+    ImGuiStyleVar_TabBorderSize               :: TabBorderSize;
+    ImGuiStyleVar_TabBarBorderSize            :: TabBarBorderSize;
+    ImGuiStyleVar_TableAngledHeadersAngle     :: TableAngledHeadersAngle;
+    ImGuiStyleVar_TableAngledHeadersTextAlign :: TableAngledHeadersTextAlign;
+    ImGuiStyleVar_ButtonTextAlign             :: ButtonTextAlign;
+    ImGuiStyleVar_SelectableTextAlign         :: SelectableTextAlign;
+    ImGuiStyleVar_SeparatorTextBorderSize     :: SeparatorTextBorderSize;
+    ImGuiStyleVar_SeparatorTextAlign          :: SeparatorTextAlign;
+    ImGuiStyleVar_SeparatorTextPadding        :: SeparatorTextPadding;
+    ImGuiStyleVar_COUNT                       :: COUNT;
 }
 
 // Flags for InvisibleButton() [extended in imgui_internal.h]
@@ -2349,7 +2285,7 @@ MouseCursor :: enum s32 {
     ImGuiMouseCursor_COUNT      :: COUNT;
 }
 
-// Enumeration for ImGui::SetWindow***(), SetNextWindow***(), SetNextItem***() functions
+// Enumeration for ImGui::SetNextWindow***(), SetWindow***(), SetNextItem***() functions
 // Represent a condition.
 // Important: Treat as a regular enum! Do NOT combine multiple values using binary operators! All the functions above treat 0 as a shortcut to ImGuiCond_Always.
 Cond :: enum u32 {
@@ -2364,6 +2300,237 @@ Cond :: enum u32 {
     ImGuiCond_Once         :: Once;
     ImGuiCond_FirstUseEver :: FirstUseEver;
     ImGuiCond_Appearing    :: Appearing;
+}
+
+// Flags for ImGui::BeginTable()
+// - Important! Sizing policies have complex and subtle side effects, much more so than you would expect.
+//   Read comments/demos carefully + experiment with live demos to get acquainted with them.
+// - The DEFAULT sizing policies are:
+//    - Default to ImGuiTableFlags_SizingFixedFit    if ScrollX is on, or if host window has ImGuiWindowFlags_AlwaysAutoResize.
+//    - Default to ImGuiTableFlags_SizingStretchSame if ScrollX is off.
+// - When ScrollX is off:
+//    - Table defaults to ImGuiTableFlags_SizingStretchSame -> all Columns defaults to ImGuiTableColumnFlags_WidthStretch with same weight.
+//    - Columns sizing policy allowed: Stretch (default), Fixed/Auto.
+//    - Fixed Columns (if any) will generally obtain their requested width (unless the table cannot fit them all).
+//    - Stretch Columns will share the remaining width according to their respective weight.
+//    - Mixed Fixed/Stretch columns is possible but has various side-effects on resizing behaviors.
+//      The typical use of mixing sizing policies is: any number of LEADING Fixed columns, followed by one or two TRAILING Stretch columns.
+//      (this is because the visible order of columns have subtle but necessary effects on how they react to manual resizing).
+// - When ScrollX is on:
+//    - Table defaults to ImGuiTableFlags_SizingFixedFit -> all Columns defaults to ImGuiTableColumnFlags_WidthFixed
+//    - Columns sizing policy allowed: Fixed/Auto mostly.
+//    - Fixed Columns can be enlarged as needed. Table will show a horizontal scrollbar if needed.
+//    - When using auto-resizing (non-resizable) fixed columns, querying the content width to use item right-alignment e.g. SetNextItemWidth(-FLT_MIN) doesn't make sense, would create a feedback loop.
+//    - Using Stretch columns OFTEN DOES NOT MAKE SENSE if ScrollX is on, UNLESS you have specified a value for 'inner_width' in BeginTable().
+//      If you specify a value for 'inner_width' then effectively the scrolling space is known and Stretch or mixed Fixed/Stretch columns become meaningful again.
+// - Read on documentation at the top of imgui_tables.cpp for details.
+TableFlags :: enum_flags u32 {
+    None                       :: 0x0;
+    Resizable                  :: 0x1;
+    Reorderable                :: 0x2;
+    Hideable                   :: 0x4;
+    Sortable                   :: 0x8;
+    NoSavedSettings            :: 0x10;
+    ContextMenuInBody          :: 0x20;
+
+    RowBg                      :: 0x40;
+    BordersInnerH              :: 0x80;
+    BordersOuterH              :: 0x100;
+    BordersInnerV              :: 0x200;
+    BordersOuterV              :: 0x400;
+    BordersH                   :: 0x180;
+    BordersV                   :: 0x600;
+    BordersInner               :: 0x280;
+    BordersOuter               :: 0x500;
+    Borders                    :: 0x780;
+    NoBordersInBody            :: 0x800;
+    NoBordersInBodyUntilResize :: 0x1000;
+
+    SizingFixedFit             :: 0x2000;
+    SizingFixedSame            :: 0x4000;
+    SizingStretchProp          :: 0x6000;
+    SizingStretchSame          :: 0x8000;
+
+    NoHostExtendX              :: 0x10000;
+    NoHostExtendY              :: 0x20000;
+    NoKeepColumnsVisible       :: 0x40000;
+    PreciseWidths              :: 0x80000;
+
+    NoClip                     :: 0x100000;
+
+    PadOuterX                  :: 0x200000;
+    NoPadOuterX                :: 0x400000;
+    NoPadInnerX                :: 0x800000;
+
+    ScrollX                    :: 0x1000000;
+    ScrollY                    :: 0x2000000;
+
+    SortMulti                  :: 0x4000000;
+    SortTristate               :: 0x8000000;
+
+    HighlightHoveredColumn     :: 0x10000000;
+
+    SizingMask_                :: 0xe000;
+
+    ImGuiTableFlags_None                       :: None;
+    ImGuiTableFlags_Resizable                  :: Resizable;
+    ImGuiTableFlags_Reorderable                :: Reorderable;
+    ImGuiTableFlags_Hideable                   :: Hideable;
+    ImGuiTableFlags_Sortable                   :: Sortable;
+    ImGuiTableFlags_NoSavedSettings            :: NoSavedSettings;
+    ImGuiTableFlags_ContextMenuInBody          :: ContextMenuInBody;
+
+    ImGuiTableFlags_RowBg                      :: RowBg;
+    ImGuiTableFlags_BordersInnerH              :: BordersInnerH;
+    ImGuiTableFlags_BordersOuterH              :: BordersOuterH;
+    ImGuiTableFlags_BordersInnerV              :: BordersInnerV;
+    ImGuiTableFlags_BordersOuterV              :: BordersOuterV;
+    ImGuiTableFlags_BordersH                   :: BordersH;
+    ImGuiTableFlags_BordersV                   :: BordersV;
+    ImGuiTableFlags_BordersInner               :: BordersInner;
+    ImGuiTableFlags_BordersOuter               :: BordersOuter;
+    ImGuiTableFlags_Borders                    :: Borders;
+    ImGuiTableFlags_NoBordersInBody            :: NoBordersInBody;
+    ImGuiTableFlags_NoBordersInBodyUntilResize :: NoBordersInBodyUntilResize;
+
+    ImGuiTableFlags_SizingFixedFit             :: SizingFixedFit;
+    ImGuiTableFlags_SizingFixedSame            :: SizingFixedSame;
+    ImGuiTableFlags_SizingStretchProp          :: SizingStretchProp;
+    ImGuiTableFlags_SizingStretchSame          :: SizingStretchSame;
+
+    ImGuiTableFlags_NoHostExtendX              :: NoHostExtendX;
+    ImGuiTableFlags_NoHostExtendY              :: NoHostExtendY;
+    ImGuiTableFlags_NoKeepColumnsVisible       :: NoKeepColumnsVisible;
+    ImGuiTableFlags_PreciseWidths              :: PreciseWidths;
+
+    ImGuiTableFlags_NoClip                     :: NoClip;
+
+    ImGuiTableFlags_PadOuterX                  :: PadOuterX;
+    ImGuiTableFlags_NoPadOuterX                :: NoPadOuterX;
+    ImGuiTableFlags_NoPadInnerX                :: NoPadInnerX;
+
+    ImGuiTableFlags_ScrollX                    :: ScrollX;
+    ImGuiTableFlags_ScrollY                    :: ScrollY;
+
+    ImGuiTableFlags_SortMulti                  :: SortMulti;
+    ImGuiTableFlags_SortTristate               :: SortTristate;
+
+    ImGuiTableFlags_HighlightHoveredColumn     :: HighlightHoveredColumn;
+
+    ImGuiTableFlags_SizingMask_                :: SizingMask_;
+}
+
+// Flags for ImGui::TableSetupColumn()
+TableColumnFlags :: enum_flags u32 {
+    None                 :: 0x0;
+    Disabled             :: 0x1;
+    DefaultHide          :: 0x2;
+    DefaultSort          :: 0x4;
+    WidthStretch         :: 0x8;
+    WidthFixed           :: 0x10;
+    NoResize             :: 0x20;
+    NoReorder            :: 0x40;
+    NoHide               :: 0x80;
+    NoClip               :: 0x100;
+    NoSort               :: 0x200;
+    NoSortAscending      :: 0x400;
+    NoSortDescending     :: 0x800;
+    NoHeaderLabel        :: 0x1000;
+    NoHeaderWidth        :: 0x2000;
+    PreferSortAscending  :: 0x4000;
+    PreferSortDescending :: 0x8000;
+    IndentEnable         :: 0x10000;
+    IndentDisable        :: 0x20000;
+    AngledHeader         :: 0x40000;
+
+    IsEnabled            :: 0x1000000;
+    IsVisible            :: 0x2000000;
+    IsSorted             :: 0x4000000;
+    IsHovered            :: 0x8000000;
+
+    WidthMask_           :: 0x18;
+    IndentMask_          :: 0x30000;
+    StatusMask_          :: 0xf000000;
+    NoDirectResize_      :: 0x40000000;
+
+    ImGuiTableColumnFlags_None                 :: None;
+    ImGuiTableColumnFlags_Disabled             :: Disabled;
+    ImGuiTableColumnFlags_DefaultHide          :: DefaultHide;
+    ImGuiTableColumnFlags_DefaultSort          :: DefaultSort;
+    ImGuiTableColumnFlags_WidthStretch         :: WidthStretch;
+    ImGuiTableColumnFlags_WidthFixed           :: WidthFixed;
+    ImGuiTableColumnFlags_NoResize             :: NoResize;
+    ImGuiTableColumnFlags_NoReorder            :: NoReorder;
+    ImGuiTableColumnFlags_NoHide               :: NoHide;
+    ImGuiTableColumnFlags_NoClip               :: NoClip;
+    ImGuiTableColumnFlags_NoSort               :: NoSort;
+    ImGuiTableColumnFlags_NoSortAscending      :: NoSortAscending;
+    ImGuiTableColumnFlags_NoSortDescending     :: NoSortDescending;
+    ImGuiTableColumnFlags_NoHeaderLabel        :: NoHeaderLabel;
+    ImGuiTableColumnFlags_NoHeaderWidth        :: NoHeaderWidth;
+    ImGuiTableColumnFlags_PreferSortAscending  :: PreferSortAscending;
+    ImGuiTableColumnFlags_PreferSortDescending :: PreferSortDescending;
+    ImGuiTableColumnFlags_IndentEnable         :: IndentEnable;
+    ImGuiTableColumnFlags_IndentDisable        :: IndentDisable;
+    ImGuiTableColumnFlags_AngledHeader         :: AngledHeader;
+
+    ImGuiTableColumnFlags_IsEnabled            :: IsEnabled;
+    ImGuiTableColumnFlags_IsVisible            :: IsVisible;
+    ImGuiTableColumnFlags_IsSorted             :: IsSorted;
+    ImGuiTableColumnFlags_IsHovered            :: IsHovered;
+
+    ImGuiTableColumnFlags_WidthMask_           :: WidthMask_;
+    ImGuiTableColumnFlags_IndentMask_          :: IndentMask_;
+    ImGuiTableColumnFlags_StatusMask_          :: StatusMask_;
+    ImGuiTableColumnFlags_NoDirectResize_      :: NoDirectResize_;
+}
+
+// Flags for ImGui::TableNextRow()
+TableRowFlags :: enum_flags u32 {
+    None    :: 0x0;
+    Headers :: 0x1;
+
+    ImGuiTableRowFlags_None    :: None;
+    ImGuiTableRowFlags_Headers :: Headers;
+}
+
+// Enum for ImGui::TableSetBgColor()
+// Background colors are rendering in 3 layers:
+//  - Layer 0: draw with RowBg0 color if set, otherwise draw with ColumnBg0 if set.
+//  - Layer 1: draw with RowBg1 color if set, otherwise draw with ColumnBg1 if set.
+//  - Layer 2: draw with CellBg color if set.
+// The purpose of the two row/columns layers is to let you decide if a background color change should override or blend with the existing color.
+// When using ImGuiTableFlags_RowBg on the table, each row has the RowBg0 color automatically set for odd/even rows.
+// If you set the color of RowBg0 target, your color will override the existing RowBg0 color.
+// If you set the color of RowBg1 or ColumnBg1 target, your color will blend over the RowBg0 color.
+TableBgTarget :: enum u32 {
+    None   :: 0;
+    RowBg0 :: 1;
+    RowBg1 :: 2;
+    CellBg :: 3;
+
+    ImGuiTableBgTarget_None   :: None;
+    ImGuiTableBgTarget_RowBg0 :: RowBg0;
+    ImGuiTableBgTarget_RowBg1 :: RowBg1;
+    ImGuiTableBgTarget_CellBg :: CellBg;
+}
+
+// Sorting specifications for a table (often handling sort specs for a single column, occasionally more)
+// Obtained by calling TableGetSortSpecs().
+// When 'SpecsDirty == true' you can sort your data. It will be true with sorting specs have changed since last call, or the first time.
+// Make sure to set 'SpecsDirty = false' after sorting, else you may wastefully sort your data every frame!
+TableSortSpecs :: struct {
+    Specs:      *TableColumnSortSpecs; // Pointer to sort spec array.
+    SpecsCount: s32; // Sort spec count. Most often 1. May be > 1 when ImGuiTableFlags_SortMulti is enabled. May be == 0 when ImGuiTableFlags_SortTristate is enabled.
+    SpecsDirty: bool; // Set to true when specs have changed since last time! Use this to sort again, then clear the flag.
+}
+
+// Sorting specification for one column of a table (sizeof == 12 bytes)
+TableColumnSortSpecs :: struct {
+    ColumnUserID:  ID; // User id of the column (if specified by a TableSetupColumn() call)
+    ColumnIndex:   ImS16; // Index of the column
+    SortOrder:     ImS16; // Index within parent ImGuiTableSortSpecs (always stored in order starting from 0, tables sorted on a single criteria will always have a 0 here)
+    SortDirection: u8; /* 8 bits */ // ImGuiSortDirection_Ascending or ImGuiSortDirection_Descending
 }
 
 //-----------------------------------------------------------------------------
@@ -2383,50 +2550,59 @@ ImNewWrapper :: struct {
 // and ImGui::PushStyleColor(ImGuiCol_XXX)/PopStyleColor() for colors.
 //-----------------------------------------------------------------------------
 Style :: struct {
-    Alpha:                      float; // Global alpha applies to everything in Dear ImGui.
-    DisabledAlpha:              float; // Additional alpha multiplier applied by BeginDisabled(). Multiply over current value of Alpha.
-    WindowPadding:              ImVec2; // Padding within a window.
-    WindowRounding:             float; // Radius of window corners rounding. Set to 0.0f to have rectangular windows. Large values tend to lead to variety of artifacts and are not recommended.
-    WindowBorderSize:           float; // Thickness of border around windows. Generally set to 0.0f or 1.0f. (Other values are not well tested and more CPU/GPU costly).
-    WindowMinSize:              ImVec2; // Minimum window size. This is a global setting. If you want to constrain individual windows, use SetNextWindowSizeConstraints().
-    WindowTitleAlign:           ImVec2; // Alignment for title bar text. Defaults to (0.0f,0.5f) for left-aligned,vertically centered.
-    WindowMenuButtonPosition:   Dir; // Side of the collapsing/docking button in the title bar (None/Left/Right). Defaults to ImGuiDir_Left.
-    ChildRounding:              float; // Radius of child window corners rounding. Set to 0.0f to have rectangular windows.
-    ChildBorderSize:            float; // Thickness of border around child windows. Generally set to 0.0f or 1.0f. (Other values are not well tested and more CPU/GPU costly).
-    PopupRounding:              float; // Radius of popup window corners rounding. (Note that tooltip windows use WindowRounding)
-    PopupBorderSize:            float; // Thickness of border around popup/tooltip windows. Generally set to 0.0f or 1.0f. (Other values are not well tested and more CPU/GPU costly).
-    FramePadding:               ImVec2; // Padding within a framed rectangle (used by most widgets).
-    FrameRounding:              float; // Radius of frame corners rounding. Set to 0.0f to have rectangular frame (used by most widgets).
-    FrameBorderSize:            float; // Thickness of border around frames. Generally set to 0.0f or 1.0f. (Other values are not well tested and more CPU/GPU costly).
-    ItemSpacing:                ImVec2; // Horizontal and vertical spacing between widgets/lines.
-    ItemInnerSpacing:           ImVec2; // Horizontal and vertical spacing between within elements of a composed widget (e.g. a slider and its label).
-    CellPadding:                ImVec2; // Padding within a table cell
-    TouchExtraPadding:          ImVec2; // Expand reactive bounding box for touch-based system where touch position is not accurate enough. Unfortunately we don't sort widgets so priority on overlap will always be given to the first widget. So don't grow this too much!
-    IndentSpacing:              float; // Horizontal indentation when e.g. entering a tree node. Generally == (FontSize + FramePadding.x*2).
-    ColumnsMinSpacing:          float; // Minimum horizontal spacing between two columns. Preferably > (FramePadding.x + 1).
-    ScrollbarSize:              float; // Width of the vertical scrollbar, Height of the horizontal scrollbar.
-    ScrollbarRounding:          float; // Radius of grab corners for scrollbar.
-    GrabMinSize:                float; // Minimum width/height of a grab box for slider/scrollbar.
-    GrabRounding:               float; // Radius of grabs corners rounding. Set to 0.0f to have rectangular slider grabs.
-    LogSliderDeadzone:          float; // The size in pixels of the dead-zone around zero on logarithmic sliders that cross zero.
-    TabRounding:                float; // Radius of upper corners of a tab. Set to 0.0f to have rectangular tabs.
-    TabBorderSize:              float; // Thickness of border around tabs.
-    TabMinWidthForCloseButton:  float; // Minimum width for close button to appear on an unselected tab when hovered. Set to 0.0f to always show when hovering, set to FLT_MAX to never show close button unless selected.
-    ColorButtonPosition:        Dir; // Side of the color button in the ColorEdit4 widget (left/right). Defaults to ImGuiDir_Right.
-    ButtonTextAlign:            ImVec2; // Alignment of button text when button is larger than text. Defaults to (0.5f, 0.5f) (centered).
-    SelectableTextAlign:        ImVec2; // Alignment of selectable text. Defaults to (0.0f, 0.0f) (top-left aligned). It's generally important to keep this left-aligned if you want to lay multiple items on a same line.
-    SeparatorTextBorderSize:    float; // Thickkness of border in SeparatorText()
-    SeparatorTextAlign:         ImVec2; // Alignment of text within the separator. Defaults to (0.0f, 0.5f) (left aligned, center).
-    SeparatorTextPadding:       ImVec2; // Horizontal offset of text from each edge of the separator + spacing on other axis. Generally small values. .y is recommended to be == FramePadding.y.
-    DisplayWindowPadding:       ImVec2; // Window position are clamped to be visible within the display area or monitors by at least this amount. Only applies to regular windows.
-    DisplaySafeAreaPadding:     ImVec2; // If you cannot see the edges of your screen (e.g. on a TV) increase the safe area padding. Apply to popups/tooltips as well regular windows. NB: Prefer configuring your TV sets correctly!
-    MouseCursorScale:           float; // Scale software rendered mouse cursor (when io.MouseDrawCursor is enabled). May be removed later.
-    AntiAliasedLines:           bool; // Enable anti-aliased lines/borders. Disable if you are really tight on CPU/GPU. Latched at the beginning of the frame (copied to ImDrawList).
-    AntiAliasedLinesUseTex:     bool; // Enable anti-aliased lines/borders using textures where possible. Require backend to render with bilinear filtering (NOT point/nearest filtering). Latched at the beginning of the frame (copied to ImDrawList).
-    AntiAliasedFill:            bool; // Enable anti-aliased edges around filled shapes (rounded rectangles, circles, etc.). Disable if you are really tight on CPU/GPU. Latched at the beginning of the frame (copied to ImDrawList).
-    CurveTessellationTol:       float; // Tessellation tolerance when using PathBezierCurveTo() without a specific number of segments. Decrease for highly tessellated curves (higher quality, more polygons), increase to reduce quality.
-    CircleTessellationMaxError: float; // Maximum error (in pixels) allowed when using AddCircle()/AddCircleFilled() or drawing rounded corner rectangles with no explicit segment count specified. Decrease for higher quality but more geometry.
-    Colors:                     [53] ImVec4;
+    Alpha:                       float; // Global alpha applies to everything in Dear ImGui.
+    DisabledAlpha:               float; // Additional alpha multiplier applied by BeginDisabled(). Multiply over current value of Alpha.
+    WindowPadding:               ImVec2; // Padding within a window.
+    WindowRounding:              float; // Radius of window corners rounding. Set to 0.0f to have rectangular windows. Large values tend to lead to variety of artifacts and are not recommended.
+    WindowBorderSize:            float; // Thickness of border around windows. Generally set to 0.0f or 1.0f. (Other values are not well tested and more CPU/GPU costly).
+    WindowMinSize:               ImVec2; // Minimum window size. This is a global setting. If you want to constrain individual windows, use SetNextWindowSizeConstraints().
+    WindowTitleAlign:            ImVec2; // Alignment for title bar text. Defaults to (0.0f,0.5f) for left-aligned,vertically centered.
+    WindowMenuButtonPosition:    Dir; // Side of the collapsing/docking button in the title bar (None/Left/Right). Defaults to ImGuiDir_Left.
+    ChildRounding:               float; // Radius of child window corners rounding. Set to 0.0f to have rectangular windows.
+    ChildBorderSize:             float; // Thickness of border around child windows. Generally set to 0.0f or 1.0f. (Other values are not well tested and more CPU/GPU costly).
+    PopupRounding:               float; // Radius of popup window corners rounding. (Note that tooltip windows use WindowRounding)
+    PopupBorderSize:             float; // Thickness of border around popup/tooltip windows. Generally set to 0.0f or 1.0f. (Other values are not well tested and more CPU/GPU costly).
+    FramePadding:                ImVec2; // Padding within a framed rectangle (used by most widgets).
+    FrameRounding:               float; // Radius of frame corners rounding. Set to 0.0f to have rectangular frame (used by most widgets).
+    FrameBorderSize:             float; // Thickness of border around frames. Generally set to 0.0f or 1.0f. (Other values are not well tested and more CPU/GPU costly).
+    ItemSpacing:                 ImVec2; // Horizontal and vertical spacing between widgets/lines.
+    ItemInnerSpacing:            ImVec2; // Horizontal and vertical spacing between within elements of a composed widget (e.g. a slider and its label).
+    CellPadding:                 ImVec2; // Padding within a table cell. Cellpadding.x is locked for entire table. CellPadding.y may be altered between different rows.
+    TouchExtraPadding:           ImVec2; // Expand reactive bounding box for touch-based system where touch position is not accurate enough. Unfortunately we don't sort widgets so priority on overlap will always be given to the first widget. So don't grow this too much!
+    IndentSpacing:               float; // Horizontal indentation when e.g. entering a tree node. Generally == (FontSize + FramePadding.x*2).
+    ColumnsMinSpacing:           float; // Minimum horizontal spacing between two columns. Preferably > (FramePadding.x + 1).
+    ScrollbarSize:               float; // Width of the vertical scrollbar, Height of the horizontal scrollbar.
+    ScrollbarRounding:           float; // Radius of grab corners for scrollbar.
+    GrabMinSize:                 float; // Minimum width/height of a grab box for slider/scrollbar.
+    GrabRounding:                float; // Radius of grabs corners rounding. Set to 0.0f to have rectangular slider grabs.
+    LogSliderDeadzone:           float; // The size in pixels of the dead-zone around zero on logarithmic sliders that cross zero.
+    TabRounding:                 float; // Radius of upper corners of a tab. Set to 0.0f to have rectangular tabs.
+    TabBorderSize:               float; // Thickness of border around tabs.
+    TabMinWidthForCloseButton:   float; // Minimum width for close button to appear on an unselected tab when hovered. Set to 0.0f to always show when hovering, set to FLT_MAX to never show close button unless selected.
+    TabBarBorderSize:            float; // Thickness of tab-bar separator, which takes on the tab active color to denote focus.
+    TableAngledHeadersAngle:     float; // Angle of angled headers (supported values range from -50.0f degrees to +50.0f degrees).
+    TableAngledHeadersTextAlign: ImVec2; // Alignment of angled headers within the cell
+    ColorButtonPosition:         Dir; // Side of the color button in the ColorEdit4 widget (left/right). Defaults to ImGuiDir_Right.
+    ButtonTextAlign:             ImVec2; // Alignment of button text when button is larger than text. Defaults to (0.5f, 0.5f) (centered).
+    SelectableTextAlign:         ImVec2; // Alignment of selectable text. Defaults to (0.0f, 0.0f) (top-left aligned). It's generally important to keep this left-aligned if you want to lay multiple items on a same line.
+    SeparatorTextBorderSize:     float; // Thickkness of border in SeparatorText()
+    SeparatorTextAlign:          ImVec2; // Alignment of text within the separator. Defaults to (0.0f, 0.5f) (left aligned, center).
+    SeparatorTextPadding:        ImVec2; // Horizontal offset of text from each edge of the separator + spacing on other axis. Generally small values. .y is recommended to be == FramePadding.y.
+    DisplayWindowPadding:        ImVec2; // Window position are clamped to be visible within the display area or monitors by at least this amount. Only applies to regular windows.
+    DisplaySafeAreaPadding:      ImVec2; // If you cannot see the edges of your screen (e.g. on a TV) increase the safe area padding. Apply to popups/tooltips as well regular windows. NB: Prefer configuring your TV sets correctly!
+    MouseCursorScale:            float; // Scale software rendered mouse cursor (when io.MouseDrawCursor is enabled). May be removed later.
+    AntiAliasedLines:            bool; // Enable anti-aliased lines/borders. Disable if you are really tight on CPU/GPU. Latched at the beginning of the frame (copied to ImDrawList).
+    AntiAliasedLinesUseTex:      bool; // Enable anti-aliased lines/borders using textures where possible. Require backend to render with bilinear filtering (NOT point/nearest filtering). Latched at the beginning of the frame (copied to ImDrawList).
+    AntiAliasedFill:             bool; // Enable anti-aliased edges around filled shapes (rounded rectangles, circles, etc.). Disable if you are really tight on CPU/GPU. Latched at the beginning of the frame (copied to ImDrawList).
+    CurveTessellationTol:        float; // Tessellation tolerance when using PathBezierCurveTo() without a specific number of segments. Decrease for highly tessellated curves (higher quality, more polygons), increase to reduce quality.
+    CircleTessellationMaxError:  float; // Maximum error (in pixels) allowed when using AddCircle()/AddCircleFilled() or drawing rounded corner rectangles with no explicit segment count specified. Decrease for higher quality but more geometry.
+    Colors:                      [53] ImVec4;
+
+    HoverStationaryDelay:        float; // Delay for IsItemHovered(ImGuiHoveredFlags_Stationary). Time required to consider mouse stationary.
+    HoverDelayShort:             float; // Delay for IsItemHovered(ImGuiHoveredFlags_DelayShort). Usually used along with HoverStationaryDelay.
+    HoverDelayNormal:            float; // Delay for IsItemHovered(ImGuiHoveredFlags_DelayNormal). "
+    HoverFlagsForTooltipMouse:   HoveredFlags; // Default flags when using IsItemHovered(ImGuiHoveredFlags_ForTooltip) or BeginItemTooltip()/SetItemTooltip() while using mouse.
+    HoverFlagsForTooltipNav:     HoveredFlags; // Default flags when using IsItemHovered(ImGuiHoveredFlags_ForTooltip) or BeginItemTooltip()/SetItemTooltip() while using keyboard/gamepad.
 
     Constructor :: (this: *Style) -> void #cpp_method #foreign imgui "_ZN10ImGuiStyleC1Ev";
     ScaleAllSizes :: (this: *Style, scale_factor: float) -> void #cpp_method #foreign imgui "_ZN10ImGuiStyle13ScaleAllSizesEf";
@@ -2449,13 +2625,6 @@ IO :: struct {
     IniSavingRate:                     float; // = 5.0f           // Minimum time between saving positions/sizes to .ini file, in seconds.
     IniFilename:                       *u8; // = "imgui.ini"    // Path to .ini file (important: default "imgui.ini" is relative to current working dir!). Set NULL to disable automatic .ini loading/saving or if you want to manually call LoadIniSettingsXXX() / SaveIniSettingsXXX() functions.
     LogFilename:                       *u8; // = "imgui_log.txt"// Path to .log file (default parameter to ImGui::LogToFile when no file is specified).
-    MouseDoubleClickTime:              float; // = 0.30f          // Time for a double-click, in seconds.
-    MouseDoubleClickMaxDist:           float; // = 6.0f           // Distance threshold to stay in to validate a double-click, in pixels.
-    MouseDragThreshold:                float; // = 6.0f           // Distance threshold before considering we are dragging.
-    KeyRepeatDelay:                    float; // = 0.275f         // When holding a key/button, time before it starts repeating, in seconds (for buttons in Repeat mode, etc.).
-    KeyRepeatRate:                     float; // = 0.050f         // When holding a key/button, rate at which it repeats, in seconds.
-    HoverDelayNormal:                  float; // = 0.30 sec       // Delay on hovering before IsItemHovered(ImGuiHoveredFlags_DelayNormal) returns true.
-    HoverDelayShort:                   float; // = 0.10 sec       // Delay on hovering before IsItemHovered(ImGuiHoveredFlags_DelayShort) returns true.
     UserData:                          *void; // = NULL           // Store your own data.
 
     Fonts:                             *ImFontAtlas; // <auto>           // Font atlas: load, rasterize and pack one or more fonts into a single texture.
@@ -2474,10 +2643,20 @@ IO :: struct {
     ConfigWindowsMoveFromTitleBarOnly: bool; // = false       // Enable allowing to move windows only when clicking on their title bar. Does not apply to windows without a title bar.
     ConfigMemoryCompactTimer:          float; // = 60.0f          // Timer (in seconds) to free transient windows/tables memory buffers when unused. Set to -1.0f to disable.
 
+    MouseDoubleClickTime:              float; // = 0.30f          // Time for a double-click, in seconds.
+    MouseDoubleClickMaxDist:           float; // = 6.0f           // Distance threshold to stay in to validate a double-click, in pixels.
+    MouseDragThreshold:                float; // = 6.0f           // Distance threshold before considering we are dragging.
+    KeyRepeatDelay:                    float; // = 0.275f         // When holding a key/button, time before it starts repeating, in seconds (for buttons in Repeat mode, etc.).
+    KeyRepeatRate:                     float; // = 0.050f         // When holding a key/button, rate at which it repeats, in seconds.
+
+    ConfigDebugIsDebuggerPresent:      bool; // = false          // Enable various tools calling IM_DEBUG_BREAK().
+
     ConfigDebugBeginReturnValueOnce:   bool; // = false          // First-time calls to Begin()/BeginChild() will return false. NEEDS TO BE SET AT APPLICATION BOOT TIME if you don't want to miss windows.
     ConfigDebugBeginReturnValueLoop:   bool; // = false          // Some calls to Begin()/BeginChild() will return false. Will cycle through window depths then repeat. Suggested use: add "io.ConfigDebugBeginReturnValue = io.KeyShift" in your main loop then occasionally press SHIFT. Windows should be flickering while running.
 
     ConfigDebugIgnoreFocusLoss:        bool; // = false          // Ignore io.AddFocusEvent(false), consequently not calling io.ClearInputKeys() in input processing.
+
+    ConfigDebugIniSettings:            bool; // = false          // Save .ini data with extra comments (particularly helpful for Docking, but makes saving slower)
 
     BackendPlatformName:               *u8; // = NULL
     BackendRendererName:               *u8; // = NULL
@@ -2495,7 +2674,7 @@ IO :: struct {
     // (default to use native imm32 api on Windows)
     SetPlatformImeDataFn:              #type (viewport: *Viewport, data: *PlatformImeData) -> void #c_call;
 
-    ImeWindowHandle:                   *void; // = NULL           // [Obsolete] Set ImGuiViewport::PlatformHandleRaw instead. Set this to your HWND to get automatic IME cursor positioning.
+    PlatformLocaleDecimalPoint:        ImWchar; // '.'              // [Experimental] Configure decimal point e.g. '.' or ',' useful for some languages (e.g. German), generally pulled from *localeconv()->decimal_point
 
     // Input Functions
     AddKeyEvent :: (this: *IO, key: Key, down: bool) -> void #cpp_method #foreign imgui "_ZN7ImGuiIO11AddKeyEventE8ImGuiKeyb";
@@ -2511,8 +2690,10 @@ IO :: struct {
 
     SetKeyEventNativeData :: (this: *IO, key: Key, native_keycode: s32, native_scancode: s32, native_legacy_index: s32 = -1) -> void #cpp_method #foreign imgui "_ZN7ImGuiIO21SetKeyEventNativeDataE8ImGuiKeyiii";
     SetAppAcceptingEvents :: (this: *IO, accepting_events: bool) -> void #cpp_method #foreign imgui "_ZN7ImGuiIO21SetAppAcceptingEventsEb";
-    ClearInputCharacters :: (this: *IO) -> void #cpp_method #foreign imgui "_ZN7ImGuiIO20ClearInputCharactersEv";
+    ClearEventsQueue :: (this: *IO) -> void #cpp_method #foreign imgui "_ZN7ImGuiIO16ClearEventsQueueEv";
     ClearInputKeys :: (this: *IO) -> void #cpp_method #foreign imgui "_ZN7ImGuiIO14ClearInputKeysEv";
+
+    ClearInputCharacters :: (this: *IO) -> void #cpp_method #foreign imgui "_ZN7ImGuiIO20ClearInputCharactersEv";
 
     WantCaptureMouse:                  bool; // Set when Dear ImGui will use mouse inputs, in this case do not dispatch them to your main game/application (either way, always pass on mouse inputs to imgui). (e.g. unclicked mouse is hovering over an imgui window, widget is active, mouse was clicked over an imgui window, etc.).
     WantCaptureKeyboard:               bool; // Set when Dear ImGui will use keyboard inputs, in this case do not dispatch them to your main game/application (either way, always pass keyboard inputs to imgui). (e.g. InputText active, or an imgui window is focused and navigation is enabled, etc.).
@@ -2526,12 +2707,7 @@ IO :: struct {
     MetricsRenderIndices:              s32; // Indices output during last call to Render() = number of triangles * 3
     MetricsRenderWindows:              s32; // Number of visible windows
     MetricsActiveWindows:              s32; // Number of active windows
-    MetricsActiveAllocations:          s32; // Number of active allocations, updated by MemAlloc/MemFree based on current context. May be off if you have multiple imgui contexts.
     MouseDelta:                        ImVec2; // Mouse delta. Note that this is zero if either current or previous position are invalid (-FLT_MAX,-FLT_MAX), so a disappearing/reappearing mouse won't have a huge delta.
-
-    KeyMap:                            [652] s32; // [LEGACY] Input: map of indices into the KeysDown[512] entries array which represent your "native" keyboard state. The first 512 are now unused and should be kept zero. Legacy backend will write into KeyMap[] using ImGuiKey_ indices which are always >512.
-    KeysDown:                          [652] bool; // [LEGACY] Input: Keyboard keys that are pressed (ideally left in the "native" order your engine has access to keyboard keys, so you can use your own defines/enums for keys). This used to be [512] sized. It is now ImGuiKey_COUNT to allow legacy io.KeysDown[GetKeyIndex(...)] to work without an overflow.
-    NavInputs:                         [16] float; // [LEGACY] Since 1.88, NavInputs[] was removed. Backends from 1.60 to 1.86 won't build. Feed gamepad inputs via io.AddKeyEvent() and ImGuiKey_GamepadXXX enums.
 
     Ctx:                               *ImGuiContext; // Parent UI context (needs to be set explicitly by parent).
 
@@ -2546,7 +2722,7 @@ IO :: struct {
     KeySuper:                          bool; // Keyboard modifier down: Cmd/Super/Windows
 
     KeyMods:                           KeyChord; // Key mods flags (any of ImGuiMod_Ctrl/ImGuiMod_Shift/ImGuiMod_Alt/ImGuiMod_Super flags, same as io.KeyCtrl/KeyShift/KeyAlt/KeySuper but merged into flags. DOES NOT CONTAINS ImGuiMod_Shortcut which is pretranslated). Read-only, updated by NewFrame()
-    KeysData:                          [652] KeyData; // Key state for all known keys. Use IsKeyXXX() functions to access this.
+    KeysData:                          [666] KeyData; // Key state for all known keys. Use IsKeyXXX() functions to access this.
     WantCaptureMouseUnlessPopupClose:  bool; // Alternative to WantCaptureMouse: (WantCaptureMouse == true && WantCaptureMouseUnlessPopupClose == false) when a click over void is expected to close a popup.
     MousePosPrev:                      ImVec2; // Previous mouse position (note that MouseDelta is not necessary == MousePos-MousePosPrev, in case either position is invalid)
     MouseClickedPos:                   [5] ImVec2; // Position at time of clicking
@@ -2569,6 +2745,10 @@ IO :: struct {
     BackendUsingLegacyNavInputArray:   bool; // 0: using AddKeyAnalogEvent(), 1: writing to legacy io.NavInputs[] directly
     InputQueueSurrogate:               ImWchar16; // For AddInputCharacterUTF16()
     InputQueueCharacters:              ImVector(ImWchar); // Queue of _characters_ input (obtained by platform backend). Fill using AddInputCharacter() helper.
+
+    KeyMap:                            [666] s32; // [LEGACY] Input: map of indices into the KeysDown[512] entries array which represent your "native" keyboard state. The first 512 are now unused and should be kept zero. Legacy backend will write into KeyMap[] using ImGuiKey_ indices which are always >512.
+    KeysDown:                          [666] bool; // [LEGACY] Input: Keyboard keys that are pressed (ideally left in the "native" order your engine has access to keyboard keys, so you can use your own defines/enums for keys). This used to be [512] sized. It is now ImGuiKey_COUNT to allow legacy io.KeysDown[GetKeyIndex(...)] to work without an overflow.
+    NavInputs:                         [16] float; // [LEGACY] Since 1.88, NavInputs[] was removed. Backends from 1.60 to 1.86 won't build. Feed gamepad inputs via io.AddKeyEvent() and ImGuiKey_GamepadXXX enums.
 
     Constructor :: (this: *IO) -> void #cpp_method #foreign imgui "_ZN7ImGuiIOC1Ev";
 }
@@ -2628,24 +2808,6 @@ Payload :: struct {
     DataType:       [33] u8; // Data type tag (short user-supplied string, 32 characters max)
     Preview:        bool; // Set when AcceptDragDropPayload() was called and mouse has been hovering the target item (nb: handle overlapping drag targets)
     Delivery:       bool; // Set when AcceptDragDropPayload() was called and mouse button is released over the target item.
-}
-
-// Sorting specification for one column of a table (sizeof == 12 bytes)
-TableColumnSortSpecs :: struct {
-    ColumnUserID:  ID; // User id of the column (if specified by a TableSetupColumn() call)
-    ColumnIndex:   ImS16; // Index of the column
-    SortOrder:     ImS16; // Index within parent ImGuiTableSortSpecs (always stored in order starting from 0, tables sorted on a single criteria will always have a 0 here)
-    SortDirection: u8; // ImGuiSortDirection_Ascending or ImGuiSortDirection_Descending (you can use this or SortSign, whichever is more convenient for your sort function)
-}
-
-// Sorting specifications for a table (often handling sort specs for a single column, occasionally more)
-// Obtained by calling TableGetSortSpecs().
-// When 'SpecsDirty == true' you can sort your data. It will be true with sorting specs have changed since last call, or the first time.
-// Make sure to set 'SpecsDirty = false' after sorting, else you may wastefully sort your data every frame!
-TableSortSpecs :: struct {
-    Specs:      *TableColumnSortSpecs; // Pointer to sort spec array.
-    SpecsCount: s32; // Sort spec count. Most often 1. May be > 1 when ImGuiTableFlags_SortMulti is enabled. May be == 0 when ImGuiTableFlags_SortTristate is enabled.
-    SpecsDirty: bool; // Set to true when specs have changed since last time! Use this to sort again, then clear the flag.
 }
 
 // Helper: Execute a block of code at maximum once a frame. Convenient if you want to quickly create a UI within deep-nested code that runs multiple times every frame.
@@ -2716,11 +2878,11 @@ Storage :: struct {
     GetFloatRef :: (this: *Storage, key: ID, default_val: float = 0.0) -> *float #cpp_method #foreign imgui "_ZN12ImGuiStorage11GetFloatRefEjf";
     GetVoidPtrRef :: (this: *Storage, key: ID, default_val: *void = null) -> **void #cpp_method #foreign imgui "_ZN12ImGuiStorage13GetVoidPtrRefEjPv";
 
-    // Use on your own storage if you know only integer are being stored (open/close all tree nodes)
-    SetAllInt :: (this: *Storage, val: s32) -> void #cpp_method #foreign imgui "_ZN12ImGuiStorage9SetAllIntEi";
-
-    // For quicker full rebuild of a storage (instead of an incremental one), you may add all your contents and then sort once.
+    // Advanced: for quicker full rebuild of a storage (instead of an incremental one), you may add all your contents and then sort once.
     BuildSortByKey :: (this: *Storage) -> void #cpp_method #foreign imgui "_ZN12ImGuiStorage14BuildSortByKeyEv";
+
+    // Obsolete: use on your own storage if you know only integer are being stored (open/close all tree nodes)
+    SetAllInt :: (this: *Storage, val: s32) -> void #cpp_method #foreign imgui "_ZN12ImGuiStorage9SetAllIntEi";
 }
 
 // Helper: Manually clip large list of items.
@@ -2761,9 +2923,7 @@ ListClipper :: struct {
     End :: (this: *ListClipper) -> void #cpp_method #foreign imgui "_ZN16ImGuiListClipper3EndEv";
     Step :: (this: *ListClipper) -> bool #cpp_method #foreign imgui "_ZN16ImGuiListClipper4StepEv";
 
-    // Call IncludeRangeByIndices() *BEFORE* first call to Step() if you need a range of items to not be clipped, regardless of their visibility.
-    // (Due to alignment / padding of certain items it is possible that an extra item may be included on either end of the display range).
-    IncludeRangeByIndices :: (this: *ListClipper, item_begin: s32, item_end: s32) -> void #cpp_method #foreign imgui "_ZN16ImGuiListClipper21IncludeRangeByIndicesEii";
+    IncludeItemsByIndex :: (this: *ListClipper, item_begin: s32, item_end: s32) -> void #cpp_method #foreign imgui "_ZN16ImGuiListClipper19IncludeItemsByIndexEii";
 }
 
 // Typically, 1 command = 1 GPU draw call (unless command is a callback)
@@ -2880,15 +3040,15 @@ ImDrawList :: struct {
 
     _VtxCurrentIdx:  u32; // [Internal] generally == VtxBuffer.Size unless we are past 64K vertices, in which case this gets reset to 0.
     _Data:           *ImDrawListSharedData; // Pointer to shared draw data (you can use ImGui::GetDrawListSharedData() to get the one from current ImGui context)
-    _OwnerName:      *u8; // Pointer to owner window's name for debugging
     _VtxWritePtr:    *ImDrawVert; // [Internal] point within VtxBuffer.Data after each add command (to avoid using the ImVector<> operators too much)
     _IdxWritePtr:    *ImDrawIdx; // [Internal] point within IdxBuffer.Data after each add command (to avoid using the ImVector<> operators too much)
-    _ClipRectStack:  ImVector(ImVec4); // [Internal]
-    _TextureIdStack: ImVector(ImTextureID); // [Internal]
     _Path:           ImVector(ImVec2); // [Internal] current path building
     _CmdHeader:      ImDrawCmdHeader; // [Internal] template of active commands. Fields should match those of CmdBuffer.back().
     _Splitter:       ImDrawListSplitter; // [Internal] for channels api (note: prefer using your own persistent instance of ImDrawListSplitter!)
+    _ClipRectStack:  ImVector(ImVec4); // [Internal]
+    _TextureIdStack: ImVector(ImTextureID); // [Internal]
     _FringeScale:    float; // [Internal] anti-alias fringe is scaled by this value, this helps to keep things sharp while zooming at vertex buffer content
+    _OwnerName:      *u8; // Pointer to owner window's name for debugging
 
     PushClipRect :: (this: *ImDrawList, clip_rect_min: *ImVec2, clip_rect_max: *ImVec2, intersect_with_current_clip_rect := false) -> void #cpp_method #foreign imgui "_ZN10ImDrawList12PushClipRectERK6ImVec2S2_b";
     PushClipRect :: (this: *ImDrawList, clip_rect_min: ImVec2, clip_rect_max: ImVec2, intersect_with_current_clip_rect := false) #no_context {
@@ -2954,6 +3114,14 @@ ImDrawList :: struct {
     AddNgonFilled :: (this: *ImDrawList, center: ImVec2, radius: float, col: ImU32, num_segments: s32) #no_context {
         AddNgonFilled(this, *center, radius, col, num_segments);
     }
+    AddEllipse :: (this: *ImDrawList, center: *ImVec2, radius: *ImVec2, col: ImU32, rot: float = 0.0, num_segments: s32 = 0, thickness: float = 1.0) -> void #cpp_method #foreign imgui "_ZN10ImDrawList10AddEllipseERK6ImVec2S2_jfif";
+    AddEllipse :: (this: *ImDrawList, center: ImVec2, radius: ImVec2, col: ImU32, rot: float = 0.0, num_segments: s32 = 0, thickness: float = 1.0) #no_context {
+        AddEllipse(this, *center, *radius, col, rot, num_segments, thickness);
+    }
+    AddEllipseFilled :: (this: *ImDrawList, center: *ImVec2, radius: *ImVec2, col: ImU32, rot: float = 0.0, num_segments: s32 = 0) -> void #cpp_method #foreign imgui "_ZN10ImDrawList16AddEllipseFilledERK6ImVec2S2_jfi";
+    AddEllipseFilled :: (this: *ImDrawList, center: ImVec2, radius: ImVec2, col: ImU32, rot: float = 0.0, num_segments: s32 = 0) #no_context {
+        AddEllipseFilled(this, *center, *radius, col, rot, num_segments);
+    }
     AddText :: (this: *ImDrawList, pos: *ImVec2, col: ImU32, text_begin: *u8, text_end: *u8 = null) -> void #cpp_method #foreign imgui "_ZN10ImDrawList7AddTextERK6ImVec2jPKcS4_";
     AddText :: (this: *ImDrawList, pos: ImVec2, col: ImU32, text: string) #no_context {
         AddText(this, *pos, col, text.data, text.data + text.count);
@@ -2962,8 +3130,6 @@ ImDrawList :: struct {
     AddText :: (this: *ImDrawList, font: *ImFont, font_size: float, pos: ImVec2, col: ImU32, text: string, wrap_width: float = 0.0, cpu_fine_clip_rect: *ImVec4 = null) #no_context {
         AddText(this, font, font_size, *pos, col, text.data, text.data + text.count, wrap_width, cpu_fine_clip_rect);
     }
-    AddPolyline :: (this: *ImDrawList, points: *ImVec2, num_points: s32, col: ImU32, flags: ImDrawFlags, thickness: float) -> void #cpp_method #foreign imgui "_ZN10ImDrawList11AddPolylineEPK6ImVec2ijif";
-    AddConvexPolyFilled :: (this: *ImDrawList, points: *ImVec2, num_points: s32, col: ImU32) -> void #cpp_method #foreign imgui "_ZN10ImDrawList19AddConvexPolyFilledEPK6ImVec2ij";
     AddBezierCubic :: (this: *ImDrawList, p1: *ImVec2, p2: *ImVec2, p3: *ImVec2, p4: *ImVec2, col: ImU32, thickness: float, num_segments: s32 = 0) -> void #cpp_method #foreign imgui "_ZN10ImDrawList14AddBezierCubicERK6ImVec2S2_S2_S2_jfi";
     AddBezierCubic :: (this: *ImDrawList, p1: ImVec2, p2: ImVec2, p3: ImVec2, p4: ImVec2, col: ImU32, thickness: float, num_segments: s32 = 0) #no_context {
         AddBezierCubic(this, *p1, *p2, *p3, *p4, col, thickness, num_segments);
@@ -2972,6 +3138,13 @@ ImDrawList :: struct {
     AddBezierQuadratic :: (this: *ImDrawList, p1: ImVec2, p2: ImVec2, p3: ImVec2, col: ImU32, thickness: float, num_segments: s32 = 0) #no_context {
         AddBezierQuadratic(this, *p1, *p2, *p3, col, thickness, num_segments);
     }
+
+    // General polygon
+    // - Only simple polygons are supported by filling functions (no self-intersections, no holes).
+    // - Concave polygon fill is more expensive than convex one: it has O(N^2) complexity. Provided as a convenience fo user but not used by main library.
+    AddPolyline :: (this: *ImDrawList, points: *ImVec2, num_points: s32, col: ImU32, flags: ImDrawFlags, thickness: float) -> void #cpp_method #foreign imgui "_ZN10ImDrawList11AddPolylineEPK6ImVec2ijif";
+    AddConvexPolyFilled :: (this: *ImDrawList, points: *ImVec2, num_points: s32, col: ImU32) -> void #cpp_method #foreign imgui "_ZN10ImDrawList19AddConvexPolyFilledEPK6ImVec2ij";
+    AddConcavePolyFilled :: (this: *ImDrawList, points: *ImVec2, num_points: s32, col: ImU32) -> void #cpp_method #foreign imgui "_ZN10ImDrawList20AddConcavePolyFilledEPK6ImVec2ij";
 
     // Image primitives
     // - Read FAQ to understand what ImTextureID is.
@@ -2997,6 +3170,10 @@ ImDrawList :: struct {
     PathArcToFast :: (this: *ImDrawList, center: *ImVec2, radius: float, a_min_of_12: s32, a_max_of_12: s32) -> void #cpp_method #foreign imgui "_ZN10ImDrawList13PathArcToFastERK6ImVec2fii";
     PathArcToFast :: (this: *ImDrawList, center: ImVec2, radius: float, a_min_of_12: s32, a_max_of_12: s32) #no_context {
         PathArcToFast(this, *center, radius, a_min_of_12, a_max_of_12);
+    }
+    PathEllipticalArcTo :: (this: *ImDrawList, center: *ImVec2, radius: *ImVec2, rot: float, a_min: float, a_max: float, num_segments: s32 = 0) -> void #cpp_method #foreign imgui "_ZN10ImDrawList19PathEllipticalArcToERK6ImVec2S2_fffi";
+    PathEllipticalArcTo :: (this: *ImDrawList, center: ImVec2, radius: ImVec2, rot: float, a_min: float, a_max: float, num_segments: s32 = 0) #no_context {
+        PathEllipticalArcTo(this, *center, *radius, rot, a_min, a_max, num_segments);
     }
     PathBezierCubicCurveTo :: (this: *ImDrawList, p2: *ImVec2, p3: *ImVec2, p4: *ImVec2, num_segments: s32 = 0) -> void #cpp_method #foreign imgui "_ZN10ImDrawList22PathBezierCubicCurveToERK6ImVec2S2_S2_i";
     PathBezierCubicCurveTo :: (this: *ImDrawList, p2: ImVec2, p3: ImVec2, p4: ImVec2, num_segments: s32 = 0) #no_context {
@@ -3058,14 +3235,17 @@ ImDrawList :: struct {
 // as this is one of the oldest structure exposed by the library! Basically, ImDrawList == CmdList)
 ImDrawData :: struct {
     Valid:            bool; // Only valid after Render() is called and before the next NewFrame() is called.
-    CmdListsCount:    s32; // Number of ImDrawList* to render
+    CmdListsCount:    s32; // Number of ImDrawList* to render (should always be == CmdLists.size)
     TotalIdxCount:    s32; // For convenience, sum of all ImDrawList's IdxBuffer.Size
     TotalVtxCount:    s32; // For convenience, sum of all ImDrawList's VtxBuffer.Size
-    CmdLists:         **ImDrawList; // Array of ImDrawList* to render. The ImDrawList are owned by ImGuiContext and only pointed to from here.
+    CmdLists:         ImVector(*ImDrawList); // Array of ImDrawList* to render. The ImDrawLists are owned by ImGuiContext and only pointed to from here.
     DisplayPos:       ImVec2; // Top-left position of the viewport to render (== top-left of the orthogonal projection matrix to use) (== GetMainViewport()->Pos for the main viewport, == (0.0) in most single-viewport applications)
     DisplaySize:      ImVec2; // Size of the viewport to render (== GetMainViewport()->Size for the main viewport, == io.DisplaySize in most single-viewport applications)
     FramebufferScale: ImVec2; // Amount of pixels for each unit of DisplaySize. Based on io.DisplayFramebufferScale. Generally (1,1) on normal display, (2,2) on OSX with Retina display.
+    OwnerViewport:    *Viewport; // Viewport carrying the ImDrawData instance, might be of use to the renderer (generally not).
 
+    Clear :: (this: *ImDrawData) -> void #cpp_method #foreign imgui "_ZN10ImDrawData5ClearEv";
+    AddDrawList :: (this: *ImDrawData, draw_list: *ImDrawList) -> void #cpp_method #foreign imgui "_ZN10ImDrawData11AddDrawListEP10ImDrawList";
     DeIndexAllBuffers :: (this: *ImDrawData) -> void #cpp_method #foreign imgui "_ZN10ImDrawData17DeIndexAllBuffersEv";
     ScaleClipRects :: (this: *ImDrawData, fb_scale: *ImVec2) -> void #cpp_method #foreign imgui "_ZN10ImDrawData14ScaleClipRectsERK6ImVec2";
     ScaleClipRects :: (this: *ImDrawData, fb_scale: ImVec2) #no_context {
@@ -3082,7 +3262,7 @@ ImFontConfig :: struct {
     FontDataOwnedByAtlas: bool; // true     // TTF/OTF data ownership taken by the container ImFontAtlas (will delete memory itself).
     FontNo:               s32; // 0        // Index of font within TTF/OTF file
     SizePixels:           float; //          // Size in pixels for rasterizer (more or less maps to the resulting font height).
-    OversampleH:          s32; // 3        // Rasterize at higher quality for sub-pixel positioning. Note the difference between 2 and 3 is minimal so you can reduce this to 2 to save memory. Read https://github.com/nothings/stb/blob/master/tests/oversample/README.md for details.
+    OversampleH:          s32; // 2        // Rasterize at higher quality for sub-pixel positioning. Note the difference between 2 and 3 is minimal. You can reduce this to 1 for large glyphs save memory. Read https://github.com/nothings/stb/blob/master/tests/oversample/README.md for details.
     OversampleV:          s32; // 1        // Rasterize at higher quality for sub-pixel positioning. This is not really useful as we don't use sub-pixel positions on the Y axis.
     PixelSnapH:           bool; // false    // Align every glyph to pixel boundary. Useful e.g. if you are merging a non-pixel aligned font with the default font. If enabled, you can set OversampleH/V to 1.
     GlyphExtraSpacing:    ImVec2; // 0, 0     // Extra spacing (in pixels) between glyphs. Only X axis is supported for now.
@@ -3092,7 +3272,8 @@ ImFontConfig :: struct {
     GlyphMaxAdvanceX:     float; // FLT_MAX  // Maximum AdvanceX for glyphs
     MergeMode:            bool; // false    // Merge into previous ImFont, so you can combine multiple inputs font into one ImFont (e.g. ASCII font + icons + Japanese glyphs). You may want to use GlyphOffset.y when merge font of different heights.
     FontBuilderFlags:     u32; // 0        // Settings for custom font builder. THIS IS BUILDER IMPLEMENTATION DEPENDENT. Leave as zero if unsure.
-    RasterizerMultiply:   float; // 1.0f     // Brighten (>1.0f) or darken (<1.0f) font output. Brightening small fonts may be a good workaround to make them more readable.
+    RasterizerMultiply:   float; // 1.0f     // Linearly brighten (>1.0f) or darken (<1.0f) font output. Brightening small fonts may be a good workaround to make them more readable. This is a silly thing we may remove in the future.
+    RasterizerDensity:    float; // 1.0f     // DPI scale for rasterization, not altering other font metrics: make it easy to swap between e.g. a 100% and a 400% fonts for a zooming display. IMPORTANT: If you increase this it is expected that you increase font scale accordingly, otherwise quality may look lowered.
     EllipsisChar:         ImWchar; // -1       // Explicitly specify unicode codepoint of ellipsis character. When fonts are being merged first specified ellipsis will be used.
 
     Name:                 [40] u8; // Name (strictly to ease debugging)
@@ -3104,18 +3285,22 @@ ImFontConfig :: struct {
 // Hold rendering data for one glyph.
 // (Note: some language parsers may fail to convert the 31+1 bitfield members, in this case maybe drop store a single u32 or we can rework this)
 ImFontGlyph :: struct {
-    Colored:   u32; // Flag to indicate glyph is colored and should generally ignore tinting (make it usable with no shift on little-endian as this is used in loops)
-    #overlay (Colored) /*bitfield 1*/ Visible:   u32; // Flag to indicate glyph has no visible pixels (e.g. space). Allow early out when rendering.
-    #overlap (Colored) /*bitfield 2*/ Codepoint: u32; // 0x0000..0x10FFFF
-    AdvanceX:  float; // Distance to next character (= data from font + ImFontConfig::GlyphExtraSpacing.x baked in)
-    X0:        float; // Glyph corners
-    Y0:        float; // Glyph corners
-    X1:        float; // Glyph corners
-    Y1:        float; // Glyph corners
-    U0:        float; // Texture coordinates
-    V0:        float; // Texture coordinates
-    U1:        float; // Texture coordinates
-    V1:        float; // Texture coordinates
+    __bitfield: u32;
+    /* 
+        Colored: u32; /* 1 bits */ // Flag to indicate glyph is colored and should generally ignore tinting (make it usable with no shift on little-endian as this is used in loops)
+        Visible: u32; /* 1 bits */ // Flag to indicate glyph has no visible pixels (e.g. space). Allow early out when rendering.
+        Codepoint: u32; /* 30 bits */ // 0x0000..0x10FFFF;
+    */
+
+    AdvanceX:   float; // Distance to next character (= data from font + ImFontConfig::GlyphExtraSpacing.x baked in)
+    X0:         float; // Glyph corners
+    Y0:         float; // Glyph corners
+    X1:         float; // Glyph corners
+    Y1:         float; // Glyph corners
+    U0:         float; // Texture coordinates
+    V0:         float; // Texture coordinates
+    U1:         float; // Texture coordinates
+    V1:         float; // Texture coordinates
 }
 
 // Helper to build glyph ranges from text/string data. Feed your application strings/characters to it then call BuildRanges().
@@ -3180,8 +3365,8 @@ ImFontAtlas :: struct {
     AddFont :: (this: *ImFontAtlas, font_cfg: *ImFontConfig) -> *ImFont #cpp_method #foreign imgui "_ZN11ImFontAtlas7AddFontEPK12ImFontConfig";
     AddFontDefault :: (this: *ImFontAtlas, font_cfg: *ImFontConfig = null) -> *ImFont #cpp_method #foreign imgui "_ZN11ImFontAtlas14AddFontDefaultEPK12ImFontConfig";
     AddFontFromFileTTF :: (this: *ImFontAtlas, filename: *u8, size_pixels: float, font_cfg: *ImFontConfig = null, glyph_ranges: *ImWchar = null) -> *ImFont #cpp_method #foreign imgui "_ZN11ImFontAtlas18AddFontFromFileTTFEPKcfPK12ImFontConfigPKt";
-    AddFontFromMemoryTTF :: (this: *ImFontAtlas, font_data: *void, font_size: s32, size_pixels: float, font_cfg: *ImFontConfig = null, glyph_ranges: *ImWchar = null) -> *ImFont #cpp_method #foreign imgui "_ZN11ImFontAtlas20AddFontFromMemoryTTFEPvifPK12ImFontConfigPKt";
-    AddFontFromMemoryCompressedTTF :: (this: *ImFontAtlas, compressed_font_data: *void, compressed_font_size: s32, size_pixels: float, font_cfg: *ImFontConfig = null, glyph_ranges: *ImWchar = null) -> *ImFont #cpp_method #foreign imgui "_ZN11ImFontAtlas30AddFontFromMemoryCompressedTTFEPKvifPK12ImFontConfigPKt";
+    AddFontFromMemoryTTF :: (this: *ImFontAtlas, font_data: *void, font_data_size: s32, size_pixels: float, font_cfg: *ImFontConfig = null, glyph_ranges: *ImWchar = null) -> *ImFont #cpp_method #foreign imgui "_ZN11ImFontAtlas20AddFontFromMemoryTTFEPvifPK12ImFontConfigPKt";
+    AddFontFromMemoryCompressedTTF :: (this: *ImFontAtlas, compressed_font_data: *void, compressed_font_data_size: s32, size_pixels: float, font_cfg: *ImFontConfig = null, glyph_ranges: *ImWchar = null) -> *ImFont #cpp_method #foreign imgui "_ZN11ImFontAtlas30AddFontFromMemoryCompressedTTFEPKvifPK12ImFontConfigPKt";
     AddFontFromMemoryCompressedBase85TTF :: (this: *ImFontAtlas, compressed_font_data_base85: *u8, size_pixels: float, font_cfg: *ImFontConfig = null, glyph_ranges: *ImWchar = null) -> *ImFont #cpp_method #foreign imgui "_ZN11ImFontAtlas36AddFontFromMemoryCompressedBase85TTFEPKcfPK12ImFontConfigPKt";
     ClearInputData :: (this: *ImFontAtlas) -> void #cpp_method #foreign imgui "_ZN11ImFontAtlas14ClearInputDataEv";
     ClearTexData :: (this: *ImFontAtlas) -> void #cpp_method #foreign imgui "_ZN11ImFontAtlas12ClearTexDataEv";
@@ -3338,6 +3523,7 @@ ViewportFlags :: enum_flags u32 {
 //   - Work Area = entire viewport minus sections used by main menu bars (for platform windows), or by task bar (for platform monitor).
 //   - Windows are generally trying to stay within the Work Area of their host viewport.
 Viewport :: struct {
+    ID_:               ID; // Unique identifier for the viewport
     Flags:             ViewportFlags; // See ImGuiViewportFlags_
     Pos:               ImVec2; // Main Area: Position of the viewport (Dear ImGui coordinates are the same as OS desktop/native coordinates)
     Size:              ImVec2; // Main Area: Size of the viewport.
@@ -3352,31 +3538,6 @@ PlatformImeData :: struct {
     WantVisible:     bool; // A widget wants the IME to be visible
     InputPos:        ImVec2; // Position of the input cursor
     InputLineHeight: float; // Line height
-}
-
-// OBSOLETED in 1.82 (from Mars 2021): flags for AddRect(), AddRectFilled(), AddImageRounded(), PathRect()
-ImDrawCornerFlags :: enum_flags u32 {
-    None     :: 0x100;
-    TopLeft  :: 0x10;
-    TopRight :: 0x20;
-    BotLeft  :: 0x40;
-    BotRight :: 0x80;
-    All      :: 0xf0;
-    Top      :: 0x30;
-    Bot      :: 0xc0;
-    Left     :: 0x50;
-    Right    :: 0xa0;
-
-    ImDrawCornerFlags_None     :: None;
-    ImDrawCornerFlags_TopLeft  :: TopLeft;
-    ImDrawCornerFlags_TopRight :: TopRight;
-    ImDrawCornerFlags_BotLeft  :: BotLeft;
-    ImDrawCornerFlags_BotRight :: BotRight;
-    ImDrawCornerFlags_All      :: All;
-    ImDrawCornerFlags_Top      :: Top;
-    ImDrawCornerFlags_Bot      :: Bot;
-    ImDrawCornerFlags_Left     :: Left;
-    ImDrawCornerFlags_Right    :: Right;
 }
 
 // RENAMED and MERGED both ImGuiKey_ModXXX and ImGuiModFlags_XXX into ImGuiMod_XXX (from September 2022)
@@ -3401,3 +3562,4 @@ ModFlags :: enum_flags u32 {
 
 #if OS == .MACOS    imgui :: #library "macos/ImGui";
 #if OS == .LINUX    imgui :: #library "linux/ImGui";
+

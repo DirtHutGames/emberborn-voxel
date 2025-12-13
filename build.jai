@@ -53,12 +53,22 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
     options.output_path = build_output_directory;
 
     linker_args: [..]string;
-    for options.additional_linker_arguments {
-        array_add(*linker_args, it);
+    {
+        for options.additional_linker_arguments {
+            array_add(*linker_args, it);
+        }
+        // vulkan memory allocator depends on this
+        // if tracy is enabled, we should not double link this.
+        #if OS == .WINDOWS {
+            if !enable_profiler then array_add(*linker_args, "libcpmt.lib");
+        }
+
+        // when compiling on linux we need to link to gcc std c++ and error handling libraries.
+        #if OS == .LINUX {
+            array_add(*linker_args, gcc_link("libstdc++.so"));
+            array_add(*linker_args, gcc_link("libgcc_eh.a"));
+        }
     }
-    // vulkan memory allocator depends on this
-    // if tracy is enabled, we should not double link this.
-    if !enable_profiler then array_add(*linker_args, "libcpmt.lib");
     options.additional_linker_arguments = linker_args;
 
     set_build_options(options, w);
@@ -88,6 +98,13 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
         //compile_shaders("assets/shaders", false);
     }
 };
+
+gcc_link :: (lib: string) -> string {
+    cmd: [] string = .["gcc", "-print-libgcc-file-name"];
+    process_result, output_string, error_string, timeout_reached := run_command(..cmd, capture_and_return_output = true);
+
+    return tprint("%/%", path_strip_filename(output_string), lib);
+}
 
 message_loop :: () {
     while true {
