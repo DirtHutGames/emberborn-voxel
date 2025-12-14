@@ -3,6 +3,7 @@ struct VSOutput {
     float2 tex_coord: TEXCOORD;
 };
 
+[shader("vertex")]
 VSOutput main(uint vertex_id: SV_VertexID) {
     VSOutput output;
 

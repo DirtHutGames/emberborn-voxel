@@ -11,6 +11,7 @@ Texture2D<float4> g_Textures[];
 [[vk::binding(0, 1)]]
 SamplerState g_LinearRepeatSampler;
 
+[shader("pixel")]
 float4 main(PSInput input) : SV_Target0
 {
 	return input.color * g_Textures[input.textureIndex].Sample(g_LinearRepeatSampler, input.texCoord);

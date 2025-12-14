@@ -15,6 +15,7 @@ struct Push_Consts {
 
 [vk::push_constant] Push_Consts g_push_consts;
 
+[shader("vertex")]
 VSOutput main(VSInput input) {
     VSOutput output = (VSOutput)0;
 

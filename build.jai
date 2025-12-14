@@ -95,7 +95,7 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
     copy_module_libraries_to_target(options);
 
     if options.output_type != .NO_OUTPUT {
-        //compile_shaders("assets/shaders", false);
+        //compile_all_shaders("assets/shaders", false);
     }
 };
 
@@ -266,5 +266,6 @@ generate_keymap_actions :: (w: Workspace) {
 #import "File";
 #import "File_Utilities";
 #import "Metaprogram_Plugins";
+#import "Process";
 
 #load "src/rendering/shader_compilation.jai";

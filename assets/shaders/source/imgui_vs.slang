@@ -23,6 +23,7 @@ struct PushConsts
 [vk::push_constant]
 PushConsts g_PushConsts;
 
+[shader("vertex")]
 VSOutput main(uint vertexID : SV_VertexID, VSInput input) 
 {
 	VSOutput output;

@@ -7,6 +7,7 @@ struct PSOutput {
     float4 color: SV_Target0;
 };
 
+[shader("pixel")]
 PSOutput main(PSInput input) {
     PSOutput output;
 

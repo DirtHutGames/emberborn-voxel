@@ -91,12 +91,9 @@ compile_pipeline :: (pipeline: *Pipeline, file: string, force: bool = false) {
     source_modtime, _ := file_modtime_and_size(source_file);
     compiled_modtime, _ := file_modtime_and_size(compiled_file);
 
-    // only recompile the shader itself if the source is newer than the compiled data.
-    if OS != .LINUX {
-        if force || compare_apollo_times(source_modtime, compiled_modtime) > 0 {
-            success := compile_shader(shader_compiler, tprint("%/%.slang", shader_source_dir, file), shader_compiled_dir, false,, arena_allocator(scratch_arena));
-            assert(success, "Failed to compile shader %", file);
-        }
+    if force || compare_apollo_times(source_modtime, compiled_modtime) > 0 {
+        success := compile_shader(tprint("%/%.slang", shader_source_dir, file), shader_compiled_dir, false,, arena_allocator(scratch_arena));
+        assert(success, "Failed to compile shader %", file);
     }
     pipeline.rhi = pipeline.create_callback(file, *g_view_registry.descriptor_set_layout, *offset_buffer_descriptor_set_layout);
 }
@@ -105,13 +102,3 @@ recompile_all_shaders: bool;
 
 #import "File_Watcher";
 #load "shader_compilation.jai";
-
-#if OS == .WINDOWS {
-    shader_compiler := "utils/win/slang/slangc.exe";
-} else #if OS == .LINUX {
-    shader_compiler := "utils/linux/slang/slangc";
-} else #if OS == .MACOS {
-    shader_compiler := "slangc";
-} else {
-    #assert false, "Vulkan shader compilation is not supported in this platform";
-}

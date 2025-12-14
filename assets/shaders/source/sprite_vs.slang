@@ -21,6 +21,7 @@ struct PassConstants {
 [[vk::binding(0, 0)]]
 ConstantBuffer<PassConstants> g_pass_consts;
 
+[shader("vertex")]
 VSOutput main(VSInput input) {
     VSOutput output = (VSOutput)0;
 

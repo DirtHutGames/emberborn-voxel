@@ -30,6 +30,7 @@ SamplerState g_aniso_repeat_sampler;
 [vk::push_constant]
 DrawConstants g_draw_consts;
 
+[shader("pixel")]
 PSOutput main(PSInput input) {
     PSOutput output;
 
