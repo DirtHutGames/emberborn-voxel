@@ -23,13 +23,13 @@ generate_test_level :: (world: *World) {
 
 
     light1 := spawn_entity(world, Point_Light);
-    light1.position = .{.{20., 20., 200.}};
+    light1.position = .{20., 20., 200.};
     light1.intensity = 200;
     light1.color = .{171., 255., 216.};
     light1.radius = 500;
 
     light2 := spawn_entity(world, Point_Light);
-    light2.position = .{.{200., 200., 200.}};
+    light2.position = .{200., 200., 200.};
     light2.intensity = 100;
     light2.color = .{171., 255., 216.};
     light2.radius = 500;

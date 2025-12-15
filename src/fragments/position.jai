@@ -1,15 +1,9 @@
-Position :: struct {
-    #as using _v: Vector3;
-}
+Position :: #type,isa Vector3;
 
 move_entity_by :: (entity: *Entity, delta: Vector3) {
-    entity.position._v += delta;
+    entity.position += delta;
 }
 
-move_entity_to :: (entity: *Entity, delta: Vector3) {
-    entity.position._v = delta;
-}
-
-lerp :: inline (a: Position, b: Position, alpha: float) -> Position {
-    return .{inline lerp(a._v, b._v, alpha)};
+move_entity_to :: (entity: *Entity, new_pos: Vector3) {
+    entity.position = xx new_pos;
 }
