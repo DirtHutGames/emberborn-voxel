@@ -43,6 +43,13 @@ Brick :: struct {
     data: [NUM_VOXELS] Voxel;
 }
 
+Aux_Brick :: struct {
+    SIZE :: Brick_Indexer.SIZE;
+    NUM_VOXELS :: Brick_Indexer.MAX_AREA;
+
+    data: [NUM_VOXELS] u64;
+}
+
 get_occupancy_mask :: (using brick: Brick, dest: [] u64) {
     ensure(dest.count == Brick.NUM_VOXELS / 64);
 
@@ -67,6 +74,9 @@ is_empty :: (using brick: Brick) -> bool {
 Sector :: struct {
     storage: Xar(Brick);
     brick_slots: [64] u8;
+
+    aux_storage: Xar(Aux_Brick);
+    aux_brick_slots: [64] u8;
 }
 
 get_allocation_mask :: (using sector: Sector) -> u64 {
@@ -135,6 +145,7 @@ get_sector :: (volume: *Voxel_Volume, sector_index: u32, create := false, mark_a
         }
         sector = table_add(*volume.sectors, sector_index, .{});
         sector.storage.allocator = arena_allocator(volume.arena);
+        sector.aux_storage.allocator = arena_allocator(volume.arena);
     }
 
     if mark_as_dirty {
@@ -172,6 +183,30 @@ get_brick :: (using sector: *Sector, index: u32, create: bool = false) -> *Brick
         slot = cast(u8) (storage.count + 1);
         brick_slots[index] = slot;
         return xar_add(*storage);
+    }
+    return null;
+}
+
+get_aux_brick :: (volume: *Voxel_Volume, pos: Vector3i, create := false, mark_as_dirty := false) -> *Aux_Brick {
+    brick_index := Mask_Indexer.get_index(pos);
+    dirty_mask: u64 = ifx mark_as_dirty then (cast(u64)1) << brick_index else 0;
+
+    sector := get_sector(volume, pos >> Mask_Indexer.SHIFT, create, dirty_mask);
+
+    if !sector then return null;
+
+    return get_aux_brick(sector, brick_index, create);
+}
+
+get_aux_brick :: (using sector: *Sector, index: u32, create: bool = false) -> *Aux_Brick {
+    slot := aux_brick_slots[index];
+    if slot != 0 {
+        return *aux_storage[slot - 1];
+    }
+    if create {
+        slot = cast(u8) (aux_storage.count + 1);
+        aux_brick_slots[index] = slot;
+        return xar_add(*aux_storage);
     }
     return null;
 }

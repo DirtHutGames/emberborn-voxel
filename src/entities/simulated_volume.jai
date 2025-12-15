@@ -81,6 +81,7 @@ execute_voxel_simulation :: (world: *World) {
                             // #todo: for now, all bricks containing simulated voxels must have populated adjacent bricks.
                             neighbour_pos := brick_pos + offset_vec;
                             neighbour := get_brick(volume, neighbour_pos, create = true);
+                            work.aux_bricks[neighbour_index] = get_aux_brick(volume, neighbour_pos, create = true);
                             work.bricks[neighbour_index] = neighbour;
                             work.brick_indices[neighbour_index] = Mask_Indexer.get_index(neighbour_pos);
                             work.sector_indices[neighbour_index] = World_Sector_Indexer.get_index(neighbour_pos >> Mask_Indexer.SHIFT);
@@ -88,6 +89,7 @@ execute_voxel_simulation :: (world: *World) {
                             neighbour_brick_index := Mask_Indexer.get_index(brick_local_pos + offset_vec);
                             neighbour := get_brick(sector, neighbour_brick_index, create = true);
                             work.bricks[neighbour_index] = neighbour;
+                            work.aux_bricks[neighbour_index] = get_aux_brick(sector, neighbour_brick_index, create = true);
                             work.brick_indices[neighbour_index] = neighbour_brick_index;
                             work.sector_indices[neighbour_index] = sector_index;
                         }
@@ -149,6 +151,7 @@ sim_proc :: (group: *Thread_Group, thread: *Thread, data: *void) -> Thread_Conti
     work := cast(*Sim_Work_Unit) data;
 
     brick := work.bricks[NEIGHBOUR_ZERO_INDEX];
+    aux_brick := work.aux_bricks[NEIGHBOUR_ZERO_INDEX];
 
     dirty := false;
     for v_z : 0..7 {
@@ -156,6 +159,7 @@ sim_proc :: (group: *Thread_Group, thread: *Thread, data: *void) -> Thread_Conti
     for v_y : 0..7 {
         voxel_index := Brick_Indexer.get_index(v_x, v_y, v_z);
         voxel := *brick.data[voxel_index];
+        if aux_brick.data[voxel_index] == g_time.current_fixed_tick then continue;
 
         local_pos := Brick_Indexer.get_pos(voxel_index);
 
@@ -180,6 +184,7 @@ sim_proc :: (group: *Thread_Group, thread: *Thread, data: *void) -> Thread_Conti
                         voxel.* = AIR;
                         work.dirty[NEIGHBOUR_ZERO_INDEX] = true;
                         work.dirty[neighbour_brick_index] = true;
+                        work.aux_bricks[neighbour_brick_index].data[neighbour_index] = xx g_time.current_fixed_tick;
                         break x;
                     }
                 }
@@ -194,6 +199,7 @@ Sim_Work_Unit :: struct {
     volume: *Simulated_Volume;
 
     bricks: [27] *Brick;
+    aux_bricks: [27] *Aux_Brick;
     sector_indices: [27] u32;
     brick_indices: [27] u32;
 
