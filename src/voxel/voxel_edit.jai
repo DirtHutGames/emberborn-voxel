@@ -71,6 +71,8 @@ fill_sphere :: (volume: *Voxel_Volume, location: Vector3, radius: float, materia
                 vox_pos := Vector3.{forward = xx f, left = xx l, up = xx u};
                 if distance(location, vox_pos) <= radius {
                     set_voxel(volume, .{forward = xx f, left = xx l, up = xx u}, .{material_to_set});
+                    lifetime := random_get_within_range(10, 200).(s16);
+                    set_aux_data(volume, .{forward = xx f, left = xx l, up = xx u}, .{lifetime = lifetime});
                 }
             }
         }

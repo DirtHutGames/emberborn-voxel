@@ -2,6 +2,18 @@ Voxel :: struct {
     material: u8; // 0 = empty voxel
 }
 
+Aux_Data :: struct {
+    // tracks the last tick this voxel was updated. prevents double updates within the same tick.
+    last_tick_updated: u16;
+    // lifetime == 0 means infinite.
+    lifetime: s16;
+
+    // velocity
+    vx: s8;
+    vy: s8;
+    vz: s8;
+}
+
 AIR :: Voxel.{material = 0};
 
 operator == :: (a: Voxel, b: Voxel) -> bool {
@@ -47,7 +59,7 @@ Aux_Brick :: struct {
     SIZE :: Brick_Indexer.SIZE;
     NUM_VOXELS :: Brick_Indexer.MAX_AREA;
 
-    data: [NUM_VOXELS] u64;
+    data: [NUM_VOXELS] Aux_Data;
 }
 
 get_occupancy_mask :: (using brick: Brick, dest: [] u64) {
@@ -217,6 +229,14 @@ set_voxel :: (using volume: *Voxel_Volume, pos: Vector3i, voxel: Voxel) {
     if brick == null then return; // out of bounds;
     index := Brick_Indexer.get_index(pos);
     brick.data[index] = voxel;
+}
+
+set_aux_data :: (using volume: *Voxel_Volume, pos: Vector3i, aux_data: Aux_Data) {
+    brick := get_aux_brick(volume, pos >> Brick_Indexer.SHIFT, true, true);
+
+    if brick == null then return; // out of bounds;
+    index := Brick_Indexer.get_index(pos);
+    brick.data[index] = aux_data;
 }
 
 get_voxel :: (using volume: *Voxel_Volume, pos: Vector3i) -> Voxel {

@@ -1,3 +1,7 @@
+Simulated_Material :: enum u8 {
+    SAND :: 121;
+}
+
 Simulated_Volume :: struct {
     using #as base: Voxel_Volume;
     active_bricks: Table(u32, u64);
@@ -153,41 +157,68 @@ sim_proc :: (group: *Thread_Group, thread: *Thread, data: *void) -> Thread_Conti
     brick := work.bricks[NEIGHBOUR_ZERO_INDEX];
     aux_brick := work.aux_bricks[NEIGHBOUR_ZERO_INDEX];
 
-    dirty := false;
     for v_z : 0..7 {
     for v_x : 0..7 {
     for v_y : 0..7 {
         voxel_index := Brick_Indexer.get_index(v_x, v_y, v_z);
         voxel := *brick.data[voxel_index];
-        if aux_brick.data[voxel_index] == g_time.current_fixed_tick then continue;
+        aux_data := *aux_brick.data[voxel_index];
+
+        if aux_data.last_tick_updated == g_time.current_fixed_tick then continue;
+
+        aux_data.last_tick_updated = xx g_time.current_fixed_tick;
+
+        if aux_data.lifetime > 1 {
+            aux_data.lifetime -= 1;
+            // keep bricks with non-zero lifetimes dirty to ensure they are updated next tick.
+            work.dirty[NEIGHBOUR_ZERO_INDEX] = true;
+        } 
 
         local_pos := Brick_Indexer.get_pos(voxel_index);
 
-        if voxel.material == 121 {
-            for x: s32.[0, 1, -1] {
-                for y: s32.[0, 1, -1] {
-                    neighbour := Vector3i.{xx v_x - x, xx v_y - y, xx v_z - cast(s32) 1};
+        if aux_data.lifetime == 1 {
+            voxel.* = AIR;
+            aux_data.* = .{};
+            work.dirty[NEIGHBOUR_ZERO_INDEX] = true;
+            continue;
+        }
 
-                    neighbour_pos := local_pos - Vector3i.{x, y, 1};
+        if voxel.material == xx Simulated_Material.SAND {
+            aux_data.vz = clamp(aux_data.vz - 1, -4, 4);
 
-                    brick_offset := neighbour_pos >> 3;
-                    pos_in_brick := neighbour_pos & 7;
+            grounded := true;
 
-                    neighbour_index := Brick_Indexer.get_index(pos_in_brick);
+            // apply gravity
+            delta_z := -1 * aux_data.vz;
+            for < z: 1..delta_z {
+                neighbour_pos := Vector3i.{local_pos.x, local_pos.y, local_pos.z - z};
+                moved := move_to_neighbour_if_empty(work, local_pos, neighbour_pos);
 
-                    neighbour_brick_index := get_neighbour_index(brick_offset.x, brick_offset.y, brick_offset.z);
-                    if work.bricks[neighbour_brick_index] == null then continue;
+                if moved {
+                    local_pos = neighbour_pos;
+                    grounded = false;
+                    break z;
+                }
+            }
 
-                    below_ptr := *work.bricks[neighbour_brick_index].data[neighbour_index];
-                    if below_ptr.* == AIR {
-                        below_ptr.* = voxel.*;
-                        voxel.* = AIR;
-                        work.dirty[NEIGHBOUR_ZERO_INDEX] = true;
-                        work.dirty[neighbour_brick_index] = true;
-                        work.aux_bricks[neighbour_brick_index].data[neighbour_index] = xx g_time.current_fixed_tick;
-                        break x;
+            // after checking gravity, move the sand particle down the pile if it is unstable.
+            if grounded {
+                stationary := true;
+                for x: s32.[0, 1, -1] {
+                    for y: s32.[0, 1, -1] {
+                        if x == 0 && y == 0 then continue;
+
+                        neighbour_pos := local_pos - Vector3i.{x, y, 1};
+
+                        moved := move_to_neighbour_if_empty(work, local_pos, neighbour_pos);
+
+                        if moved then {
+                            stationary = false;
+                            break x;
+                        }
                     }
                 }
+                if stationary then aux_data.vz = 0;
             }
         }
     } } }
@@ -207,9 +238,42 @@ Sim_Work_Unit :: struct {
     dirty: [27] bool;
 }
 
-get_neighbour_index :: (dx: s32, dy: s32, dz: s32) -> s32 {
+get_neighbour_index :: inline (dx: s32, dy: s32, dz: s32) -> s32 {
     return (dx + 1) + (dy + 1) * 3 + (dz + 1) * 9;
 }
+
+get_neighbour :: (work: Sim_Work_Unit, neighbour_pos: Vector3i) -> s32, *Voxel, *Aux_Data {
+    brick_offset := neighbour_pos >> 3;
+    pos_in_brick := neighbour_pos & 7;
+
+    neighbour_index := Brick_Indexer.get_index(pos_in_brick);
+
+    neighbour_brick_index := get_neighbour_index(brick_offset.x, brick_offset.y, brick_offset.z);
+
+    if work.bricks[neighbour_brick_index] == null then return -1, null, null;
+
+    voxel_ptr   := *work.bricks[neighbour_brick_index].data[neighbour_index];
+    aux_ptr     := *work.aux_bricks[neighbour_brick_index].data[neighbour_index];
+
+    return neighbour_brick_index, voxel_ptr, aux_ptr;
+}
+
+move_to_neighbour_if_empty :: (work: *Sim_Work_Unit, voxel_pos: Vector3i, neighbour_pos: Vector3i) -> bool {
+    self_index, voxel, aux_data := get_neighbour(work, voxel_pos);
+    neighbour_brick_index, below_voxel, below_aux_data := get_neighbour(work, neighbour_pos);
+    if neighbour_brick_index == -1 then return false;
+
+    if below_voxel.* == AIR {
+        swap(below_voxel, voxel);
+        swap(below_aux_data, aux_data);
+        work.dirty[self_index] = true;
+        work.dirty[neighbour_brick_index] = true;
+        return true;
+    }
+
+    return false;
+}
+
 
 NEIGHBOUR_ZERO_INDEX :: #run get_neighbour_index(0, 0, 0);
 
