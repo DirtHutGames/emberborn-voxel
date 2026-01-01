@@ -65,6 +65,7 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
 
         // when compiling on linux we need to link to gcc std c++ and error handling libraries.
         #if OS == .LINUX {
+            compiler_add_library_search_directory(gcc_lib_dir());
             array_add(*linker_args, gcc_link("libstdc++.so"));
             array_add(*linker_args, gcc_link("libgcc_eh.a"));
         }
@@ -93,10 +94,6 @@ OUTPUT_EXECUTABLE_NAME := "emberborn";
     for plugins if it.shutdown it.shutdown(it);
 
     copy_module_libraries_to_target(options);
-
-    if options.output_type != .NO_OUTPUT {
-        //compile_all_shaders("assets/shaders", false);
-    }
 };
 
 gcc_link :: (lib: string) -> string {
@@ -104,6 +101,16 @@ gcc_link :: (lib: string) -> string {
     process_result, output_string, error_string, timeout_reached := run_command(..cmd, capture_and_return_output = true);
 
     return tprint("%/%", path_strip_filename(output_string), lib);
+}
+
+gcc_lib_dir :: () -> string {
+    #import "Process";
+    #import "String";
+
+    cmd: [] string = .["gcc", "-print-libgcc-file-name"];
+    process_result, output_string, error_string, timeout_reached := run_command(..cmd, capture_and_return_output = true);
+
+    return path_strip_filename(output_string);
 }
 
 message_loop :: () {
@@ -267,5 +274,3 @@ generate_keymap_actions :: (w: Workspace) {
 #import "File_Utilities";
 #import "Metaprogram_Plugins";
 #import "Process";
-
-#load "src/rendering/shader_compilation.jai";

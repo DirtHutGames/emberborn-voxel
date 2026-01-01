@@ -54,10 +54,6 @@ render_debug_ui :: (world: *World) {
 
 }
 
-ResetTAAHistory :: (world: *World, key_state: Key_Current_State) {
-    g_gbuffer.needs_clear = true;
-} @RegisterInputAction
-
 render_stats_overlay :: () {
     viewport := ImGui.GetMainViewport();
     PADDING :: 10.;
@@ -94,7 +90,7 @@ render_stats_overlay :: () {
         ImGui.Text("Memory Arenas");
         ImGui.Separator();
         ImGui.PopFont();
-        for arena : (*Arena).[global_arena, persistent_arena, frame_arena(), rdg_frame_arena(*g_render_graph)] {
+        for arena : (*Arena).[global_arena, persistent_arena, frame_arena()] {
             ImGui.Text("%: % kb", arena.debug_name, formatFloat(arena.pos / 1024., trailing_width = 3));
         }
     }

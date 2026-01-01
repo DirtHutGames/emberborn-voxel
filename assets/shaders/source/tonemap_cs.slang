@@ -1,16 +1,18 @@
-import "common";
+import common;
+import sgpu;
+import bindless;
 
-struct PushConsts {
+struct Params {
     uint2 resolution;
     float2 texel_size;
-    TextureHandle2D<float4> input_color_image;
-    TextureHandle2D<float4> input_irradiance;
-    ImageHandle2D<float4> output_image;
+    TextureHandle2D<float4> color;
+    TextureHandle2D<float4> irradiance;
+    RWTextureHandle2D<float4> output;
 };
 
 
 [vk::push_constant]
-PushConsts g_push_consts;
+ComputeParams<Params> params;
 
 float3 aces_approx(float3 v) {
     v *= 0.6f;
@@ -24,14 +26,15 @@ float3 aces_approx(float3 v) {
 
 [numthreads(8, 8, 1)]
 void main(uint3 thread_id: SV_DispatchThreadID) {
+    Params p = params.get();
 
-    float3 scene_color = g_push_consts.input_color_image.Instance.Load(int3(thread_id.xy, 0)).rgb;
-	float3 irradiance = g_push_consts.input_irradiance.Instance.Load(int3(thread_id.xy, 0)).rgb;
+    float3 scene_color = p.color.Instance.Load(int3(thread_id.xy, 0)).rgb;
+    float3 irradiance = p.irradiance.Instance.Load(int3(thread_id.xy, 0)).rgb;
 
     float3 color = scene_color * irradiance;
     color *= 0.48;
-	color = aces_approx(color);
-	color = pow(color, 0.45);
+    color = aces_approx(color);
+    color = pow(color, 0.45);
 
-    g_push_consts.output_image.Instance[thread_id.xy] = float4(color, 1.f);
+    p.output.Instance[thread_id.xy] = float4(color, 1.f);
 }

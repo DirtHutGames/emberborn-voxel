@@ -1,116 +1,60 @@
 GBuffer :: struct {
-    extent: Extent2D;
+    extent: Vector2u;
 
-    arena: *Arena;
+    albedo, prev_albedo: Gpu_Texture;
+    irradiance, prev_irradiance: Gpu_Texture;
+    depth, prev_depth: Gpu_Texture;
 
-    albedo, prev_albedo: *RHIImage;
-    irradiance, prev_irradiance: *RHIImage;
-    depth, prev_depth: *RHIImage;
-
-    albedo_state, prev_albedo_state: RDGResourceStateData;
-    irradiance_state, prev_irradiance_state: RDGResourceStateData;
-    depth_state, prev_depth_state: RDGResourceStateData;
-
-    needs_clear: bool;
+    albedo_view, prev_albedo_view: Gpu_Texture_View;
+    irradiance_view, prev_irradiance_view: Gpu_Texture_View;
+    depth_view, prev_depth_view: Gpu_Texture_View;
 }
 
-RDG_GBuffer :: struct {
-    extent: Extent2D;
-
-    albedo, prev_albedo: RDGResourceViewHandle;
-    irradiance, prev_irradiance: RDGResourceViewHandle;
-    depth, prev_depth: RDGResourceViewHandle;
-}
-
-init :: (gbuffer: *GBuffer, extent: Extent2D) {
-    if gbuffer.arena == null {
-        gbuffer.arena = make_arena();
-    }
-
+init :: (gbuffer: *GBuffer, extent: Vector2u) {
     gbuffer.extent = extent;
 
-    albedo_info := RHIImageCreateInfo.{
-        extent = extent,
+    albedo_desc := Gpu_Texture_Desc.{
+        dimensions = .[extent.x, extent.y, 1],
         format = .R8G8B8A8_UNORM,
-        usage_flags = .TEXTURE_BIT | .RW_TEXTURE_BIT | .TRANSFER_DST_BIT
+        usage = .SAMPLED | .STORAGE | .TRANSFER_DST
     };
 
-    gbuffer.albedo = rhi_image_create(albedo_info, .DEVICE_LOCAL_BIT, 0, false, gbuffer.arena);
-    gbuffer.prev_albedo = rhi_image_create(albedo_info, .DEVICE_LOCAL_BIT, 0, false, gbuffer.arena);
+    _, gbuffer.albedo = gpu_create_texture(albedo_desc);
+    gbuffer.albedo_view = gpu_texture_view(gbuffer.albedo);
 
-    irradiance_info := RHIImageCreateInfo.{
-        extent = extent,
+    irradiance_desc := Gpu_Texture_Desc.{
+        dimensions = .[extent.x, extent.y, 1],
         format = .R16G16B16A16_SFLOAT,
-        usage_flags = .TEXTURE_BIT | .RW_TEXTURE_BIT | .TRANSFER_DST_BIT
+        usage = .SAMPLED | .STORAGE | .TRANSFER_DST
     };
 
-    gbuffer.irradiance = rhi_image_create(irradiance_info, .DEVICE_LOCAL_BIT, 0, false, gbuffer.arena);
-    gbuffer.prev_irradiance = rhi_image_create(irradiance_info, .DEVICE_LOCAL_BIT, 0, false, gbuffer.arena);
+    _, gbuffer.irradiance = gpu_create_texture(irradiance_desc);
+    gbuffer.irradiance_view = gpu_texture_view(gbuffer.irradiance);
 
-    depth_info := RHIImageCreateInfo.{
-        extent = extent,
+    depth_desc := Gpu_Texture_Desc.{
+        dimensions = .[extent.x, extent.y, 1],
         format = .R32_SFLOAT,
-        usage_flags = .TEXTURE_BIT | .RW_TEXTURE_BIT | .TRANSFER_DST_BIT,
+        usage = .SAMPLED | .STORAGE | .TRANSFER_DST
     };
 
-    gbuffer.depth = rhi_image_create(depth_info, .DEVICE_LOCAL_BIT, 0, false, gbuffer.arena);
-    gbuffer.prev_depth = rhi_image_create(depth_info, .DEVICE_LOCAL_BIT, 0, false, gbuffer.arena);
-
-    gbuffer.needs_clear = true;
+    _, gbuffer.depth = gpu_create_texture(depth_desc);
+    gbuffer.depth_view = gpu_texture_view(gbuffer.depth);
 }
 
 reset :: (gbuffer: *GBuffer) {
-    if gbuffer.arena {
-        rhi_image_destroy(gbuffer.albedo);
-        rhi_image_destroy(gbuffer.prev_albedo);
-        rhi_image_destroy(gbuffer.irradiance);
-        rhi_image_destroy(gbuffer.prev_irradiance);
-        rhi_image_destroy(gbuffer.depth);
-        rhi_image_destroy(gbuffer.prev_depth);
-
-
-        gbuffer.albedo_state = .{};
-        gbuffer.prev_albedo_state = .{};
-        gbuffer.irradiance_state = .{};
-        gbuffer.prev_irradiance_state = .{};
-        gbuffer.depth_state = .{};
-        gbuffer.prev_depth_state = .{};
-
-        reset(gbuffer.arena);
-
-        g_num_steady_frames = 0;
-    }
+    gpu_free(gbuffer.albedo);
+    gpu_free(gbuffer.prev_albedo);
+    gpu_free(gbuffer.irradiance);
+    gpu_free(gbuffer.prev_irradiance);
+    gpu_free(gbuffer.depth);
+    gpu_free(gbuffer.prev_depth);
 }
 
-flip :: (gbuffer: *GBuffer) {
-    gbuffer.albedo, gbuffer.prev_albedo = gbuffer.prev_albedo, gbuffer.albedo;
-    gbuffer.irradiance, gbuffer.prev_irradiance = gbuffer.prev_irradiance, gbuffer.irradiance;
-    gbuffer.depth, gbuffer.prev_depth = gbuffer.prev_depth, gbuffer.depth;
-
-    gbuffer.albedo_state, gbuffer.prev_albedo_state = gbuffer.prev_albedo_state, gbuffer.albedo_state;
-    gbuffer.irradiance_state, gbuffer.prev_irradiance_state = gbuffer.prev_irradiance_state, gbuffer.irradiance_state;
-    gbuffer.depth_state, gbuffer.prev_depth_state = gbuffer.prev_depth_state, gbuffer.depth_state;
-}
-
-clear :: (rg: *RenderGraph, gbuffer: RDG_GBuffer) {
-    add_clear_image_pass(rg, gbuffer.albedo, .{.[0, 0, 0, 0]});
-    add_clear_image_pass(rg, gbuffer.prev_albedo, .{.[0, 0, 0, 0]});
-    add_clear_image_pass(rg, gbuffer.irradiance, .{.[0, 0, 0, 0]});
-    add_clear_image_pass(rg, gbuffer.prev_irradiance, .{.[0, 0, 0, 0]});
-    add_clear_image_pass(rg, gbuffer.depth, .{.[0, 0, 0, 0]});
-    add_clear_image_pass(rg, gbuffer.prev_depth, .{.[0, 0, 0, 0]});
-}
-
-rdg_import :: (rg: *RenderGraph, gbuffer: GBuffer) -> RDG_GBuffer {
-    result: RDG_GBuffer;
-    result.extent = gbuffer.extent;
-
-    result.albedo           = rdg_create_image_view(rg, rdg_import_image(rg, gbuffer.albedo, "Albedo", *gbuffer.albedo_state), "Albedo View");
-    result.prev_albedo      = rdg_create_image_view(rg, rdg_import_image(rg, gbuffer.prev_albedo, "Previous Albedo", *gbuffer.prev_albedo_state), "Previous Albedo View");
-    result.irradiance       = rdg_create_image_view(rg, rdg_import_image(rg, gbuffer.irradiance, "Irradiance", *gbuffer.irradiance_state), "Irradiance View");
-    result.prev_irradiance  = rdg_create_image_view(rg, rdg_import_image(rg, gbuffer.prev_irradiance, "Previous Irradiance", *gbuffer.prev_irradiance_state), "Previous Irradiance View");
-    result.depth            = rdg_create_image_view(rg, rdg_import_image(rg, gbuffer.depth, "Depth", *gbuffer.depth_state), "Depth View");
-    result.prev_depth       = rdg_create_image_view(rg, rdg_import_image(rg, gbuffer.prev_depth, "Previous Depth", *gbuffer.prev_depth_state), "Previous Depth View");
-
-    return result;
+clear :: (cmd_buff: Gpu_Command_Buffer, gbuffer: GBuffer) {
+    gpu_clear_texture(cmd_buff, gbuffer.albedo, .{_float = .[0, 0, 0, 0]});
+    gpu_clear_texture(cmd_buff, gbuffer.prev_albedo, .{_float = .[0, 0, 0, 0]});
+    gpu_clear_texture(cmd_buff, gbuffer.irradiance, .{_float = .[0, 0, 0, 0]});
+    gpu_clear_texture(cmd_buff, gbuffer.prev_irradiance, .{_float = .[0, 0, 0, 0]});
+    gpu_clear_texture(cmd_buff, gbuffer.depth, .{_float = .[0, 0, 0, 0]});
+    gpu_clear_texture(cmd_buff, gbuffer.prev_depth, .{_float = .[0, 0, 0, 0]});
 }

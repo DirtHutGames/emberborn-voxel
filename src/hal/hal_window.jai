@@ -50,5 +50,20 @@ get_mouse_cursor_pos :: () -> (x: s32, y: s32) {
     return x, y;
 }
 
+get_native_window_handle :: () -> u64 {
+    info: SDL_SysWMinfo;
+    SDL_VERSION(*info.version);
+    result := SDL_GetWindowWMInfo(g_window, *info);
+    if result != .SDL_TRUE {
+        log("%", to_string(SDL_GetError()));
+    }
+    assert(result == .SDL_TRUE);
+    #if OS == .WINDOWS {
+        return info.info.win.window;
+    } else #if OS == .LINUX {
+        return info.info.x11.window;
+    }
+}
+
 #scope_file
 #import "SDL";

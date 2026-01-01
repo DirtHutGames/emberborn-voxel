@@ -38,87 +38,63 @@ draw_debug_box :: (using aabb: AABB, color: Vector3 = .{1., 0., 0.}, lifetime: f
 }
 
 
-init_debugline_pipeline :: (bindless_set_layout: *RHIDescriptorSetLayout, offset_buffer_set_layout: *RHIDescriptorSetLayout) {
-    render_target_formats := RHIFormat.[
-        .B8G8R8A8_UNORM,
-    ];
+init_debugline_pipeline :: () {
+    blend_desc := Gpu_Blend_Desc.{ };
+    pass_desc := Gpu_Raster_Desc.{
+        topology = .LINE_LIST,
+        color_targets = .[.{ format = .B8G8R8A8_UNORM }],
+        blend_state = *blend_desc,
+    };
 
-    blend_states := RHIPipelineColorBlendAttachmentState.[
-        .{
-            blend_enable = true,
-            src_color_blend_factor = .SRC_ALPHA,
-            dst_color_blend_factor = .ONE_MINUS_SRC_ALPHA,
-            color_blend_op = .ADD,
-            src_alpha_blend_factor = .ONE,
-            dst_alpha_blend_factor = .ONE,
-            alpha_blend_op = .ADD,
-        }
-    ];
+    success_vertex, vertex_spv := compile_shader("assets/shaders/source/debug_line_vs.slang");
+    success_pixel, pixel_spv := compile_shader("assets/shaders/source/debug_line_ps.slang");
+    assert(success_vertex && success_pixel);
 
-    attribute_descs := RHIVertexInputAttributeDesc.[
-        .{ "VERTEX_POSITION", 0, 0, .R32G32B32_SFLOAT, xx offset_of(Vertex3D, "pos")},
-        .{ "COLOR", 1, 0, .R32G32B32_SFLOAT, xx offset_of(Vertex3D, "color")},
-    ];
-
-    binding_descs := RHIVertexInputBindingDesc.[
-        .{0, size_of(Vertex3D), .VERTEX },
-    ];
-
-
-    create_info := rhi_default_graphics_pipeline_create_info();
-    rhi_set_vertex_shader(*create_info, "debug_line_vs");
-    rhi_set_pixel_shader(*create_info, "debug_line_ps");
-    rhi_set_vertex_binding_descs(*create_info, binding_descs);
-    rhi_set_vertex_attrib_descs(*create_info, attribute_descs);
-    rhi_set_color_blend_attachments(*create_info, blend_states);
-    rhi_set_depth_test(*create_info, false, false, .LESS_OR_EQUAL);
-    rhi_set_dynamic_state(*create_info, .VIEWPORT_BIT | .SCISSOR_BIT);
-    rhi_set_color_attachment_formats(*create_info, render_target_formats);
-    rhi_set_input_assembly_state(*create_info, .LINE_LIST, false);
-
-    used_offset_buffer_binding := RHIDescriptorSetLayoutBinding.[.{
-        descriptor_type = .OFFSET_CONSTANT_BUFFER,
-        binding = 0,
-        space = 0,
-        descriptor_count = 1,
-        stage_flags = .ALL_STAGES,
-    }];
-
-    used_bindless_bindings := RHIDescriptorSetLayoutBinding.[
-    ];
-
-    layout_decls := RHIDescriptorSetLayoutDecl.[
-        .{offset_buffer_set_layout, used_offset_buffer_binding },
-        .{bindless_set_layout, used_bindless_bindings }
-    ];
-
-    static_samplers := RHIStaticSamplerDesc.[
-    ];
-
-    push_const_size: u32 = size_of(Debug_Line_Push_Consts);
-
-    rhi_set_pipeline_layout_desc(*create_info, layout_decls, push_const_size, .VERTEX_BIT | .PIXEL_BIT, static_samplers, 0);
-    
-    debugline_pipeline = rhi_graphics_pipeline_build(create_info);
+    debugline_pipeline = gpu_create_graphics_pipeline(vertex_spv, pixel_spv, pass_desc);
 }
 
 destroy_debugline_pipeline :: () {
-    rhi_graphics_pipeline_destroy(debugline_pipeline);
+    gpu_free_pipeline(debugline_pipeline);
 }
 
-render_debug_lines :: (rg: *RenderGraph, view_data: *RenderViewData, color_image_view: RDGResourceViewHandle) {
+render_debug_lines :: (cmd_buff: Gpu_Command_Buffer, view_data: *RenderViewData, color_image_view: Gpu_Texture_View) {
     if lines_to_draw.count == 0 then return;
 
-    Pass_Data :: struct {
-        view_data: *RenderViewData;
-        lines: [..] Debug_Line;
-        color_image: RDGResourceViewHandle;
+    vertex_cpu, vertex_gpu := gpu_arena_alloc(view_data.vertex_buffer_allocator, size_of(Vertex3D) * lines_to_draw.count * 2);
+    current_vertex := cast(*Vertex3D) vertex_cpu;
+    for lines_to_draw {
+        current_vertex.* = it.a;
+        current_vertex += 1;
+        current_vertex.* = it.b;
+        current_vertex += 1;
     }
 
-    pass_data := rdg_allocate_pass_data(rg, Pass_Data);
-    pass_data.view_data = view_data;
-    pass_data.color_image = color_image_view;
-    pass_data.lines = flatten(lines_to_draw,, rdg_frame_allocator(rg));
+    render_pass_desc := Gpu_Render_Pass_Desc.{
+        color_targets = .[.{
+            view = color_image_view,
+            load_op = .LOAD,
+            store_op = .STORE,
+        }]
+    };
+    gpu_begin_render_pass(cmd_buff, render_pass_desc);
+    gpu_set_depth_stencil_state(cmd_buff, .{ depth_test = .NEVER });
+
+    gpu_set_pipeline(cmd_buff, debugline_pipeline);
+
+    // I can't really understand why the regular camera projection is not projecting properly so fuck it and just use this.
+    // this is debug code anyways.
+    aspect := g_window_width.(float) / g_window_height.(float);
+    view := look_at(main_camera.position, main_camera.look_at_pos, Iso_Up);
+    proj := make_projection_matrix(radians(main_camera.fov), aspect, 0.01, 1000000.);
+
+    params_cpu, params_gpu := gpu_arena_alloc(view_data.constant_buffer_allocator, Debug_Line_Params);
+    params_cpu.vertices = vertex_gpu;
+    params_cpu.view_proj = proj * view;
+    params_cpu.camera_position = view_data.camera_pos;
+
+    gpu_draw_instanced(cmd_buff, params_gpu, 0, lines_to_draw.count.(u32), 1);
+
+    gpu_end_render_pass(cmd_buff);
 
     for * lines_to_draw {
         it.lifetime -= g_time.delta_time;
@@ -126,63 +102,6 @@ render_debug_lines :: (rg: *RenderGraph, view_data: *RenderViewData, color_image
             remove it;
         }
     }
-
-    pass_usage_descs := RDGResourceUsageDesc.[
-        .{color_image_view, .{resource_state = .WRITE_COLOR_ATTACHMENT}, .{}},
-    ];
-
-    rdg_add_pass(rg, "Debug Lines", .GRAPHICS, pass_usage_descs, pass_data, (cmd_list: *RHICmdList, pass_data_ptr: *void) {
-        pass_data := cast(*Pass_Data) pass_data_ptr;
-        view_data := pass_data.view_data;
-
-        vertex_dst, vertex_offset := rhi_allocate(view_data.vertex_buffer_allocator, size_of(Vertex3D), size_of(Vertex3D) * pass_data.lines.count * 2);
-        assert(vertex_offset != -1);
-        {
-            current_vertex := cast(*Vertex3D) vertex_dst;
-            for pass_data.lines {
-                current_vertex.* = it.a;
-                current_vertex += 1;
-                current_vertex.* = it.b;
-                current_vertex += 1;
-            }
-        }
-
-        color_desc := RHIColorAttachmentDesc.{
-            image_view = rdg_get_image_view(pass_data.color_image),
-            load_op = .LOAD,
-            store_op = .STORE,
-        };
-
-        render_rect := RHIRect.{ .{0, 0}, .{view_data.scene_texture_size.width, view_data.scene_texture_size.height}};
-
-        rhi_cmd_begin_renderpass(cmd_list, .[color_desc], null, render_rect, false);
-        {
-            viewport := RHIViewport.{ 0, 0, cast(float) view_data.scene_texture_size.width, cast(float) view_data.scene_texture_size.height, 0., 1.};
-            scissor := RHIRect.{.{0, 0}, .{view_data.scene_texture_size.width, view_data.scene_texture_size.height}};
-
-            rhi_cmd_set_viewport(cmd_list, 0, .[viewport]);
-            rhi_cmd_set_scissor(cmd_list, 0, .[scissor]);
-
-            push_consts: Debug_Line_Push_Consts;
-
-            // I can't really understand why the regular camera projection is not projecting properly so fuck it and just use this.
-            // this is debug code anyways.
-            aspect := g_window_width.(float) / g_window_height.(float);
-            view := look_at(main_camera.position, main_camera.look_at_pos, Iso_Up);
-            proj := make_projection_matrix(radians(main_camera.fov), aspect, 0.01, 1000000.);
-
-            push_consts.view_proj = proj * view;
-            push_consts.camera_position = pass_data.view_data.camera_pos;
-
-            rhi_cmd_bind_pipeline(cmd_list, debugline_pipeline);
-
-            rhi_cmd_bind_vertex_buffers(cmd_list, 0, .[view_data.vertex_buffer_allocator.buffer], .[xx vertex_offset]);
-
-            rhi_cmd_push_constants(cmd_list, debugline_pipeline, .VERTEX_BIT | .PIXEL_BIT, 0, size_of(Debug_Line_Push_Consts), *push_consts);
-            rhi_cmd_draw(cmd_list, pass_data.lines.count.(u32) * 2, 1, 0, 0);
-        }
-        rhi_cmd_end_renderpass(cmd_list);
-    });
 }
 
 Vertex3D :: struct {
@@ -190,11 +109,13 @@ Vertex3D :: struct {
     color: Vector3;
 }
 
-Debug_Line_Push_Consts :: struct {
+Debug_Line_Params :: struct {
+    vertices: Gpu_Ptr;
+
     view_proj: Matrix4;
     camera_position: Vector3;
 }
 
 lines_to_draw: Xar(Debug_Line);
 
-debugline_pipeline: RHIGraphicsPipeline;
+debugline_pipeline: Gpu_Pipeline;

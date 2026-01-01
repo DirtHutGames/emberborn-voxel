@@ -22,7 +22,7 @@ g_skybox: TextureHandle;
 
 load_all_assets :: () {
 
-    g_blue_noise = load_texture("assets/textures/blue_noise.png", .R8G8_UINT);
+    //g_blue_noise = load_texture("assets/textures/blue_noise.png", .R8G8_UINT);
 
     stbi_set_flip_vertically_on_load(1);
 
@@ -49,6 +49,7 @@ get_spritesheet :: (filename: string) -> *SpriteSheet {
     return result;
 }
 
+/*
 load_spritesheet :: (filename: string, extent: u32, x_offset: u32, y_offset: u32, width_in_sprites: u32, heigth_in_sprites: u32) -> *SpriteSheet {
     // check if we already have this spritesheet in the asset cache:
     result := table_find_pointer(*sprite_sheets, filename);
@@ -70,7 +71,7 @@ get_texture :: (filename: string) -> TextureHandle {
     return << result;
 }
 
-load_texture :: (filename: string, format: RHIFormat = .R8G8B8A8_SRGB) -> TextureHandle {
+load_texture :: (filename: string, format: Format = .R8G8B8A8_SRGB) -> TextureHandle {
     key := copy_string(filename,, global_allocator);
     result := table_add(*textures, key, 0,, global_allocator);
     texture := texture_load(filename, format);
@@ -89,6 +90,7 @@ load_cubemap :: (filename: string) -> TextureHandle {
     log("Loaded new cubemap asset: %", filename);
     return << result;
 }
+*/
 
 #scope_file
 

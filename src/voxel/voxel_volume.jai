@@ -129,8 +129,8 @@ Voxel_Volume :: struct {
     palette: [256] Material;
 
     // GPU Resources:
-    storage: *RHIBuffer;
-    occupancy: *RHIBuffer;
+    storage: Gpu_Ptr;
+    occupancy: Gpu_Ptr;
 
     sector_allocator: Brick_Slot_Allocator;
 
@@ -489,15 +489,14 @@ ray_cast :: (using volume: *Voxel_Volume, world_start: Vector3, dir: Vector3, ma
 
 as_gpu :: (using volume: *Voxel_Volume, transform: Matrix4) -> Gpu_Voxel_Volume {
     success, inv_transform := inverse(transform);
-    return .{ storage.device_address, occupancy.device_address, gpu_palette.buffer.device_address, transform, inv_transform};
+    return .{ storage, occupancy, gpu_palette.gpu_ptr, transform, inv_transform};
 }
 
 destroy_resources :: (using volume: *Voxel_Volume) {
     if volume.arena {
-        rhi_buffer_unmap(gpu_palette.buffer);
-        rhi_buffer_destroy(gpu_palette.buffer);
-        rhi_buffer_destroy(storage);
-        rhi_buffer_destroy(occupancy);
+        gpu_free(storage);
+        gpu_free(occupancy);
+        gpu_free(gpu_palette.mapped);
     }
 }
 

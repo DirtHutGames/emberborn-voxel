@@ -46,7 +46,6 @@ main :: () {
 
     window_system_init();
     imgui_init();
-    shader_watcher_init();
     rendering_init();
     physics_init();
     simulation_init();
@@ -205,3 +204,4 @@ g_should_exit: bool;
 #import "Random";
 #import "tracy";
 #import "Thread";
+#import "Sort";

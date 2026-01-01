@@ -10,9 +10,9 @@ Gpu_Voxel_Storage :: struct {
 }
 
 Gpu_Voxel_Volume :: struct {
-    storage: VkDeviceAddress;
-    occupancy: VkDeviceAddress;
-    palette: VkDeviceAddress;
+    storage: Gpu_Ptr;
+    occupancy: Gpu_Ptr;
+    palette: Gpu_Ptr;
 
     transform: Matrix4;
     inv_transform: Matrix4;
@@ -23,17 +23,17 @@ Gpu_Sector_Update :: struct {
     alloc_info: u32;
     alloc_mask: u64;
     dirty_mask: u64;
-    source_data: VkDeviceAddress;
+    source_data: Gpu_Ptr;
 }
 
 Gpu_Material_Palette :: struct {
-    buffer: *RHIBuffer;
+    gpu_ptr: Gpu_Ptr;
     mapped: *u64;
     // cache of the material data in cpu memory to avoid expensive gpu memory reads.
     cached: [256] u64;
 }
 
-voxel_update_pipeline: RHIComputePipeline;
+voxel_update_pipeline: Gpu_Pipeline;
 
 Sector_Alloc_Info :: struct {
     PAGE_SIZE :: 16;
@@ -87,55 +87,26 @@ get_base_address :: (using sector_alloc_info: Sector_Alloc_Info) -> u64 {
     return get_base_page(sector_alloc_info) * Sector_Alloc_Info.PAGE_SIZE;
 }
 
-init_voxel_update_pipeline :: (file: string, bindless_set_layout: *RHIDescriptorSetLayout, offset_layout: *RHIDescriptorSetLayout) -> *RHIPipeline {
-    used_bindless_bindings := RHIDescriptorSetLayoutBinding.[
-    ];
-
-    layout_decls := RHIDescriptorSetLayoutDecl.[
-        .{bindless_set_layout, used_bindless_bindings},
-    ];
-
-    pipeline_create_info: RHIComputePipelineCreateInfo;
-    rhi_set_compute_shader(*pipeline_create_info, file);
-    rhi_set_pipeline_layout_desc(*pipeline_create_info, layout_decls, size_of(Voxel_Update_PushConsts), .COMPUTE_BIT, .[], 0);
-
-    voxel_update_pipeline = rhi_compute_pipeline_build(pipeline_create_info);
-    return *voxel_update_pipeline;
+init_voxel_update_pipeline :: () {
+    success, compute_spv := compile_shader("assets/shaders/source/voxel_update_cs.slang");
+    assert(success);
+    voxel_update_pipeline = gpu_create_compute_pipeline(compute_spv);
 }
 
 destroy_voxel_update_pipeline :: () {
-    rhi_compute_pipeline_destroy(voxel_update_pipeline);
+    gpu_free_pipeline(voxel_update_pipeline);
 }
 
-sync_voxel_data :: (rg: *RenderGraph, view_data: *RenderViewData, volume: *Voxel_Volume) -> bool {
+sync_voxel_data :: (cmd_buff: Gpu_Command_Buffer, view_data: *RenderViewData, volume: *Voxel_Volume) -> bool {
     if !volume.arena then return false;
 
-    if volume.storage == null {
-        storage_size : u64 : 1024 * 1024 * 200;  // 500MB for now.
+    storage_size : s64 : 1024 * 1024 * 200;  // 200MB for now.
+    if volume.storage == 0 {
+        #assert(size_of(Material) == size_of(u64));
 
-        storage_buffer_info := RHIBufferCreateInfo.{
-            size = storage_size,
-            usage_flags = .TRANSFER_DST_BIT | .RW_STRUCTURED_BUFFER_BIT | .SHADER_DEVICE_ADDRESS_BIT,
-        }; 
-
-        occupancy_buffer_info := RHIBufferCreateInfo.{
-            size = storage_size / 8,
-            usage_flags = .RW_STRUCTURED_BUFFER_BIT | .SHADER_DEVICE_ADDRESS_BIT,
-        };
-
-        assert(size_of(Material) == size_of(u64));
-        palette_buffer_info := RHIBufferCreateInfo.{
-            size = size_of(u64) * 256,
-            usage_flags = .RW_STRUCTURED_BUFFER_BIT | .SHADER_DEVICE_ADDRESS_BIT,
-        };
-
-        volume.storage = rhi_buffer_create(storage_buffer_info, .DEVICE_LOCAL_BIT, 0, false, volume.arena);
-        volume.occupancy = rhi_buffer_create(occupancy_buffer_info, .DEVICE_LOCAL_BIT, 0, false, volume.arena);
-        volume.gpu_palette.buffer = rhi_buffer_create(palette_buffer_info, .DEVICE_LOCAL_BIT | .HOST_VISIBLE_BIT, 0, false, volume.arena);
-        // keep the buffer mapped for now. #TODO: is this necessary?
-        volume.gpu_palette.mapped = rhi_buffer_map(volume.gpu_palette.buffer);
-        rhi_debug_set_object_name(volume.storage, "Voxel Storage");
-        rhi_debug_set_object_name(volume.occupancy, "Voxel Occupancy");
+        _, volume.storage = gpu_malloc(storage_size, .GPU);
+        _, volume.occupancy = gpu_malloc(storage_size / 8, .GPU);
+        volume.gpu_palette.mapped, volume.gpu_palette.gpu_ptr = gpu_malloc(256 * size_of(u64));
 
         init(*volume.sector_allocator, VIEW_SIZE, volume.arena);
     }
@@ -143,17 +114,12 @@ sync_voxel_data :: (rg: *RenderGraph, view_data: *RenderViewData, volume: *Voxel
     // Update material palette:
     {
         palette := *volume.gpu_palette;
-        needs_flush := false;
         for volume.palette {
             encoded := encode(it);
             if palette.cached[it_index] != encoded {
                 palette.mapped[it_index] = encoded;
                 palette.cached[it_index] = encoded;
-                needs_flush = true;
             }
-        }
-        if needs_flush {
-            rhi_buffer_flush(palette.buffer);
         }
     }
 
@@ -166,7 +132,7 @@ sync_voxel_data :: (rg: *RenderGraph, view_data: *RenderViewData, volume: *Voxel
         dirty_mask: u64;
     }
     batch: [..] Update;
-    batch.allocator = arena_allocator(rdg_frame_arena(rg));
+    batch.allocator = arena_allocator(frame_arena());
 
     sector_allocator := *volume.sector_allocator;
 
@@ -208,96 +174,55 @@ sync_voxel_data :: (rg: *RenderGraph, view_data: *RenderViewData, volume: *Voxel
 
     if batch.count == 0 then return false;
 
-    ensure(max_address <= volume.storage.desc.size);
+    ensure(max_address.(s64) <= storage_size);
 
-    Pass_Data :: struct {
-        batch: [..] Update;
-        update_size: u64;
-        volume: *Voxel_Volume;
-        staging_buffer_view: RDGResourceViewHandle;
-        view_data: *RenderViewData;
-    }
+    staging_cpu, staging_gpu := gpu_malloc(update_size.(s64));
+    gpu_enqueue_destroy(cmd_buff, staging_gpu);
 
-    pass_data := rdg_allocate_pass_data(rg, Pass_Data);
-    pass_data.batch = batch;
-    pass_data.update_size = update_size;
-    pass_data.view_data = view_data;
-    pass_data.volume = volume;
+    update_records := cast(*Gpu_Sector_Update) staging_cpu;
+    update_data := cast(*u8)(update_records + batch.count);
+    ensure(update_data.(u64) % 16 == 0); // ensure 16 byte alignment
 
-    staging_buffer_desc := RDGBufferDescription.{
-        debug_name = "Voxel Update Staging Buffer",
-        size = update_size,
-        usage = .TRANSFER_SRC_BIT | .SHADER_DEVICE_ADDRESS_BIT,
-        host_visible = true,
-    };
-    staging_buffer := rdg_create_buffer(rg, staging_buffer_desc);
-    pass_data.staging_buffer_view = rdg_create_buffer_view(rg, staging_buffer, "Voxel Update Staging Buffer View");
+    for update : batch {
+        sector_index := update.sector_index;
+        dirty_mask := update.dirty_mask;
+        sector_pos := World_Sector_Indexer.get_pos(sector_index);
+        sector_alloc := get_sector(*volume.sector_allocator, sector_pos);
 
+        data_offset := (update_data.(u64)) - (staging_cpu.(u64));
+        update_records.* = .{
+            sector_index = get_linear_index(.{xx sector_pos.x, xx sector_pos.y, xx sector_pos.z }, VIEW_SIZE.x, VIEW_SIZE.y),
+            alloc_info = get_packed_header(sector_alloc),
+            alloc_mask = sector_alloc.alloc_mask,
+            dirty_mask = dirty_mask,
+            source_data = staging_gpu + data_offset.(Gpu_Ptr),
+        };
+        update_records += 1;
+    
+        if sector_alloc.alloc_mask != 0 {
+            sector := table_find_pointer(*volume.sectors, sector_index);
+            ensure(sector != null, "Null sector");
+            update_mask := sector_alloc.alloc_mask;
 
-    usage_descs := RDGResourceUsageDesc.[
-        .{ view_handle = pass_data.staging_buffer_view, state_and_stage = .{.READ_TRANSFER, .TRANSFER_BIT }},
-    ];
+            for brick_index : Bit_Iter.{update_mask} {
+                brick := get_brick(sector, brick_index);
+                ensure(brick != null, "Null brick idx: % (mask: %)", brick_index, update_mask);
 
-    rdg_add_pass(rg, "Upload Voxel Data", .GRAPHICS, usage_descs, pass_data, (cmd_list: *RHICmdList, pass_data_ptr: *void) {
-        pass_data := cast(*Pass_Data)pass_data_ptr;
-
-        staging_buffer := rdg_get_buffer(pass_data.staging_buffer_view);
-
-        mapped := cast(*Gpu_Sector_Update) rhi_buffer_map(staging_buffer);
-        update_records := mapped;
-        update_data := cast(*u8)(update_records + pass_data.batch.count);
-        ensure(update_data.(u64) % 16 == 0);
-
-        for update : pass_data.batch {
-            sector_index := update.sector_index;
-            dirty_mask := update.dirty_mask;
-            sector_pos := World_Sector_Indexer.get_pos(sector_index);
-            sector_alloc := get_sector(*pass_data.volume.sector_allocator, sector_pos);
-
-            data_offset := (update_data.(u64)) - (mapped.(u64));
-            update_records.* = .{
-                sector_index = get_linear_index(.{xx sector_pos.x, xx sector_pos.y, xx sector_pos.z }, VIEW_SIZE.x, VIEW_SIZE.y),
-                alloc_info = get_packed_header(sector_alloc),
-                alloc_mask = sector_alloc.alloc_mask,
-                dirty_mask = dirty_mask,
-                source_data = staging_buffer.device_address + data_offset,
-            };
-            update_records += 1;
-        
-            if sector_alloc.alloc_mask != 0 {
-                sector := table_find_pointer(*pass_data.volume.sectors, sector_index);
-                ensure(sector != null, "Null sector");
-                update_mask := sector_alloc.alloc_mask;
-
-                for brick_index : Bit_Iter.{update_mask} {
-                    brick := get_brick(sector, brick_index);
-                    ensure(brick != null, "Null brick idx: % (mask: %)", brick_index, update_mask);
-
-                    ensure(get_level_of_detail(sector_alloc) == 0);
-                    brick_size := get_brick_stride(get_level_of_detail(sector_alloc));
-                    memcpy(update_data, brick.data.data, brick_size);
-                    update_data += brick_size;
-                }
+                ensure(get_level_of_detail(sector_alloc) == 0);
+                brick_size := get_brick_stride(get_level_of_detail(sector_alloc));
+                memcpy(update_data, brick.data.data, brick_size);
+                update_data += brick_size;
             }
         }
+    }
 
-        rhi_buffer_unmap(staging_buffer);
+    params_cpu, params_gpu := gpu_arena_alloc(view_data.constant_buffer_allocator, Voxel_Update_Params);
+    params_cpu.num_records = xx batch.count;
+    params_cpu.update_record_buffer = staging_gpu;
+    params_cpu.volume = as_gpu(volume, .{});
 
-        rhi_buffer_flush(staging_buffer);
-
-        push_consts: Voxel_Update_PushConsts;
-        push_consts.num_records = xx pass_data.batch.count;
-        push_consts.update_record_buffer = staging_buffer.device_address;
-        push_consts.volume = as_gpu(pass_data.volume, .{});
-
-        rhi_cmd_bind_pipeline(cmd_list,  voxel_update_pipeline);
-
-        rhi_cmd_bind_descriptor_sets(cmd_list, voxel_update_pipeline, 0, .[pass_data.view_data.bindless_set], .[]);
-
-        rhi_cmd_push_constants(cmd_list, voxel_update_pipeline, .COMPUTE_BIT, 0, size_of(Voxel_Update_PushConsts), *push_consts);
-
-        rhi_cmd_dispatch(cmd_list, cast(u32) (pass_data.batch.count + 63) / 64, 1, 1);
-    });
+    gpu_set_pipeline(cmd_buff, voxel_update_pipeline);
+    gpu_dispatch(cmd_buff, params_gpu, .[(batch.count.(u32) + 63) / 64, 1, 1]);
 
     return true;
 }
@@ -309,9 +234,9 @@ get_sector_lod :: (pos: Vector3i) -> u32 {
 
 #scope_file
 
-Voxel_Update_PushConsts :: struct {
+Voxel_Update_Params :: struct {
     num_records: u32;
-    update_record_buffer: VkDeviceAddress;
+    update_record_buffer: Gpu_Ptr;
 
     volume: Gpu_Voxel_Volume;
 }
