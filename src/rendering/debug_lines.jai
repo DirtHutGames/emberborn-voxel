@@ -39,7 +39,7 @@ draw_debug_box :: (using aabb: AABB, color: Vector3 = .{1., 0., 0.}, lifetime: f
 
 
 init_debugline_pipeline :: () {
-    blend_desc := Gpu_Blend_Desc.{ };
+    blend_desc := Gpu_Blend_Desc.{};
     pass_desc := Gpu_Raster_Desc.{
         topology = .LINE_LIST,
         color_targets = .[.{ format = .B8G8R8A8_UNORM }],

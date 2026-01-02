@@ -1,19 +1,8 @@
 #scope_export
 
-// Copy over the sprite data required for rendering so we don't need to directly reference it
-Sprite_Draw_Cmd :: struct {
-    sheet: *SpriteSheet;
-
-    sprite_index: u32;
-    z_order: u16;
-
-    position: Vector2;
-    scale: Vector2;
-}
-
 rendering_init :: () -> bool {
     log("Initialized rendering systems...");
-    result := gpu_init(.SHADER_INT64 | .SHADER_INT8,,global_allocator);
+    result := gpu_init(.SHADER_INT64 | .SHADER_INT8,, global_allocator);
     assert(result == .SUCCESS);
 
     gpu_init_swapchain(get_native_window_handle(), #ifx OS == .WINDOWS then .WIN32 else .X11);
@@ -42,12 +31,6 @@ rendering_begin_frame :: () {
 
 rendering_end_frame :: () {
     g_window_resized_this_frame = false;
-}
-
-DrawBucket :: struct {
-    start: u64;
-    count: u64;
-    sprite_sheet: *SpriteSheet;
 }
 
 
@@ -150,7 +133,7 @@ init_rendering_resources :: () {
         vertex_buffer_arenas[it] = gpu_make_arena(1024 * 1024 * 1024);
         index_buffer_arenas[it] = gpu_make_arena(1024 * 1024 * 4);
     }
-    
+
 
     // imgui foint texture
     {
@@ -189,7 +172,7 @@ init_rendering_resources :: () {
 
         // #todo: turn this into a unified texture upload and add a way to ensure they are ready for next frame.
         gpu_wait_idle();
-        
+
 
         io.Fonts.TexID = cast(ImGui.ImTextureID)imgui_font_texture_view;
     }

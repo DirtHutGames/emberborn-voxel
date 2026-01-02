@@ -26,7 +26,6 @@ destroy_imgui_pipeline :: () {
 }
 
 render_imgui_pass :: (cmd_buff: Gpu_Command_Buffer, view_data: *RenderViewData, render_target: Gpu_Texture_View) {
-
     draw_data := ImGui.GetDrawData();
 
     framebuffer_width: u32 = cast(u32) (draw_data.DisplaySize.x * draw_data.FramebufferScale.x);
@@ -64,68 +63,65 @@ render_imgui_pass :: (cmd_buff: Gpu_Command_Buffer, view_data: *RenderViewData, 
 
     gpu_set_viewport(cmd_buff, .{x = 0, y = 0, width = xx framebuffer_width, height = xx framebuffer_height});
 
-    {
-        index_size :: size_of(ImGui.ImDrawIdx);
+    index_size :: size_of(ImGui.ImDrawIdx);
 
-        // begin rendering
-        clip_offset := draw_data.DisplayPos;
-        clip_scale := draw_data.FramebufferScale;
+    // begin rendering
+    clip_offset := draw_data.DisplayPos;
+    clip_scale := draw_data.FramebufferScale;
 
-        current_vertex_ptr: Gpu_Ptr = vertex_gpu;
-        current_index_ptr: Gpu_Ptr = index_gpu;
-        for list_index : 0..draw_data.CmdLists.Size-1 {
-            ig_cmd_list := draw_data.CmdLists.Data[list_index];
+    current_vertex_ptr := vertex_gpu;
+    current_index_ptr := index_gpu;
+    for list_index : 0..draw_data.CmdLists.Size-1 {
+        ig_cmd_list := draw_data.CmdLists.Data[list_index];
 
-            for cmd_index : 0..ig_cmd_list.CmdBuffer.Size-1 {
-                cmd := *ig_cmd_list.CmdBuffer.Data[cmd_index];
+        for cmd_index : 0..ig_cmd_list.CmdBuffer.Size-1 {
+            cmd := *ig_cmd_list.CmdBuffer.Data[cmd_index];
 
-                if cmd.UserCallback != null {
-                    assert(false);
-                    cmd.UserCallback(ig_cmd_list, cmd);
-                } else {
-                    clip_rect: ImGui.ImVec4 = ---;
-                    clip_rect.x = (cmd.ClipRect.x - clip_offset.x) * clip_scale.x;
-                    clip_rect.y = (cmd.ClipRect.y - clip_offset.y) * clip_scale.y;
-                    clip_rect.z = (cmd.ClipRect.z - clip_offset.x) * clip_scale.x;
-                    clip_rect.w = (cmd.ClipRect.w - clip_offset.y) * clip_scale.y;
+            if cmd.UserCallback != null {
+                assert(false);
+                cmd.UserCallback(ig_cmd_list, cmd);
+            } else {
+                clip_rect: ImGui.ImVec4 = ---;
+                clip_rect.x = (cmd.ClipRect.x - clip_offset.x) * clip_scale.x;
+                clip_rect.y = (cmd.ClipRect.y - clip_offset.y) * clip_scale.y;
+                clip_rect.z = (cmd.ClipRect.z - clip_offset.x) * clip_scale.x;
+                clip_rect.w = (cmd.ClipRect.w - clip_offset.y) * clip_scale.y;
 
-                    if clip_rect.x < xx framebuffer_width && clip_rect.y < xx framebuffer_height && clip_rect.z >= 0. && clip_rect.w >= 0. {
-                        if clip_rect.x < 0. {
-                            clip_rect.x = 0.;
-                        }
-                        if clip_rect.y < 0. {
-                            clip_rect.y = 0.;
-                        }
-                        gpu_set_scissor(cmd_buff, .{
-                            x = xx clip_rect.x,
-                            y = xx clip_rect.y,
-                            width = xx (clip_rect.z - clip_rect.x),
-                            height = xx (clip_rect.w - clip_rect.y)
-                        });
-
-                        tex_index := cast(Gpu_Texture_View) cmd.TextureId;
-                        assert(tex_index != 0);
-
-                        vertex_params_cpu, vertex_params_gpu := gpu_arena_alloc(view_data.constant_buffer_allocator, ImGui_Vertex_Params);
-                        vertex_params_cpu.vertices = current_vertex_ptr + cmd.VtxOffset.(Gpu_Ptr) * size_of(ImGui.ImDrawVert);
-                        vertex_params_cpu.global_params = global_params_gpu;
-
-                        pixel_params_cpu, pixel_params_gpu := gpu_arena_alloc(view_data.constant_buffer_allocator, ImGui_Pixel_Params);
-                        pixel_params_cpu.texture = tex_index;
-                        pixel_params_cpu.sampler = imgui_sampler;
-
-                        result := gpu_draw_indexed_instanced(cmd_buff, vertex_params_gpu, pixel_params_gpu, current_index_ptr + cmd.IdxOffset.(Gpu_Ptr) * index_size, cmd.ElemCount, 1, index_size = index_size);
-                        assert(result == .SUCCESS);
+                if clip_rect.x < xx framebuffer_width && clip_rect.y < xx framebuffer_height && clip_rect.z >= 0. && clip_rect.w >= 0. {
+                    if clip_rect.x < 0. {
+                        clip_rect.x = 0.;
                     }
+                    if clip_rect.y < 0. {
+                        clip_rect.y = 0.;
+                    }
+                    gpu_set_scissor(cmd_buff, .{
+                        x = xx clip_rect.x,
+                        y = xx clip_rect.y,
+                        width = xx (clip_rect.z - clip_rect.x),
+                        height = xx (clip_rect.w - clip_rect.y)
+                    });
+
+                    tex_index := cast(Gpu_Texture_View) cmd.TextureId;
+                    assert(tex_index != 0);
+
+                    vertex_params_cpu, vertex_params_gpu := gpu_arena_alloc(view_data.constant_buffer_allocator, ImGui_Vertex_Params);
+                    vertex_params_cpu.vertices = current_vertex_ptr + cmd.VtxOffset.(Gpu_Ptr) * size_of(ImGui.ImDrawVert);
+                    vertex_params_cpu.global_params = global_params_gpu;
+
+                    pixel_params_cpu, pixel_params_gpu := gpu_arena_alloc(view_data.constant_buffer_allocator, ImGui_Pixel_Params);
+                    pixel_params_cpu.texture = tex_index;
+                    pixel_params_cpu.sampler = imgui_sampler;
+
+                    result := gpu_draw_indexed_instanced(cmd_buff, vertex_params_gpu, pixel_params_gpu, current_index_ptr + cmd.IdxOffset.(Gpu_Ptr) * index_size, cmd.ElemCount, 1, index_size = index_size);
+                    assert(result == .SUCCESS);
                 }
             }
-
-            current_vertex_ptr += ig_cmd_list.VtxBuffer.Size.(Gpu_Ptr) * size_of(ImGui.ImDrawVert);
-            current_index_ptr += ig_cmd_list.IdxBuffer.Size.(Gpu_Ptr) * index_size;
         }
 
+        current_vertex_ptr += ig_cmd_list.VtxBuffer.Size.(Gpu_Ptr) * size_of(ImGui.ImDrawVert);
+        current_index_ptr += ig_cmd_list.IdxBuffer.Size.(Gpu_Ptr) * index_size;
     }
-    
+
     gpu_end_render_pass(cmd_buff);
 }
 
