@@ -59,7 +59,7 @@ get_native_window_handle :: () -> u64 {
     }
     assert(result == .SDL_TRUE);
     #if OS == .WINDOWS {
-        return info.info.win.window;
+        return cast(u64)info.info.win.window;
     } else #if OS == .LINUX {
         return info.info.x11.window;
     }
