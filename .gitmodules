@@ -1,3 +1,4 @@
 [submodule "modules/sgpu"]
 	path = modules/sgpu
 	url = https://github.com/roeyb1/sgpu
+	branch = main
