@@ -29,16 +29,8 @@ struct Params
 [vk::push_constant]
 VertexParams<Params> p;
 
-float4 unpack(uint packed_color) {
-	float r = float((packed_color >> 0) & 0xFF) / 255.0;
-	float g = float((packed_color >> 8) & 0xFF) / 255.0;
-	float b = float((packed_color >> 16) & 0xFF) / 255.0;
-	float a = float((packed_color >> 24) & 0xFF) / 255.0;
-	return float4(r,g,b,a);
-}
-
 [shader("vertex")]
-VSOutput main(uint vertex_id : SV_VertexID) 
+VSOutput main(uint vertex_id : SV_VertexID)
 {
 	Params p = p.get();
 	Vertex v = p.vertices[vertex_id];
@@ -46,7 +38,7 @@ VSOutput main(uint vertex_id : SV_VertexID)
 	VSOutput output;
 
 	output.position = float4(v.pos * p.global.scale + p.global.translate, 0.0, 1.0);
-	output.color = unpack(v.color);
+	output.color = unpackUnorm4x8ToFloat(v.color);
 	output.tex_coord = v.uv;
 
 	return output;
